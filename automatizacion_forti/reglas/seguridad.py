@@ -1,9 +1,7 @@
 import ipaddress
 import json
 from pathlib import Path
- 
-BASE = Path(__file__).parent
-RUTA_PUERTO_SEGURIDAD = BASE / "puerto_seguridad.json"
+from config import RUTA_PUERTO_SEGURIDAD
  
 ACCIONES = ("permitir", "advertir","bloquear")
 SENTIDOS = ("lan","hacia_internet","desde_internet")
@@ -14,7 +12,7 @@ def cargar_puerto_seguridad(ruta = RUTA_PUERTO_SEGURIDAD):
         with open(ruta, "r", encoding="utf-8") as archivo:
             puerto_seguridad = json.load(archivo)
     except FileNotFoundError:
-        raise ValueError(f"No existe{Path(ruta).name}.")
+        raise ValueError(f"No existe {Path(ruta).name}.")
     except json.JSONDecodeError as error:
         raise ValueError(f"{Path(ruta).name} no tiene un formato correcto: {error}")
     
@@ -33,8 +31,12 @@ def cargar_puerto_seguridad(ruta = RUTA_PUERTO_SEGURIDAD):
 #funcion para clasificar si una ip es internet o lan
 def clasificar_ip(direccion):
  
-    red = ipaddress.ip_network(direccion, strict=False)
- 
+    #si no es IP es un dominio (normal o comodin), lo tratamos como INTERNET
+    try:
+        red = ipaddress.ip_network(direccion, strict=False)
+    except ValueError:
+        return "INTERNET"
+    
     if red.is_multicast:
         return "LAN"
  
@@ -54,7 +56,7 @@ def sentido_de (origenes, destinos):
  
     if destino == "INTERNET":
         sentido.append("hacia_internet")
-    elif origen == "INTERNET":
+    if origen == "INTERNET":
         sentido.append("desde_internet")
     if not sentido:
         sentido.append("lan")
@@ -88,7 +90,7 @@ def puertos_de(entrada):
 # aqui sacamos la categoria de los servicios o servicio (kerberos - categoria = Windows interno)
 def categorias_de(servicio, datos, puerto_seguridad):
     nombre = servicio.upper() #aqui pasa cada puerto de la llamada de esta funcion a mayuscula
-    puertos = puertos_de(datos.get(servicio, [])) # aqui datos es el catalogo de puerto.json, .get(servicio, []) aqui rescatamos si esta el servicio que nos llego si no devuelve una lista vacio
+    puertos = puertos_de(datos.get(servicio, {})) # aqui datos es el catalogo de puerto.json, .get(servicio, []) aqui rescatamos si esta el servicio que nos llego si no devuelve una lista vacio
     categorias = []
     for categoria, acciones in puerto_seguridad["categorias"].items():
         if nombre in (s.upper() for s in acciones.get("servicios", [])) or puertos & set(acciones.get("puertos", [])):
@@ -111,7 +113,8 @@ def evaluar (origenes, destinos, servicios, datos, puerto_seguridad):
     if origen == "INTERNET" and destino == "INTERNET":
         advertencias.append(f"origen y destino en internet {trayecto}. revisar")
     if zona(destinos) == "INTERNET" and len({clasificar_ip(i) for i in destinos}) > 1:
-        advertencias.append(f"en destino existe LAN y INTERNET en la misma fila, revisar")
+        #empieza con "Destino:" para que el excel de revision pinte la columna F
+        advertencias.append("Destino: existe LAN y INTERNET en la misma fila, revisar")
  
     for servicio in servicios:
         for real in expandir(servicio, datos): #real va tomar el valor de que venga de vuelta de la funcion expandir, si servicio es un grupo(email access), real sera (DNS", "IMAP",etc)
@@ -136,4 +139,4 @@ def evaluar (origenes, destinos, servicios, datos, puerto_seguridad):
                         errores.append(f"Seguridad: {texto_info}")
                     if accion == "advertir":
                         advertencias.append(f"{real}{via} en {trayecto}, revisar")
-    return list(set(errores)), list(set(advertencias)) #elimina errores y advertencias repetidas.
+    return list(set(errores)), list(dict.fromkeys(advertencias)) #elimina errores y advertencias repetidas.

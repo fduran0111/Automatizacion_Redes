@@ -1,12 +1,9 @@
 
 import json
 from pathlib import Path
- 
-import forti_api
- 
-BASE = Path(__file__).parent
-RUTA_SERVICIOS = BASE / "puerto.json"
- 
+from forti import forti_api
+from config import RUTA_SERVICIOS
+
 PROTOCOLOS = ("tcp", "udp", "sctp")
  
  

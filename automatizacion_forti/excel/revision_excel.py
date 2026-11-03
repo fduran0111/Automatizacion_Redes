@@ -1,9 +1,9 @@
-from validacion import leer_solicitudes
 from openpyxl import load_workbook
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.comments import Comment
 from datetime import datetime
 from pathlib import Path
+from config import CARPETA_SALIDA
 
 # costantes de estilos para trabajar el excel
 LETRA_NEGRITA = Font(bold=True)
@@ -125,7 +125,9 @@ def generar_excel(ruta_excel, solicitudes):
     # salida del nuevo excel revisado
     ruta = Path(ruta_excel)
     fecha = datetime.now().strftime("%d_%m") 
-    salida = f"{ruta.stem}_revisado_{fecha}{ruta.suffix}"
+    #se guarda en la carpeta salida (si no existe la crea)
+    CARPETA_SALIDA.mkdir(exist_ok=True)
+    salida = CARPETA_SALIDA / f"{ruta.stem}_revisado_{fecha}{ruta.suffix}"
     libro.save(salida)
 
     return salida

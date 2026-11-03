@@ -2,8 +2,9 @@ import os
 import requests
 import urllib3
 from dotenv import load_dotenv
- 
-load_dotenv()
+from config import BASE
+
+load_dotenv(BASE / ".env")
  
 # El FortiGate suele usar certificado autofirmado (laboratorio)
 VERIFY_SSL = False
@@ -119,21 +120,20 @@ def crear_en_cmdb(recurso, datos):
 # Consultas
 # --------------------------------------------------
  
-def obtener_direcciones():
+def obtener_objetos():
     return consultar_cmdb("firewall/address").get("results", [])
- 
+
+def obtener_grupos_objetos():
+    return consultar_cmdb("firewall/addrgrp").get("results", [])
  
 def obtener_servicios():
     return consultar_cmdb("firewall.service/custom").get("results", [])
  
- 
 def obtener_grupos_servicio():
     return consultar_cmdb("firewall.service/group").get("results", [])
- 
- 
+
 def obtener_interfaces():
     return consultar_cmdb("system/interface").get("results", [])
- 
  
 def obtener_politicas():
     return consultar_cmdb("firewall/policy").get("results", [])
@@ -143,25 +143,11 @@ def obtener_politicas():
 # Creación
 # --------------------------------------------------
  
-def crear_direccion(objeto):
+def enviar_objeto_cmb(objeto):
     return crear_en_cmdb("firewall/address", objeto)
  
  
-def crear_politica(regla):
-    """Crea la política. Devuelve True si la creó, False si ya existía por nombre."""
- 
-    politicas = obtener_politicas()
- 
-    if any(p.get("name") == regla["name"] for p in politicas):
-        return False
- 
-    ids = [
-        int(p["policyid"])
-        for p in politicas
-        if str(p.get("policyid", "")).isdigit()
-    ]
- 
-    regla = {**regla, "policyid": max(ids, default=0) + 1}
- 
+def enviar_politica(regla):
+    # Enviarla al Forti
     crear_en_cmdb("firewall/policy", regla)
-    return True
+

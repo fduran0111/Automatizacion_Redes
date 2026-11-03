@@ -1,7 +1,8 @@
 from openpyxl import load_workbook
-from servicios import cargar_catalogo
-from seguridad import cargar_puerto_seguridad, evaluar
+from forti import forti_api
 import ipaddress
+from reglas.servicios import cargar_catalogo
+from reglas.seguridad import cargar_puerto_seguridad, evaluar
 
 
 def celdas_vacias(valor):
@@ -11,11 +12,49 @@ def celdas_vacias(valor):
         return True
     return False
 
+def validar_dominio(texto):
+    #transformamos texto a minuscula
+    texto = texto.lower()
+    #quitamos el "*." y se trabaja el dominio sin el
+    if texto.startswith("*."):
+        texto = texto[2:]
+
+    #validamos que se divida el dominio en 2 partes
+    partes = texto.split(".")
+    if len(partes) < 2:
+        return False
+    
+    #validamos que cada parte solo letras, numeros o guion y si estan vacias
+    for parte in partes:
+        if parte == "":
+            return False
+        #se validan las letras idependientes 
+        for letra in parte:
+            if not (letra.isalnum() or letra == "-"):
+                return False
+
+    #la ultima (com, cl, net) solo letras: asi "10.1.1" no pasa como dominio
+    return partes[-1].isalpha()
+
+#pide al forti los objetos y grupos de direccion, una sola vez
+def cargar_objetos():
+    objetos = {}
+
+    #objetos sueltos (ip, red, fqdn)
+    for objeto in forti_api.obtener_objetos():
+        objetos[objeto["name"].lower()] = objeto
+
+    #grupos de objetos
+    for grupo in forti_api.obtener_grupos_objetos():
+        objetos[grupo["name"].lower()] = grupo
+
+    return objetos
 
 def leer_solicitudes(ruta_excel):
     
     catalogo = cargar_catalogo()
     puerto_seguridad = cargar_puerto_seguridad()
+    objetos = cargar_objetos()
     libro = load_workbook(ruta_excel,data_only=True)
     hoja = libro["CONFIGURADO"]
     solicitudes = []
@@ -28,32 +67,54 @@ def leer_solicitudes(ruta_excel):
 
         if celdas_vacias(origen) and celdas_vacias(destino) and celdas_vacias(puertos):
             continue
-        solicitud = validar_solicitud(fila, origen, destino, puertos, catalogo, puerto_seguridad)    #valida la fila
+        solicitud = validar_solicitud(fila, origen, destino, puertos, catalogo, puerto_seguridad,objetos)    #valida la fila
         solicitudes.append(solicitud)  #se guarda al final de la fila
     return solicitudes #devuelve la lista completa
 
-def validar_direcciones(valor, tipo):
+def validar_direcciones(valor, tipo, objetos):  
 
     # Validamos si la celda esta vacia y le enviamos mensaje de lo que falta
     if celdas_vacias(valor):
         return [], [f"{tipo}: falta la direccion de {tipo.lower()}"]
+    
     original = str(valor).strip()
     texto = original.replace(","," ").replace(";"," ")
     candidatos = texto.split()
 
-    direcciones = [] #Candidatos que SI son ip o red
+    direcciones = [] #Candidatos que SI son ip, red, objeto y dominio
     sobrantes = [] #Candidatos que NO lo son
 
-    #revisamos los candidatos si tienen mascara o no
-    for candidato in candidatos:
+    i = 0
+    while i < len(candidatos):
+        candidato = candidatos[i]
         try:
             if "/" in candidato:
                 direccion = ipaddress.ip_network(candidato, strict=False)
             else:
                 direccion = ipaddress.ip_address(candidato)
             direcciones.append(str(direccion))
+            i += 1
+            continue
         except ValueError:
+            pass
+
+        #probamos juntando con las siguientes palabras (de la mas larga a la mas corta, hasta 4)
+        encontrado = False
+        for largo in range(min(4, len(candidatos) - i), 0, -1):
+            junto = " ".join(candidatos[i:i + largo]).lower()
+            if junto in objetos:
+                direcciones.append(objetos[junto]["name"])
+                i += largo
+                encontrado = True
+                break
+        if encontrado:
+            continue
+
+        if validar_dominio(candidato):
+            direcciones.append(candidato.lower())
+        else:
             sobrantes.append(candidato)
+        i += 1
 
     #Si ninguna IP es valida
     if not direcciones:
@@ -66,10 +127,10 @@ def validar_direcciones(valor, tipo):
 
     return direcciones,errores
 
-def validar_solicitud(fila, origen, destino, puertos, catalogo, puerto_seguridad):
-
-    origenes, errores_origen = validar_direcciones(origen, "Origen")
-    destinos, errores_destino = validar_direcciones(destino, "Destino")
+def validar_solicitud(fila, origen, destino, puertos, catalogo, puerto_seguridad, objetos):
+    
+    origenes, errores_origen = validar_direcciones(origen, "Origen", objetos)
+    destinos, errores_destino = validar_direcciones(destino, "Destino", objetos)
     servicios, sin_servicio, errores_servicios = validar_servicios(puertos, catalogo)
     errores_seguridad, advertencias = evaluar(origenes, destinos, servicios, catalogo.datos, puerto_seguridad)
     errores = errores_origen + errores_destino + errores_servicios + errores_seguridad
@@ -238,3 +299,12 @@ def direcciones_unicas(solicitudes):
         direcciones.update(aux["destinos"])
 
     return sorted(direcciones)
+
+
+if __name__ == "__main__":
+    print(validar_dominio("*.api.trellix.com"))     # True
+    print(validar_dominio("auth.ui.trellix.com"))   # True
+    print(validar_dominio("IP_Publicas_Trellix"))   # False
+    print(validar_dominio("Trellix"))               # False
+    print(validar_dominio("*.com"))                 # False
+    print(validar_dominio("10.1.1"))                # False

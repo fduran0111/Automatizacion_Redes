@@ -148,10 +148,3 @@ Se genera en `salida/` con el nombre `<nombre>_revisado_DD_MM.xlsx`:
 - Se crean con acción `accept`, NAT deshabilitado, horario `always` y **estado deshabilitado**.
 - No se vuelven a crear políticas que ya existen, ya sea con el mismo nombre o con el mismo contenido (origen, destino y servicios).
 
----
-
-## Limitaciones actuales
-
-- IPv6 no está soportado.
-- Los servicios que faltan en el Forti se informan, pero no se crean automáticamente.
-- El nombre de las políticas tiene un máximo de 35 caracteres; si se agrupan muchas filas, el nombre se recorta.

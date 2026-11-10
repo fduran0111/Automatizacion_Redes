@@ -10,12 +10,9 @@ from forti.reglas_forti import (
     agrupar_solicitudes,
     comparar_direcciones,
     construir_reglas,
-    crear_objetos_faltantes,
     crear_politicas,
-    filtrar_politicas,
     mapear_objetos_por_ip,
     mostrar_advertencias,
-    mostrar_politicas,
 )
 from reglas.servicios import sincronizar_servicios
 import argparse
@@ -96,45 +93,6 @@ def paso_comparar():
     #compraramos cuales ips ya tienen objetos y cuales faltan
     estado["faltantes"] = comparar_direcciones(unicas, estado["objetos"])
 
-# crea los objetos de direcciones que faltan del forti
-def paso_crear_objetos():
-    #se compara con el forti
-    if estado["faltantes"] is None:
-        paso_comparar()
-
-    #si la compraracion falla (sin conexion), no se puede seguir
-    if estado["faltantes"] is None:
-        return
-
-    # Si no falta ninguno, no hay nada que crear
-    if not estado["faltantes"]:
-        print("\n[OK] Todos los objetos ya existen en el Forti.")
-        return
-
-    # muestra los que faltan
-    crear_objetos_faltantes(estado["faltantes"])
-
-    # Después de crear hay que volver a comparar con el Forti
-    print("\n--- VERIFICACIÓN FINAL ---")
-    paso_comparar()
-
-#muestra las politicas que existen en el forti
-def paso_ver_politicas():
-    # le pide al forti todas las politicas
-    try:
-        politicas = forti_api.obtener_politicas()
-    except ERRORES_API as error:
-        print(f"[ERROR] {error}")
-        return
-
-    # le pedimos al usuario que escriba que buscar(enter = todas)
-    print(f"\n[INFO] Políticas en el Forti: {len(politicas)}")
-    texto = input("Filtrar por nombre, ID, objeto, interfaz o servicio (Enter = todas): ")
-
-    #filtra con lo que escribio el usuario y muestra
-    encontradas = filtrar_politicas(politicas, texto)
-    mostrar_politicas(encontradas)
-
 #crear las politicas del forti y pide confirmacion
 def paso_crear_politicas():
     # si todavia no se comparo con el forti se compara primero
@@ -145,9 +103,9 @@ def paso_crear_politicas():
     if estado["faltantes"] is None:
         return
 
-    # Una regla no puede usar un objeto que no existe: primero hay que crearlos
+    # Una regla no puede usar un objeto que no existe: hay que crearlos a mano en el Forti
     if estado["faltantes"]:
-        print(f"\n[ERROR] Faltan {len(estado['faltantes'])} objetos en el Forti.")
+        print(f"\n[ERROR] Faltan {len(estado['faltantes'])} objetos en el Forti. Créalos manualmente y vuelve a comparar.")
         return
 
     #nombres y contenido de las politicas que ya estan en el forti
@@ -214,16 +172,14 @@ OPCIONES = {
     "2": ("Leer y validar el Excel", paso_validar),
     "3": ("Generar Excel con las correcciones", paso_excel_revision),
     "4": ("Comparar direcciones con el Forti", paso_comparar),
-    "5": ("Ver políticas del Forti", paso_ver_politicas),
-    "6": ("Crear objetos faltantes", paso_crear_objetos),
-    "7": ("Crear políticas", paso_crear_politicas),
+    "5": ("Crear políticas", paso_crear_politicas),
 }
 
 # Cómo se agrupan en pantalla: (título de la sección, opciones que incluye)
 SECCIONES = [
     ("EXCEL", ["1", "2", "3"]),
-    ("FORTI - SOLO LECTURA", ["4", "5"]),
-    ("FORTI - CAMBIOS (piden confirmación)", ["6", "7"]),
+    ("FORTI - SOLO LECTURA", ["4"]),
+    ("FORTI - CAMBIOS (piden confirmación)", ["5"]),
 ]
 
 def elegir_vdom(vdoms, vdom_argum=None):

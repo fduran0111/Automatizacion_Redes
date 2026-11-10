@@ -18,6 +18,7 @@ from forti.reglas_forti import (
     mostrar_politicas,
 )
 from reglas.servicios import sincronizar_servicios
+import argparse
 
 # Datos compartidos entre las opciones del menú
 estado = {
@@ -166,7 +167,7 @@ def paso_crear_politicas():
     mapa = mapear_objetos_por_ip(estado["objetos"])
 
     lista_interf = obtener_lista_interfaces()
-    if not lista_interf:
+    if not lista_interf :
         print("[INFO] No hay interfaces disponibles, se cancela la creación de reglas")
         return
 
@@ -225,11 +226,28 @@ SECCIONES = [
     ("FORTI - CAMBIOS (piden confirmación)", ["6", "7"]),
 ]
 
+def elegir_vdom(vdoms, vdom_argum=None):
+    
+    if vdom_argum is None:
+        vdom_elegir = input("ingrese el vdom del cliente: ").strip().upper()
+    else:
+        vdom_elegir = vdom_argum.strip().upper()
+    elegido = None
+    for v in vdoms:
+        if v.upper() == vdom_elegir:
+            elegido = v
+            
+                
+    if elegido:
+        print(f"su vdom es: {elegido}")
+        return elegido
+    print("El vdom ingresado es INCORRECTO")
+    raise ValueError(f"El VDOM {vdom_argum} no existe. Opciones: {', '.join(vdoms)}")
 
 def mostrar_menu():
 
     print("\n" + "=" * 50)
-    print("  AUTOMATIZACIÓN FORTIGATE")
+    print(f"  AUTOMATIZACIÓN FORTIGATE  |  VDOM: {forti_api.vdom_actual()}")
     print("=" * 50)
 
     # Cada sección con su título y sus opciones debajo
@@ -274,4 +292,24 @@ def menu():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--vdom", help="VDOM del cliente (si no se indica, se detecta por las IPs)")
+    args = parser.parse_args()
+
+    vdoms = forti_api.obtener_vdoms()
+    vdom_elegido = None
+
+    if args.vdom:
+        vdom_elegido = elegir_vdom(vdoms, args.vdom)
+    else:
+        print("[INFO] Detectando el VDOM por las IPs del Excel...")
+        estado["solicitudes"] = leer_solicitudes(EXCEL)
+        ips = direcciones_unicas(estado["solicitudes"])
+        vdom_elegido = forti_api.detectar_vdom(ips, vdoms)
+        if vdom_elegido:
+            print(f"[OK] VDOM detectado: {vdom_elegido}")
+        else:
+            vdom_elegido = elegir_vdom(vdoms)
+
+    forti_api.usar_vdom(vdom_elegido)
     menu()

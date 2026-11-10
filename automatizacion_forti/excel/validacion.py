@@ -301,10 +301,3 @@ def direcciones_unicas(solicitudes):
     return sorted(direcciones)
 
 
-if __name__ == "__main__":
-    print(validar_dominio("*.api.trellix.com"))     # True
-    print(validar_dominio("auth.ui.trellix.com"))   # True
-    print(validar_dominio("IP_Publicas_Trellix"))   # False
-    print(validar_dominio("Trellix"))               # False
-    print(validar_dominio("*.com"))                 # False
-    print(validar_dominio("10.1.1"))                # False

@@ -1,19 +1,21 @@
 import os
 import requests
 import urllib3
+import ipaddress
 from dotenv import load_dotenv
 from config import BASE
 
+
 load_dotenv(BASE / ".env")
- 
+
 # El FortiGate suele usar certificado autofirmado (laboratorio)
 VERIFY_SSL = False
 TIMEOUT = 20
- 
+
 if not VERIFY_SSL:
     urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
- 
- 
+
+
 def _env(*nombres):
     """Devuelve la primera variable del .env que exista (acepta nombres alternativos)."""
     for nombre in nombres:
@@ -21,56 +23,103 @@ def _env(*nombres):
         if valor and valor.strip():
             return valor.strip()
     return ""
- 
- 
+
+
 HOST = _env("FORTI_HOST", "FORTIGATE_IP").rstrip("/")
 TOKEN = _env("FORTI_KEY", "FORTI_TOKEN")
-VDOM = _env("FORTI_VDOM")
- 
+VDOM = _env("FORTI_VDOM")  # valor por defecto; el menú lo cambia con usar_vdom()
+
 # Acepta el host con o sin "https://"
 if HOST and not HOST.startswith(("http://", "https://")):
     HOST = "https://" + HOST
- 
- 
+
+
 class FortiError(Exception):
     """Error devuelto por el FortiGate o por la configuración."""
- 
- 
+
+
 # Errores que puede lanzar cualquier llamada a la API
 ERRORES = (requests.exceptions.RequestException, FortiError)
- 
- 
+
+
 def _headers():
     return {
         "Authorization": f"Bearer {TOKEN}",
         "Accept": "application/json",
         "Content-Type": "application/json",
     }
- 
- 
+
+
 def _params(extra=None):
     params = dict(extra or {})
-    if VDOM:
+    # Si la llamada ya trae su propio vdom (ej. "*"), se respeta
+    if VDOM and "vdom" not in params:
         params["vdom"] = VDOM
     return params
- 
- 
+
+
 def _validar_config():
     if not HOST or not TOKEN:
+        raise FortiError("Falta FORTI_HOST / FORTI_KEY en el archivo .env")
+
+
+# --------------------------------------------------
+# VDOM
+# --------------------------------------------------
+
+def usar_vdom(nombre):
+    """Define el VDOM con el que trabajan todas las llamadas siguientes."""
+    global VDOM
+    VDOM = nombre
+
+
+def vdom_actual():
+    return VDOM
+
+
+def obtener_vdoms():
+    """Devuelve los VDOMs a los que la API key tiene acceso."""
+
+    _validar_config()
+
+    respuesta = requests.get(
+        f"{HOST}/api/v2/cmdb/firewall/address",
+        headers=_headers(),
+        params={"vdom": "*", "format": "name"},
+        verify=VERIFY_SSL,
+        timeout=TIMEOUT,
+    )
+    if respuesta.status_code != 200:
         raise FortiError(
-            "Falta FORTI_HOST / FORTI_KEY en el archivo .env"
+            f"No se pudieron leer los VDOMs (HTTP {respuesta.status_code}): {respuesta.text[:200]}"
         )
- 
- 
+
+    bloques = respuesta.json()
+    # Con un solo VDOM el Forti puede devolver un dict en vez de una lista
+    if isinstance(bloques, dict):
+        bloques = [bloques]
+
+    vdoms = []
+    for bloque in bloques:
+        nombre = bloque.get("vdom")
+        if nombre and bloque.get("status") == "success":
+            vdoms.append(nombre)
+
+    if not vdoms:
+        raise FortiError("La API key no tiene acceso a ningún VDOM")
+
+    return vdoms
+
+
 # --------------------------------------------------
 # Llamadas genéricas
 # --------------------------------------------------
- 
+
 def consultar_cmdb(recurso, params=None):
     """GET sobre /api/v2/cmdb/<recurso> (solo lectura)."""
- 
+
     _validar_config()
- 
+
     respuesta = requests.get(
         f"{HOST}/api/v2/cmdb/{recurso}",
         headers=_headers(),
@@ -79,20 +128,107 @@ def consultar_cmdb(recurso, params=None):
         timeout=TIMEOUT,
     )
     respuesta.raise_for_status()
- 
+
     resultado = respuesta.json()
- 
+
     if resultado.get("status") == "error":
         raise FortiError(f"El FortiGate informó un error: {resultado}")
- 
+
     return resultado
- 
- 
+
+def consultar_monitor(recurso, params=None):
+    """GET sobre /api/v2/monitor/<recurso>."""
+    _validar_config()
+    respuesta = requests.get(
+        f"{HOST}/api/v2/monitor/{recurso}",
+        headers=_headers(),
+        params=_params(params),
+        verify=VERIFY_SSL,
+        timeout=TIMEOUT,
+    )
+    respuesta.raise_for_status()
+    return respuesta.json()
+
+
+def redes_del_vdom(vdom):
+    interfaces = consultar_cmdb("system/interface",{"vdom": vdom}).get("results", [])
+    link = []
+    for interfaz in interfaces:
+        if interfaz["type"] == "vdom-link":
+            link.append(interfaz["name"])
+    direcciones = consultar_monitor("router/ipv4", {"vdom": vdom}).get("results", [])
+    ip_mask = []
+    for direccion in direcciones:
+        if direccion["interface"] in link: 
+            continue
+        if direccion["ip_mask"] == "0.0.0.0/0":
+            continue
+        ip_mask.append(direccion["ip_mask"])
+    return ip_mask
+
+def vdoms_de_ip(ip, vdoms):
+    if "/" in ip:
+        direccion = ipaddress.ip_network(ip, strict=False)
+        es_red = True
+    else:
+        direccion = ipaddress.ip_address(ip)
+        es_red = False
+
+    resultado = []
+    for vdom in vdoms:
+        for red in redes_del_vdom(vdom):
+            red = ipaddress.ip_network(red)
+            # IPv4 e IPv6 no se pueden comparar
+            if red.version != direccion.version:
+                continue
+            if es_red:
+                calza = direccion.subnet_of(red)
+            else:
+                calza = direccion in red
+            if calza:
+                resultado.append(vdom)
+                break
+    return resultado
+
+
+def detectar_vdom(ips, vdoms):
+    encontrados = set()
+
+    for ip in ips:
+        # Limpiar espacios (y por si del Excel viene un número o None)
+        ip = str(ip).strip()
+
+        # Saltar lo que no es IP (G Suite, *.dropbox.com...)
+        try:
+            red = ipaddress.ip_network(ip, strict=False)
+        except ValueError:
+            # Solo números, puntos y "/" = era una IP, pero está mal escrita
+            if all(c in "0123456789./" for c in ip):
+                print(f"[AVISO] IP inválida: {ip}")
+            continue
+
+        # Saltar las IPs públicas (no son de ningún cliente)
+        if not red.is_private:
+            continue
+
+        # Anotar en qué VDOM cae
+        for vdom in vdoms_de_ip(ip, vdoms):
+            encontrados.add(vdom)
+
+    if len(encontrados) == 1:
+        return encontrados.pop()
+
+    if not encontrados:
+        print("[AVISO] Ninguna IP privada del ticket pertenece a un VDOM")
+    else:
+        print(f"[AVISO] El ticket mezcla IPs de varios VDOMs: {sorted(encontrados)}")
+    return None
+
 def crear_en_cmdb(recurso, datos):
     """POST sobre /api/v2/cmdb/<recurso>. Lanza FortiError si falla."""
- 
+
     _validar_config()
- 
+
     respuesta = requests.post(
         f"{HOST}/api/v2/cmdb/{recurso}",
         headers=_headers(),
@@ -101,53 +237,65 @@ def crear_en_cmdb(recurso, datos):
         verify=VERIFY_SSL,
         timeout=TIMEOUT,
     )
- 
+
     try:
         resultado = respuesta.json()
     except ValueError:
         resultado = {"respuesta": respuesta.text}
- 
+
     if respuesta.ok and resultado.get("status", "success") == "success":
         return resultado
- 
+
     raise FortiError(
-        f"No se pudo crear en {recurso} "
+        f"No se pudo crear en {recurso} [VDOM {VDOM or 'por defecto'}] "
         f"(HTTP {respuesta.status_code}): {resultado}"
     )
- 
- 
+
+
 # --------------------------------------------------
 # Consultas
 # --------------------------------------------------
- 
+
 def obtener_objetos():
     return consultar_cmdb("firewall/address").get("results", [])
 
+
 def obtener_grupos_objetos():
     return consultar_cmdb("firewall/addrgrp").get("results", [])
- 
+
+
 def obtener_servicios():
     return consultar_cmdb("firewall.service/custom").get("results", [])
- 
+
+
 def obtener_grupos_servicio():
     return consultar_cmdb("firewall.service/group").get("results", [])
 
+
 def obtener_interfaces():
-    return consultar_cmdb("system/interface").get("results", [])
- 
+    """Interfaces del VDOM activo (system/interface es global y trae todas)."""
+    todas = consultar_cmdb("system/interface").get("results", [])
+    if not VDOM:
+        return todas
+
+    del_vdom = []
+    for interfaz in todas:
+        if interfaz.get("vdom") == VDOM:
+            del_vdom.append(interfaz)
+    return del_vdom
+
+
 def obtener_politicas():
     return consultar_cmdb("firewall/policy").get("results", [])
- 
- 
+
+
 # --------------------------------------------------
 # Creación
 # --------------------------------------------------
- 
+
 def enviar_objeto_cmb(objeto):
     return crear_en_cmdb("firewall/address", objeto)
- 
- 
-def enviar_politica(regla):
-    # Enviarla al Forti
-    crear_en_cmdb("firewall/policy", regla)
 
+
+def enviar_politica(regla):
+    return crear_en_cmdb("firewall/policy", regla)

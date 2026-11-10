@@ -293,9 +293,5 @@ def obtener_politicas():
 # Creación
 # --------------------------------------------------
 
-def enviar_objeto_cmb(objeto):
-    return crear_en_cmdb("firewall/address", objeto)
-
-
 def enviar_politica(regla):
     return crear_en_cmdb("firewall/policy", regla)

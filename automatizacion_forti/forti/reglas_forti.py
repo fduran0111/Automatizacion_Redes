@@ -76,44 +76,6 @@ def elegir_interfaces(lista_interf, nombre_regla):
 # 2. OBJETOS
 # --------------------------------------------------
 
-def construir_objeto(direccion):
-
-    try:
-        red = ipaddress.ip_network(direccion, strict=False)
-    except ValueError:
-        #no es ip: es un dominio, se crea objeto fqdn
-        if direccion.startswith("*."):
-            nombre = "FQDN_WILD_" + direccion[2:]
-        else:
-            nombre = "FQDN_" + direccion
-        objeto = {
-            "name": nombre[:79],     #el forti acepta nombres de hasta 79 caracteres
-            "type": "fqdn",
-            "fqdn": direccion,
-            "comment": "Objeto creado mediante automatizacion"
-        }
-        return objeto, None
-
-    if red.version != 4:
-        return None, f"IPV6 no soporta hasta el momento"
-
-    if red.prefixlen == 32:
-        nombre = "HOST_" + str(red.network_address).replace(".","_")
-    else:
-        nombre = (
-            "NET_"
-            + str(red.network_address).replace(".", "_")
-            + f"_{red.prefixlen}"
-        )
-    objeto = {
-        "name": nombre ,
-        "type": "ipmask",
-        "subnet": f"{red.network_address} {red.netmask}",
-        "comment" : "Objeto creado mediante automatizacion"
-    }
-
-    return objeto, None
-
 #consumimos la subnet que llega de un objeto, para asi poder normalizar el formato (ej: 192.168.1.0 255.255.255.0)
 def normalizar_subnet(subnet):
     try:
@@ -196,43 +158,6 @@ def comparar_direcciones(dir_unicas,objetos):
     print(f"[INFO] Objetos faltantes por crear: {len(faltantes)}")
 
     return faltantes
-
-def crear_objetos_faltantes(faltantes):
-    if not faltantes:
-        print("\n[OK] No hay objetos por crear")
-        return
-    print("\n---OBJETOS PENDIENTES POR CREAR ---")
-
-    objetos = []
-
-    for direccion in faltantes:
-        objeto, error = construir_objeto(direccion)
-        if error:
-            print(f"[ERROR]: {error}")
-            continue
-
-        objetos.append(objeto)
-        #los de ip muestran su subnet, los fqdn su dominio
-        valor = objeto.get("subnet") or objeto.get("fqdn")
-        print(f"{objeto['name']} -> {valor}")
-
-    if not objetos:
-        print("[INFO] No hay objetos validos para crear")
-        return
-
-    confirmacion = input(f"\n¿Desea crear {len(objetos)} objetos en el FortiGate? (si/no): ").strip().lower() #transforma la repuesta en minisculas.
-
-    if confirmacion != "si":
-        print("[INFO] Procedimiento cancelado")
-        return
-
-    for objeto in objetos:
-        try:
-            forti_api.enviar_objeto_cmb(objeto)
-            print(f"[OK] Objeto creado: {objeto['name']}")
-
-        except ERRORES_API as error:
-            print(f"[ERROR] No se pudo crear {objeto['name']}: {error}")
 
 #consumimos las solicitudes del excel, para identificar las filas que compartan mismo destino y puerto, para crear 1 regla en vez de crear individualmente
 def agrupar_solicitudes(solicitudes):
@@ -462,87 +387,3 @@ def crear_politicas(reglas):
 
         except ERRORES_API as error:
             print(f"[ERROR] No se pudo crear {regla['name']}: {error}")
-
-# --------------------------------------------------
-# 4. CONSULTAR POLÍTICAS EXISTENTES
-# --------------------------------------------------
-
-def unir_nombres(lista):
-    nombres = []
-    # si la lista viene como None(la politica no tiene ese campo), se usa como lista vacia
-    for item in lista or []:
-        #se saca el nombre de cada elemento si esta vacia se pone ?
-        nombres.append(item.get("name","?"))
-    #si no habia ninguno, se muestra "-" para no dejarlo en blanco
-    if not nombres:
-        return "-"
-    #se unen con " , " para mostrarlos en una sola linea
-    return ", ".join(nombres)
-
-
-def filtrar_politicas(politicas, texto=""):
-
-    # Se ignoran espacios y mayúsculas: "FILA", "fila" y " Fila " buscan lo mismo
-    texto = texto.strip().lower()
-
-    # Sin filtro (Enter vacío): se devuelven todas
-    if texto == "":
-        return politicas
-
-    encontradas = []
-
-    for politica in politicas:
-
-        # Se junta en un solo texto todo lo que se puede buscar de esta política
-        donde_buscar = " ".join([
-            str(politica.get("policyid", "")),
-            str(politica.get("name", "")),
-            unir_nombres(politica.get("srcintf")),
-            unir_nombres(politica.get("dstintf")),
-            unir_nombres(politica.get("srcaddr")),
-            unir_nombres(politica.get("dstaddr")),
-            unir_nombres(politica.get("service")),
-        ]).lower()
-
-        # ¿El filtro aparece en alguna parte?
-        if texto in donde_buscar:
-            encontradas.append(politica)
-
-    return encontradas
-
-
-def mostrar_politicas(politicas):
-
-    print("\n--- POLÍTICAS EN EL FORTI ---")
-    #validamos si hay politicas
-    if not politicas:
-        print("[INFO] No hay políticas que mostrar.")
-        return
-    activas = 0
-
-    for politica in politicas:
-        if politica.get("status", "enable") == "enable":
-            estado = "ACTIVO"
-            activas += 1
-        else:
-            estado = "DESHABILITADO"
-
-        # Encabezado: [ID] nombre -> acción / estado
-        politica_id = politica.get("policyid", "?")
-        nombre = politica.get("name") or "(sin nombre)"
-        accion = politica.get("action", "?").upper()
-        print(f"\n[{politica_id}] {nombre}  ->  {accion} / {estado}")
-
-        # Detalle, usando unir_nombres para que se lea fácil
-        print(f"  Interfaces: {unir_nombres(politica.get('srcintf'))} -> {unir_nombres(politica.get('dstintf'))}")
-        print(f"  Origen:     {unir_nombres(politica.get('srcaddr'))}")
-        print(f"  Destino:    {unir_nombres(politica.get('dstaddr'))}")
-        print(f"  Servicios:  {unir_nombres(politica.get('service'))}")
-
-        # El comentario solo se muestra si existe
-        if politica.get("comments"):
-            print(f"  Comentario: {politica['comments']}")
-
-    # Resumen final
-    total = len(politicas)
-    print(f"\n[INFO] Políticas mostradas: {total} ({activas} activas, {total - activas} deshabilitadas)")

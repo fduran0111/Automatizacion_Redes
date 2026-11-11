@@ -101,7 +101,7 @@ def validar_direcciones(valor, tipo, objetos):
 
     direcciones = [] #Candidatos que SI son ip, red, objeto y dominio
     sobrantes = [] #Candidatos que NO lo son
-
+    ipv6 = [] #guarda ipsv6 para despues cortarlas
     i = 0
     while i < len(candidatos):
         candidato = candidatos[i]
@@ -110,7 +110,11 @@ def validar_direcciones(valor, tipo, objetos):
                 direccion = ipaddress.ip_network(candidato, strict=False)
             else:
                 direccion = ipaddress.ip_address(candidato)
-            direcciones.append(str(direccion))
+
+            if direccion.version == 6:
+                ipv6.append(candidato)
+            else:
+                direcciones.append(str(direccion))
             i += 1
             continue
         except ValueError:
@@ -134,12 +138,15 @@ def validar_direcciones(valor, tipo, objetos):
             sobrantes.append(candidato)
         i += 1
 
-    #Si ninguna IP es valida
-    if not direcciones:
-        return [], [f"{tipo}: no es una IP/red reconocida, revisar si es un objeto: {original}"]
-
     # 5. Hay IPs, pero sobró texto
     errores = []
+    if ipv6:
+        errores.append(f"{tipo}: IPv6 no soportado, solicitar por otra vía: " + " ".join(ipv6))
+
+    #Si ninguna IP es valida (ni IPv4 ni IPv6)
+    if not direcciones and not ipv6:
+        return [], [f"{tipo}: no es una IP/red reconocida, revisar si es un objeto: {original}"]
+    
     if sobrantes:
         errores.append(f"{tipo}: Objeto/s o grupo de objeto/s faltante: " + " ".join(sobrantes))
 

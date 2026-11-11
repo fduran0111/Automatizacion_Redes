@@ -71,13 +71,13 @@ def color_revision(solicitudes, hoja):
     #Asignamos colores segun sus estados
     for aux in solicitudes:
         fila = aux["fila_excel"]
-        if aux["estado"] != "VALIDADA":              
+        if aux["estado"] == "REVISAR":
             texto = "REVISAR"
             color = ROJO
-        elif aux["advertencias"]:                       
+        elif aux["estado"] == "WARNING":
             texto = "WARNING"
             color = AMARILLO
-        else:                                          
+        else:
             texto = "OK"
             color = VERDE
         celda_color = hoja.cell(fila, 14, texto)

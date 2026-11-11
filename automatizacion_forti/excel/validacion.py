@@ -4,6 +4,9 @@ import ipaddress
 from reglas.servicios import cargar_catalogo
 from reglas.seguridad import cargar_puerto_seguridad, evaluar
 
+# direcciones que significan "cualquier IP"
+DIRECCIONES_ANY = {"all", "0.0.0.0/0", "0.0.0.0"}
+
 
 def celdas_vacias(valor):
     if valor is None:
@@ -142,6 +145,23 @@ def validar_direcciones(valor, tipo, objetos):
 
     return direcciones,errores
 
+# True si alguna de las direcciones significa "cualquier IP"
+def es_any(direcciones):
+    for direccion in direcciones:
+        if direccion.lower() in DIRECCIONES_ANY:
+            return True
+    return False
+
+#caso borde: origen o destino abiertos a "cualquier IP" no se crean
+def revisar_any(origenes, destinos):
+    advertencias = []
+    if es_any(origenes):
+        advertencias.append("Origen: ANY (cualquier IP) escalar para aprobación")
+    if es_any(destinos):
+        advertencias.append("Destino: ANY (cualquier IP) escalar para aprobación")
+    return advertencias
+
+
 def validar_solicitud(fila, origen, destino, puertos, catalogo, puerto_seguridad, objetos):
     
     origenes, errores_origen = validar_direcciones(origen, "Origen", objetos)
@@ -154,10 +174,14 @@ def validar_solicitud(fila, origen, destino, puertos, catalogo, puerto_seguridad
 
     servicios, sin_servicio, errores_servicios = validar_servicios(puertos, catalogo)
     errores_seguridad, advertencias = evaluar(origenes, destinos, servicios, catalogo.datos, puerto_seguridad)
+    advertencias = advertencias + revisar_any(origenes, destinos)
     errores = errores_origen + errores_destino + errores_servicios + errores_seguridad + errores_iguales
+
 
     if errores:
         estado = "REVISAR"
+    elif advertencias:
+        estado = "WARNING"
     else:
         estado = "VALIDADA"
 
@@ -255,6 +279,7 @@ def mostrar_resultados(solicitudes):
 
     validadas = 0
     con_warnings = 0
+    por_revisar = 0
 
     # Detalle de cada fila
     for s in solicitudes:
@@ -273,15 +298,17 @@ def mostrar_resultados(solicitudes):
         # Contadores
         if s["estado"] == "VALIDADA":
             validadas += 1
-        if s["advertencias"]:
+        elif s["estado"] == "WARNING":
             con_warnings += 1
+        else:
+            por_revisar += 1
 
     # Resumen final
     total = len(solicitudes)
     print("\nTotal de solicitudes:", total)
     print("Validadas:", validadas)
-    print("Por revisar:", total - validadas)
-    print("Con warnings:", con_warnings)
+    print("Por revisar:", por_revisar)
+    print("Con warnings (no se crean):", con_warnings)
 
     # Resumen de puertos que faltan en el Forti
     mostrar_servicios_faltantes(solicitudes)

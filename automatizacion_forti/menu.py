@@ -1,6 +1,6 @@
 from config import EXCEL, RUTA_SERVICIOS
 from excel.revision_excel import generar_excel
-from excel.validacion import direcciones_unicas, leer_solicitudes, mostrar_resultados
+from excel.validacion import direcciones_unicas, leer_filas, leer_solicitudes, mostrar_resultados
 from forti import forti_api
 from registro import configurar_logs
 from forti.reglas_forti import (
@@ -21,6 +21,7 @@ from forti.reglas_forti import (
 from reglas.servicios import sincronizar_servicios
 import argparse
 import logging
+import sys
 
 logger = logging.getLogger(__name__)
 # Datos compartidos entre las opciones del menú
@@ -66,6 +67,9 @@ def paso_validar():
             return
     # se lee y valida el excel, y se guarda para las demas opciones
     estado["solicitudes"] = leer_solicitudes(EXCEL)
+    if not estado["solicitudes"]:
+        logger.info("El Excel no tiene información, no hay nada que validar.")
+        return
     #muestra el detalle de cada fila y el resumen
     mostrar_resultados(estado["solicitudes"])
     borrar_resultados_viejos()
@@ -81,6 +85,10 @@ def paso_comparar():
                 return
         print("[INFO] Leyendo el Excel...")
         estado["solicitudes"] = leer_solicitudes(EXCEL)
+
+    if not estado["solicitudes"]:
+        logger.info("El Excel no tiene información, no hay nada que comparar.")
+        return
 
     #ips de las filas validadas sin repetir
     unicas = direcciones_unicas(estado["solicitudes"])
@@ -196,6 +204,9 @@ def paso_excel_revision():
 
     #genera la copia del excel con las correciones correspondientes
     salida = generar_excel(EXCEL, estado["solicitudes"])
+    if not estado["solicitudes"]:
+        logger.info(f"El Excel no tiene información. Se generó: {salida}")
+        return
 
     # Contar cuántas filas quedaron en REVISAR
     revisar = 0
@@ -288,7 +299,7 @@ def menu():
         try:
             texto, funcion = OPCIONES[eleccion]
             funcion()
-        except (OSError, ValueError, KeyError) as error:
+        except (OSError, ValueError, KeyError, forti_api.FortiError) as error:
             logger.error(f"{error}")
 
         input("\nPresiona Enter para volver al menú...")
@@ -302,7 +313,18 @@ if __name__ == "__main__":
     parser.add_argument("--vdom", help="VDOM del cliente (si no se indica, se detecta por las IPs)")
     args = parser.parse_args()
 
-    vdoms = forti_api.obtener_vdoms()
+    # 1ro se revisa el Excel: si está vacío no tiene sentido conectarse al Forti
+    if not leer_filas(EXCEL):
+        salida = generar_excel(EXCEL, [])
+        logger.info(f"El Excel no tiene información. Se generó: {salida}")
+        sys.exit()
+
+    # si el Forti no responde o el token es malo, se avisa y se cierra sin traceback
+    try:
+        vdoms = forti_api.obtener_vdoms()
+    except forti_api.ERRORES as error:
+        logger.error(f"No se pudo conectar al Forti: {error}")
+        sys.exit()
     vdom_elegido = None
 
     if args.vdom:
@@ -316,6 +338,11 @@ if __name__ == "__main__":
             logger.info(f"detectado: {vdom_elegido}")
         else:
             vdom_elegido = elegir_vdom(vdoms)
+
+    # VDOM incorrecto: elegir_vdom devuelve None, no se sigue sin VDOM
+    if not vdom_elegido:
+        logger.error(f"No se eligió un VDOM válido. Opciones: {', '.join(vdoms)}")
+        sys.exit()
 
     forti_api.usar_vdom(vdom_elegido)
     menu()

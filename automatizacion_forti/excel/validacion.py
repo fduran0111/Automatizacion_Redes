@@ -50,23 +50,38 @@ def cargar_objetos():
 
     return objetos
 
+def leer_filas(ruta_excel):
+
+    libro = load_workbook(ruta_excel, data_only=True)
+    hoja = libro["CONFIGURADO"]
+
+    filas_con_datos = []
+    for fila in range(4, hoja.max_row + 1):
+        origen = hoja.cell(fila, 5).value    # columna E
+        destino = hoja.cell(fila, 6).value   # columna F
+        puertos = hoja.cell(fila, 7).value   # columna G
+
+        if celdas_vacias(origen) and celdas_vacias(destino) and celdas_vacias(puertos):
+            continue
+        filas_con_datos.append((fila, origen, destino, puertos))
+
+    return filas_con_datos
+
 def leer_solicitudes(ruta_excel):
-    
+
+    filas_con_datos = leer_filas(ruta_excel)
+
+    # si el excel esta vacio se corta aqui sin procesar datos
+    if not filas_con_datos:
+        return[]
+
+    #cargamos los datos del forti
     catalogo = cargar_catalogo()
     puerto_seguridad = cargar_puerto_seguridad()
     objetos = cargar_objetos()
-    libro = load_workbook(ruta_excel,data_only=True)
-    hoja = libro["CONFIGURADO"]
-    solicitudes = []
 
-    # Identificamos que fila es cada una(origen,destino,puerto)
-    for fila in range(4, hoja.max_row + 1):
-        origen = hoja.cell(fila,5).value # columna E
-        destino = hoja.cell(fila,6).value # columna F
-        puertos = hoja.cell(fila,7).value # columna G
-    
-        if celdas_vacias(origen) and celdas_vacias(destino) and celdas_vacias(puertos):
-            continue
+    solicitudes = []
+    for fila,origen,destino,puertos in filas_con_datos:
         solicitud = validar_solicitud(fila, origen, destino, puertos, catalogo, puerto_seguridad,objetos)    #valida la fila
         solicitudes.append(solicitud)  #se guarda al final de la fila
     return solicitudes #devuelve la lista completa

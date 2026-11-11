@@ -7,6 +7,7 @@ from config import BASE
 
 
 load_dotenv(BASE / ".env")
+load_dotenv(BASE.parent / ".env")
 
 # El FortiGate suele usar certificado autofirmado (laboratorio)
 VERIFY_SSL = False

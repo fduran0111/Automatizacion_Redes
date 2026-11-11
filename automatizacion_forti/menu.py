@@ -1,6 +1,6 @@
 from config import EXCEL, RUTA_SERVICIOS
 from excel.revision_excel import generar_excel
-from excel.validacion import direcciones_unicas, leer_solicitudes, mostrar_resultados
+from excel.validacion import direcciones_unicas, leer_filas, leer_solicitudes, mostrar_resultados
 from forti import forti_api
 from forti.reglas_forti import (
     ERRORES_API,
@@ -16,6 +16,7 @@ from forti.reglas_forti import (
 )
 from reglas.servicios import sincronizar_servicios
 import argparse
+import sys
 
 # Datos compartidos entre las opciones del menú
 estado = {
@@ -60,6 +61,9 @@ def paso_validar():
             return
     # se lee y valida el excel, y se guarda para las demas opciones
     estado["solicitudes"] = leer_solicitudes(EXCEL)
+    if not estado["solicitudes"]:
+        print("[Error]: El Excel no tiene no tiene informacion, no tiene nada que validar...")
+        return
     #muestra el detalle de cada fila y el resumen
     mostrar_resultados(estado["solicitudes"])
     borrar_resultados_viejos()
@@ -75,7 +79,9 @@ def paso_comparar():
                 return
         print("[INFO] Leyendo el Excel...")
         estado["solicitudes"] = leer_solicitudes(EXCEL)
-
+    if not estado["solicitudes"]:
+        print("[INFO] El Excel no tiene información, no hay nada que comparar.")
+        return
     #ips de las filas validadas sin repetir
     unicas = direcciones_unicas(estado["solicitudes"])
     print("\nDirecciones únicas:", len(unicas))
@@ -151,6 +157,10 @@ def paso_excel_revision():
 
     #genera la copia del excel con las correciones correspondientes
     salida = generar_excel(EXCEL, estado["solicitudes"])
+    if not estado["solicitudes"]:
+        print(f"\n[INFO] El Excel no tiene información. Se generó: {salida}")
+        return
+
 
     # Contar cuántas filas quedaron en REVISAR
     revisar = 0
@@ -251,7 +261,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--vdom", help="VDOM del cliente (si no se indica, se detecta por las IPs)")
     args = parser.parse_args()
-
+    if not leer_filas(EXCEL):
+        salida = generar_excel(EXCEL, [])
+        print(f"[INFO] El Excel no tiene información. Se generó: {salida}")
+        sys.exit()
     vdoms = forti_api.obtener_vdoms()
     vdom_elegido = None
 

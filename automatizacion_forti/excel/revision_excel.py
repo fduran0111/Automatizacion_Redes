@@ -108,7 +108,20 @@ def generar_excel(ruta_excel, solicitudes):
     
     libro = load_workbook(ruta_excel)
     hoja = libro["CONFIGURADO"]
+    if not solicitudes:
+        celda = hoja.cell(4, 5, "EXCEL VACIO")
+        celda.fill = ROJO
+        celda.font = LETRA_NEGRITA
+        mensaje = hoja.cell(4, 6, "No se encontro informacion en las filas de Origen, Destino o Puertos")
+        mensaje.alignment = Alignment(wrap_text=True, horizontal="left")
 
+        CARPETA_SALIDA.mkdir(exist_ok=True)
+        ruta = Path(ruta_excel)
+        fecha = datetime.now().strftime("%d_%m")
+        salida = CARPETA_SALIDA / f"{ruta.stem}_sin_informacion_{fecha}{ruta.suffix}"
+        libro.save(salida)
+        return salida
+    
     #SE CREA TODA LA COLUMNA DE ESTADOS CON SUS COLORES CORRESPONDIENTES
     color_revision(solicitudes, hoja)
 

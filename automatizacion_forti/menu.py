@@ -251,7 +251,7 @@ def menu():
         try:
             texto, funcion = OPCIONES[eleccion]
             funcion()
-        except (OSError, ValueError, KeyError) as error:
+        except (OSError, ValueError, KeyError, forti_api.FortiError) as error:
             print(f"[ERROR] {error}")
 
         input("\nPresiona Enter para volver al menú...")
@@ -265,7 +265,12 @@ if __name__ == "__main__":
         salida = generar_excel(EXCEL, [])
         print(f"[INFO] El Excel no tiene información. Se generó: {salida}")
         sys.exit()
-    vdoms = forti_api.obtener_vdoms()
+    # si el Forti no responde o el token es malo, se avisa y se cierra sin traceback
+    try:
+        vdoms = forti_api.obtener_vdoms()
+    except forti_api.ERRORES as error:
+        print(f"[ERROR] No se pudo conectar al Forti: {error}")
+        sys.exit()
     vdom_elegido = None
 
     if args.vdom:

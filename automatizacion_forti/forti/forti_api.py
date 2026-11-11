@@ -4,10 +4,11 @@ import urllib3
 import ipaddress
 from dotenv import load_dotenv
 from config import BASE
+import logging
 
+logger = logging.getLogger(__name__)
 
 load_dotenv(BASE / ".env")
-load_dotenv(BASE.parent / ".env")
 
 # El FortiGate suele usar certificado autofirmado (laboratorio)
 VERIFY_SSL = False
@@ -72,7 +73,7 @@ def usar_vdom(nombre):
     """Define el VDOM con el que trabajan todas las llamadas siguientes."""
     global VDOM
     VDOM = nombre
-
+    logger.info(f"Trabajando en el VDOM: {nombre}")
 
 def vdom_actual():
     return VDOM
@@ -120,7 +121,7 @@ def consultar_cmdb(recurso, params=None):
     """GET sobre /api/v2/cmdb/<recurso> (solo lectura)."""
 
     _validar_config()
-
+    logger.debug(f"GET cmdb/{recurso} params={_params(params)}")
     respuesta = requests.get(
         f"{HOST}/api/v2/cmdb/{recurso}",
         headers=_headers(),
@@ -140,6 +141,7 @@ def consultar_cmdb(recurso, params=None):
 def consultar_monitor(recurso, params=None):
     """GET sobre /api/v2/monitor/<recurso>."""
     _validar_config()
+    logger.debug(f"GET monitor/{recurso} params={_params(params)}")
     respuesta = requests.get(
         f"{HOST}/api/v2/monitor/{recurso}",
         headers=_headers(),
@@ -205,7 +207,7 @@ def detectar_vdom(ips, vdoms):
         except ValueError:
             # Solo números, puntos y "/" = era una IP, pero está mal escrita
             if all(c in "0123456789./" for c in ip):
-                print(f"[AVISO] IP inválida: {ip}")
+                logger.warning(f"IP inválida: {ip}")
             continue
 
         # Saltar las IPs públicas (no son de ningún cliente)
@@ -220,9 +222,9 @@ def detectar_vdom(ips, vdoms):
         return encontrados.pop()
 
     if not encontrados:
-        print("[AVISO] Ninguna IP privada del ticket pertenece a un VDOM")
+        logger.warning("Ninguna IP privada del ticket pertenece a un VDOM")
     else:
-        print(f"[AVISO] El ticket mezcla IPs de varios VDOMs: {sorted(encontrados)}")
+        logger.warning(f"El ticket mezcla IPs de varios VDOMs: {sorted(encontrados)}")
     return None
 
 def crear_en_cmdb(recurso, datos):
@@ -243,10 +245,11 @@ def crear_en_cmdb(recurso, datos):
         resultado = respuesta.json()
     except ValueError:
         resultado = {"respuesta": respuesta.text}
-
+    
     if respuesta.ok and resultado.get("status", "success") == "success":
+        logger.info(f"Se creo {datos.get("name")} en {recurso} en el VDOM {VDOM}")
         return resultado
-
+    
     raise FortiError(
         f"No se pudo crear en {recurso} [VDOM {VDOM or 'por defecto'}] "
         f"(HTTP {respuesta.status_code}): {resultado}"
@@ -293,6 +296,10 @@ def obtener_politicas():
 # --------------------------------------------------
 # Creación
 # --------------------------------------------------
+
+def enviar_objeto_cmb(objeto):
+    return crear_en_cmdb("firewall/address", objeto)
+
 
 def enviar_politica(regla):
     return crear_en_cmdb("firewall/policy", regla)

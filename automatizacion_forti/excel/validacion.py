@@ -1,8 +1,11 @@
 from openpyxl import load_workbook
 from forti import forti_api
 import ipaddress
+import logging
 from reglas.servicios import cargar_catalogo
 from reglas.seguridad import cargar_puerto_seguridad, evaluar
+
+logger = logging.getLogger(__name__)
 
 # direcciones que significan "cualquier IP"
 DIRECCIONES_ANY = {"all", "0.0.0.0/0", "0.0.0.0"}
@@ -26,12 +29,12 @@ def validar_dominio(texto):
     partes = texto.split(".")
     if len(partes) < 2:
         return False
-    
+
     #validamos que cada parte solo letras, numeros o guion y si estan vacias
     for parte in partes:
         if parte == "":
             return False
-        #se validan las letras independientes 
+        #se validan las letras independientes
         for letra in parte:
             if not (letra.isalnum() or letra == "-"):
                 return False
@@ -72,11 +75,13 @@ def leer_filas(ruta_excel):
 
 def leer_solicitudes(ruta_excel):
 
+    logger.info(f"EXCEL: {ruta_excel}")
     filas_con_datos = leer_filas(ruta_excel)
 
     # si el excel esta vacio se corta aqui sin procesar datos
     if not filas_con_datos:
-        return[]
+        logger.warning("El Excel no tiene filas con datos")
+        return []
 
     #cargamos los datos del forti
     catalogo = cargar_catalogo()
@@ -89,14 +94,14 @@ def leer_solicitudes(ruta_excel):
         solicitudes.append(solicitud)  #se guarda al final de la fila
     return solicitudes #devuelve la lista completa
 
-def validar_direcciones(valor, tipo, objetos):  
+def validar_direcciones(valor, tipo, objetos):
 
     # Validamos si la celda esta vacia y le enviamos mensaje de lo que falta
     if celdas_vacias(valor):
         return [], [f"{tipo}: falta la direccion de {tipo.lower()}"]
-    
+
     original = str(valor).strip()
-    texto = original.replace(","," ").replace(";"," ")
+    texto = original.replace(",", " ").replace(";", " ")
     candidatos = texto.split()
 
     direcciones = [] #Candidatos que SI son ip, red, objeto y dominio
@@ -146,7 +151,7 @@ def validar_direcciones(valor, tipo, objetos):
     #Si ninguna IP es valida (ni IPv4 ni IPv6)
     if not direcciones and not ipv6:
         return [], [f"{tipo}: no es una IP/red reconocida, revisar si es un objeto: {original}"]
-    
+
     if sobrantes:
         errores.append(f"{tipo}: Objeto/s o grupo de objeto/s faltante: " + " ".join(sobrantes))
 
@@ -170,7 +175,7 @@ def revisar_any(origenes, destinos):
 
 
 def validar_solicitud(fila, origen, destino, puertos, catalogo, puerto_seguridad, objetos):
-    
+
     origenes, errores_origen = validar_direcciones(origen, "Origen", objetos)
     destinos, errores_destino = validar_direcciones(destino, "Destino", objetos)
     #comprobar que origen y destino se han distinto
@@ -288,7 +293,7 @@ def mostrar_resultados(solicitudes):
     con_warnings = 0
     por_revisar = 0
 
-    # Detalle de cada fila
+    # Detalle de cada fila (en pantalla)
     for s in solicitudes:
 
         print(f"\nFila {s['fila_excel']} -> {s['estado']}")
@@ -296,11 +301,12 @@ def mostrar_resultados(solicitudes):
         print("  Destinos:", s["destinos"])
         print("  Servicios:", s["servicios"])
 
+        # errores y advertencias van al log, con la fila para saber de dónde vienen
         for error in s["errores"]:
-            print("  ERROR -", error)
+            logger.warning(f"Fila {s['fila_excel']}: {error}")
 
         for advertencia in s["advertencias"]:
-            print("  WARNING -", advertencia)
+            logger.warning(f"Fila {s['fila_excel']} (no se crea): {advertencia}")
 
         # Contadores
         if s["estado"] == "VALIDADA":
@@ -310,12 +316,12 @@ def mostrar_resultados(solicitudes):
         else:
             por_revisar += 1
 
-    # Resumen final
+    # Resumen final en una sola línea
     total = len(solicitudes)
-    print("\nTotal de solicitudes:", total)
-    print("Validadas:", validadas)
-    print("Por revisar:", por_revisar)
-    print("Con warnings (no se crean):", con_warnings)
+    logger.info(
+        f"Solicitudes: {total} | Validadas: {validadas} | Por revisar: {por_revisar} "
+        f"| Con warnings (no se crean): {con_warnings}"
+    )
 
     # Resumen de puertos que faltan en el Forti
     mostrar_servicios_faltantes(solicitudes)
@@ -339,7 +345,7 @@ def mostrar_servicios_faltantes(solicitudes):
 
     for pedido in faltantes:
         filas = ", ".join(faltantes[pedido])
-        print(f"  Puerto {pedido} -> filas {filas}")
+        logger.warning(f"Falta servicio en el Forti: puerto {pedido} -> filas {filas}")
 
 def direcciones_unicas(solicitudes):
     direcciones = set()

@@ -15,8 +15,12 @@ from forti.reglas_forti import (
     mostrar_advertencias,
 )
 from reglas.servicios import sincronizar_servicios
+from registro import configurar_logs
 import argparse
+import logging
 import sys
+
+logger = logging.getLogger(__name__)
 
 # Datos compartidos entre las opciones del menú
 estado = {
@@ -43,7 +47,7 @@ def paso_sincronizar():
         sincronizar_servicios()
     except ERRORES_API as error:
         #sin conexcion, token malo, etc...
-        print(f"[ERROR] {error}")
+        logger.error(f"No se pudieron sincronizar los servicios: {error}")
         return False
 
     # Con otro catálogo, la validación anterior ya no sirve
@@ -56,13 +60,13 @@ def paso_validar():
     #sin puerto.json no se pueden traducir los puertos
     if not RUTA_SERVICIOS.exists() or RUTA_SERVICIOS.stat().st_size == 0:
         #avisa que se tiene que sincronizar primero
-        print("[INFO] No existe puerto.json, se sincroniza primero.")
+        logger.info("No existe puerto.json, se sincroniza primero.")
         if not paso_sincronizar():
             return
     # se lee y valida el excel, y se guarda para las demas opciones
     estado["solicitudes"] = leer_solicitudes(EXCEL)
+    # Excel vacío: leer_solicitudes ya dejó el aviso en el log
     if not estado["solicitudes"]:
-        print("[Error]: El Excel no tiene no tiene informacion, no tiene nada que validar...")
         return
     #muestra el detalle de cada fila y el resumen
     mostrar_resultados(estado["solicitudes"])
@@ -77,22 +81,22 @@ def paso_comparar():
         if not RUTA_SERVICIOS.exists() or RUTA_SERVICIOS.stat().st_size == 0:
             if not paso_sincronizar():
                 return
-        print("[INFO] Leyendo el Excel...")
+        logger.info("Leyendo el Excel...")
         estado["solicitudes"] = leer_solicitudes(EXCEL)
+    # Excel vacío: leer_solicitudes ya dejó el aviso en el log
     if not estado["solicitudes"]:
-        print("[INFO] El Excel no tiene información, no hay nada que comparar.")
         return
     #ips de las filas validadas sin repetir
     unicas = direcciones_unicas(estado["solicitudes"])
-    print("\nDirecciones únicas:", len(unicas))
+    logger.info(f"Direcciones únicas: {len(unicas)}")
 
     #le pedimos al forti todos sus objetos de direccion
     try:
         #objetos sueltos + grupos, para reconocer tambien los nombres de grupo
         estado["objetos"] = forti_api.obtener_objetos() + forti_api.obtener_grupos_objetos()
-        
+
     except ERRORES_API as error:
-        print(f"[ERROR] {error}")
+        logger.error(f"No se pudieron leer los objetos del Forti: {error}")
         estado["faltantes"] = None
         return
 
@@ -111,7 +115,7 @@ def paso_crear_politicas():
 
     # Una regla no puede usar un objeto que no existe: hay que crearlos a mano en el Forti
     if estado["faltantes"]:
-        print(f"\n[ERROR] Faltan {len(estado['faltantes'])} objetos en el Forti. Créalos manualmente y vuelve a comparar.")
+        logger.error(f"Faltan {len(estado['faltantes'])} objetos en el Forti. Créalos manualmente y vuelve a comparar.")
         return
 
     #nombres y contenido de las politicas que ya estan en el forti
@@ -122,7 +126,7 @@ def paso_crear_politicas():
     #se sacan las filas ya creadas, y se agrupan solo las nuevas
     pendientes = quitar_filas_creadas(estado["solicitudes"], existentes)
     grupos = agrupar_solicitudes(pendientes)
-    print("\nReglas después de agrupar:", len(grupos))
+    logger.info(f"Reglas después de agrupar: {len(grupos)}")
 
     #warnings antes de elegir interfaces, por si cambian la decision
     mostrar_advertencias(grupos)
@@ -132,7 +136,7 @@ def paso_crear_politicas():
 
     lista_interf = obtener_lista_interfaces()
     if not lista_interf :
-        print("[INFO] No hay interfaces disponibles, se cancela la creación de reglas")
+        logger.error("No hay interfaces disponibles, se cancela la creación de reglas")
         return
 
     #arma las reglas en el formato de la api (pide interfaces por cada regla nueva)
@@ -147,7 +151,7 @@ def paso_excel_revision():
 
     #validamos si existe el puerto json y se sincroniza primero
     if not RUTA_SERVICIOS.exists() or RUTA_SERVICIOS.stat().st_size == 0:
-        print("[INFO] No existe puerto.json, se sincroniza primero.")
+        logger.info("No existe puerto.json, se sincroniza primero.")
         if not paso_sincronizar():
             return
 
@@ -158,7 +162,7 @@ def paso_excel_revision():
     #genera la copia del excel con las correciones correspondientes
     salida = generar_excel(EXCEL, estado["solicitudes"])
     if not estado["solicitudes"]:
-        print(f"\n[INFO] El Excel no tiene información. Se generó: {salida}")
+        logger.info(f"Se generó el Excel de revisión (vacío): {salida}")
         return
 
 
@@ -168,8 +172,8 @@ def paso_excel_revision():
         if solicitud["estado"] != "VALIDADA":
             revisar += 1
 
-    print(f"\n[OK] Excel generado: {salida}")
-    print(f"[INFO] Filas por revisar: {revisar} de {len(estado['solicitudes'])}")
+    logger.info(f"Excel generado: {salida}")
+    logger.info(f"Filas por revisar: {revisar} de {len(estado['solicitudes'])}")
 
 
 # --------------------------------------------------
@@ -193,7 +197,7 @@ SECCIONES = [
 ]
 
 def elegir_vdom(vdoms, vdom_argum=None):
-    
+
     if vdom_argum is None:
         vdom_elegir = input("ingrese el vdom del cliente: ").strip().upper()
     else:
@@ -202,13 +206,13 @@ def elegir_vdom(vdoms, vdom_argum=None):
     for v in vdoms:
         if v.upper() == vdom_elegir:
             elegido = v
-            
-                
+
+
     if elegido:
-        print(f"su vdom es: {elegido}")
+        logger.info(f"VDOM elegido: {elegido}")
         return elegido
-    print("El vdom ingresado es INCORRECTO")
-    raise ValueError(f"El VDOM {vdom_argum} no existe. Opciones: {', '.join(vdoms)}")
+    # el error se registra donde se atrapa (en el __main__)
+    raise ValueError(f"El VDOM {vdom_elegir} no existe. Opciones: {', '.join(vdoms)}")
 
 def mostrar_menu():
 
@@ -243,7 +247,7 @@ def menu():
 
         # Opción que no existe: se avisa y se vuelve a mostrar el menú
         if eleccion not in OPCIONES:
-            print("[ERROR] Opción no válida.")
+            logger.warning("Opción no válida.")
             continue
 
         # Se busca la función de la opción elegida y se ejecuta.
@@ -252,38 +256,51 @@ def menu():
             texto, funcion = OPCIONES[eleccion]
             funcion()
         except (OSError, ValueError, KeyError, forti_api.FortiError) as error:
-            print(f"[ERROR] {error}")
+            logger.error(f"{error}")
 
         input("\nPresiona Enter para volver al menú...")
 
 
 if __name__ == "__main__":
+
+    configurar_logs()
+    logger.info("Inicio de la automatizacion")
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--vdom", help="VDOM del cliente (si no se indica, se detecta por las IPs)")
     args = parser.parse_args()
+
     if not leer_filas(EXCEL):
         salida = generar_excel(EXCEL, [])
-        print(f"[INFO] El Excel no tiene información. Se generó: {salida}")
+        logger.warning(f"El Excel no tiene información. Se generó: {salida}")
         sys.exit()
+
     # si el Forti no responde o el token es malo, se avisa y se cierra sin traceback
+    # sys.exit(1) = Rundeck marca el job como fallido
     try:
         vdoms = forti_api.obtener_vdoms()
     except forti_api.ERRORES as error:
-        print(f"[ERROR] No se pudo conectar al Forti: {error}")
-        sys.exit()
+        logger.error(f"No se pudo conectar al Forti: {error}")
+        sys.exit(1)
+
     vdom_elegido = None
 
-    if args.vdom:
-        vdom_elegido = elegir_vdom(vdoms, args.vdom)
-    else:
-        print("[INFO] Detectando el VDOM por las IPs del Excel...")
-        estado["solicitudes"] = leer_solicitudes(EXCEL)
-        ips = direcciones_unicas(estado["solicitudes"])
-        vdom_elegido = forti_api.detectar_vdom(ips, vdoms)
-        if vdom_elegido:
-            print(f"[OK] VDOM detectado: {vdom_elegido}")
+    try:
+        if args.vdom:
+            vdom_elegido = elegir_vdom(vdoms, args.vdom)
         else:
-            vdom_elegido = elegir_vdom(vdoms)
+            logger.info("Detectando el VDOM por las IPs del Excel...")
+            estado["solicitudes"] = leer_solicitudes(EXCEL)
+            ips = direcciones_unicas(estado["solicitudes"])
+            vdom_elegido = forti_api.detectar_vdom(ips, vdoms)
+            if vdom_elegido:
+                logger.info(f"VDOM detectado: {vdom_elegido}")
+            else:
+                vdom_elegido = elegir_vdom(vdoms)
+    except ValueError as error:
+        # VDOM que no existe: se registra y se cierra sin traceback
+        logger.error(f"{error}")
+        sys.exit(1)
 
     forti_api.usar_vdom(vdom_elegido)
     menu()

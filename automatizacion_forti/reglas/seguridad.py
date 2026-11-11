@@ -36,7 +36,9 @@ def clasificar_ip(direccion):
         red = ipaddress.ip_network(direccion, strict=False)
     except ValueError:
         return "INTERNET"
-    
+    # 0.0.0.0/0 es "cualquier ip" y se incluye a internet
+    if red.prefixlen == 0:
+        return "INTERNET"
     if red.is_multicast:
         return "LAN"
  
@@ -111,10 +113,10 @@ def evaluar (origenes, destinos, servicios, datos, puerto_seguridad):
     errores, advertencias = [], []
  
     if origen == "INTERNET" and destino == "INTERNET":
-        advertencias.append(f"origen y destino en internet {trayecto}. revisar")
+        advertencias.append(f"origen y destino en internet {trayecto}, escalar para aprobación")
     if zona(destinos) == "INTERNET" and len({clasificar_ip(i) for i in destinos}) > 1:
         #empieza con "Destino:" para que el excel de revision pinte la columna F
-        advertencias.append("Destino: existe LAN y INTERNET en la misma fila, revisar")
+        advertencias.append("Destino: existe LAN y INTERNET en la misma fila, escalar para aprobación")
  
     for servicio in servicios:
         for real in expandir(servicio, datos): #real va tomar el valor de que venga de vuelta de la funcion expandir, si servicio es un grupo(email access), real sera (DNS", "IMAP",etc)
@@ -138,5 +140,5 @@ def evaluar (origenes, destinos, servicios, datos, puerto_seguridad):
                     if accion == "bloquear":
                         errores.append(f"Seguridad: {texto_info}")
                     if accion == "advertir":
-                        advertencias.append(f"{real}{via} en {trayecto}, revisar")
+                        advertencias.append(f"{real}{via} en {trayecto}, escalar para aprobación")
     return list(set(errores)), list(dict.fromkeys(advertencias)) #elimina errores y advertencias repetidas.

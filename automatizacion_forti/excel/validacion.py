@@ -28,7 +28,7 @@ def validar_dominio(texto):
     for parte in partes:
         if parte == "":
             return False
-        #se validan las letras idependientes 
+        #se validan las letras independientes 
         for letra in parte:
             if not (letra.isalnum() or letra == "-"):
                 return False
@@ -64,7 +64,7 @@ def leer_solicitudes(ruta_excel):
         origen = hoja.cell(fila,5).value # columna E
         destino = hoja.cell(fila,6).value # columna F
         puertos = hoja.cell(fila,7).value # columna G
-
+    
         if celdas_vacias(origen) and celdas_vacias(destino) and celdas_vacias(puertos):
             continue
         solicitud = validar_solicitud(fila, origen, destino, puertos, catalogo, puerto_seguridad,objetos)    #valida la fila
@@ -123,7 +123,7 @@ def validar_direcciones(valor, tipo, objetos):
     # 5. Hay IPs, pero sobró texto
     errores = []
     if sobrantes:
-        errores.append(f"{tipo}: texto adicional que requiere revisión: " + " ".join(sobrantes))
+        errores.append(f"{tipo}: Objeto/s o grupo de objeto/s faltante: " + " ".join(sobrantes))
 
     return direcciones,errores
 
@@ -131,9 +131,15 @@ def validar_solicitud(fila, origen, destino, puertos, catalogo, puerto_seguridad
     
     origenes, errores_origen = validar_direcciones(origen, "Origen", objetos)
     destinos, errores_destino = validar_direcciones(destino, "Destino", objetos)
+    #comprobar que origen y destino se han distinto
+    errores_iguales =[]
+    repetidas = set(origenes) & set(destinos)
+    if repetidas:
+        errores_iguales.append("Origen y destino iguales: " + ",".join(sorted(repetidas)))
+
     servicios, sin_servicio, errores_servicios = validar_servicios(puertos, catalogo)
     errores_seguridad, advertencias = evaluar(origenes, destinos, servicios, catalogo.datos, puerto_seguridad)
-    errores = errores_origen + errores_destino + errores_servicios + errores_seguridad
+    errores = errores_origen + errores_destino + errores_servicios + errores_seguridad + errores_iguales
 
     if errores:
         estado = "REVISAR"
@@ -299,5 +305,3 @@ def direcciones_unicas(solicitudes):
         direcciones.update(aux["destinos"])
 
     return sorted(direcciones)
-
-

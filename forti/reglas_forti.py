@@ -9,7 +9,11 @@ MAX_NAME_POLITICA = 35
 #interfaces que no se ofrecen al usuario
 EXCLUIDAS = {"fortilink", "mgmt1", "mgmt2", "modem"}
 ERRORES_API = forti_api.ERRORES
- 
+REDES_PRIVADAS = [
+    ipaddress.ip_network("10.0.0.0/8"),
+    ipaddress.ip_network("172.16.0.0/12"),
+    ipaddress.ip_network("192.168.0.0/16"),
+]
 # --------------------------------------------------
 # 1. INTERFACES
 # --------------------------------------------------

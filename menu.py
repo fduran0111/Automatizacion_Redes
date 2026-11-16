@@ -1,6 +1,6 @@
 from config import EXCEL, RUTA_SERVICIOS
-from excel.revision_excel import generar_excel
-from excel.validacion import direcciones_unicas, leer_filas, leer_solicitudes, mostrar_resultados
+from excel.revision_excel import generar_excel, marcar_cliente
+from excel.validacion import CELDA_CLIENTE, direcciones_unicas, filas_ips_fuera, ips_del_excel, leer_cliente, leer_filas, leer_solicitudes, mostrar_resultados
 from forti import forti_api
 from registro import configurar_logs
 from forti.reglas_forti import (
@@ -326,9 +326,48 @@ if __name__ == "__main__":
         logger.error(f"No se pudo conectar al Forti: {error}")
         sys.exit()
     vdom_elegido = None
+    cliente = leer_cliente(EXCEL)
 
     if args.vdom:
         vdom_elegido = elegir_vdom(vdoms, args.vdom)
+
+    elif cliente:
+        logger.info(f"Cliente del Excel: {cliente}")
+        vdom_elegido = elegir_vdom(vdoms, cliente)
+
+        # el cliente no existe como VDOM: se marca la celda del cliente y se devuelve el Excel
+        if not vdom_elegido:
+            mensaje = f"El cliente {cliente} no existe en el Forti"
+            salida = marcar_cliente(EXCEL, CELDA_CLIENTE, mensaje)
+            logger.error(mensaje)
+            logger.info(f"Se generó el Excel con la corrección: {salida}")
+            sys.exit()
+
+        # el VDOM existe: se revisa que las IPs del Excel sean de ese cliente
+        if vdom_elegido:
+            try:
+                fuera, revisadas = forti_api.ips_fuera_del_vdom(ips_del_excel(EXCEL), vdom_elegido)
+            except forti_api.ERRORES as error:
+                logger.error(f"No se pudieron leer las redes de {vdom_elegido}: {error}")
+                sys.exit()
+
+            # sin IPs privadas no hay cómo confirmar que el cliente sea el correcto
+            if revisadas == 0:
+                mensaje = f"El Excel no trae IPs privadas para confirmar que el cliente sea {vdom_elegido}"
+                salida = marcar_cliente(EXCEL, CELDA_CLIENTE, mensaje)
+                logger.error(mensaje)
+                logger.info(f"Se generó el Excel con la corrección: {salida}")
+                sys.exit()
+
+            # IPs de otro cliente: se marcan esas celdas y se devuelve el Excel
+            if fuera:
+                logger.error(f"IPs que no pertenecen a {vdom_elegido}: {', '.join(fuera)}")
+                revisar = filas_ips_fuera(EXCEL, fuera, vdom_elegido)
+                salida = generar_excel(EXCEL, revisar)
+                logger.info(f"Se generó el Excel con las IPs a corregir: {salida}")
+                sys.exit()
+            logger.info(f"Todas las IPs privadas pertenecen a {vdom_elegido}")
+
     else:
         logger.info("Detectando el VDOM por las IPs del Excel...")
         estado["solicitudes"] = leer_solicitudes(EXCEL)

@@ -8,7 +8,9 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+# Busca el .env en la carpeta del proyecto y, si no está, en la carpeta superior
 load_dotenv(BASE / ".env")
+
 
 # El FortiGate suele usar certificado autofirmado (laboratorio)
 VERIFY_SSL = False
@@ -226,6 +228,38 @@ def detectar_vdom(ips, vdoms):
     else:
         logger.warning(f"El ticket mezcla IPs de varios VDOMs: {sorted(encontrados)}")
     return None
+
+# devuelve las IPs privadas del Excel que NO están en las redes de ese VDOM
+def ips_fuera_del_vdom(ips, vdom):
+
+    # se le pide al Forti las redes de UN solo VDOM, una sola vez
+    redes = []
+    for red in redes_del_vdom(vdom):
+        redes.append(ipaddress.ip_network(red))
+
+    fuera = []
+    revisadas = 0       # cuántas IPs privadas se pudieron verificar
+    for ip in ips:
+        ip = str(ip).strip()
+        try:
+            direccion = ipaddress.ip_network(ip, strict=False)
+        except ValueError:
+            continue    # no es IP (objeto, dominio...): se salta
+
+        if not direccion.is_private:
+            continue    # IP pública: no es de ningún cliente
+
+        revisadas += 1
+        calza = False
+        for red in redes:
+            if red.version == direccion.version and direccion.subnet_of(red):
+                calza = True
+                break
+        if not calza:
+            fuera.append(ip)
+
+    return fuera, revisadas
+
 
 def crear_en_cmdb(recurso, datos):
     """POST sobre /api/v2/cmdb/<recurso>. Lanza FortiError si falla."""

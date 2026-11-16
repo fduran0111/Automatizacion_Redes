@@ -9,6 +9,7 @@ logger = logging.getLogger(__name__)
 
 # direcciones que significan "cualquier IP"
 DIRECCIONES_ANY = {"all", "0.0.0.0/0", "0.0.0.0"}
+CELDA_CLIENTE = "B4"
 
 
 def celdas_vacias(valor):
@@ -72,6 +73,52 @@ def leer_filas(ruta_excel):
         filas_con_datos.append((fila, origen, destino, puertos))
 
     return filas_con_datos
+
+# devuelve el cliente escrito en el Excel, o None si la celda está vacía
+def leer_cliente(ruta_excel):
+    libro = load_workbook(ruta_excel, data_only=True)
+    hoja = libro["CONFIGURADO"]
+    valor = hoja[CELDA_CLIENTE].value
+    if celdas_vacias(valor):
+        return None
+    return str(valor).strip()
+
+
+# saca el texto de origen y destino de cada fila, sin validar ni ir al Forti
+def ips_del_excel(ruta_excel):
+    ips = []
+    for fila, origen, destino, puertos in leer_filas(ruta_excel):
+        for celda in (origen, destino):
+            texto = str(celda or "").replace(",", " ").replace(";", " ")
+            ips += texto.split()
+    return ips
+
+
+# arma las filas con IPs que no son del cliente, en el formato que usa generar_excel
+def filas_ips_fuera(ruta_excel, fuera, vdom):
+    solicitudes = []
+    for fila, origen, destino, puertos in leer_filas(ruta_excel):
+        errores = []
+
+        for tipo, celda in (("Origen", origen), ("Destino", destino)):
+            texto = str(celda or "").replace(",", " ").replace(";", " ")
+            malas = []
+            for ip in texto.split():
+                if ip in fuera:
+                    malas.append(ip)
+            if malas:
+                errores.append(f"{tipo}: IP no pertenece al cliente {vdom}: " + " ".join(malas))
+
+        # solo se agregan las filas con problemas
+        if errores:
+            solicitudes.append({
+                "fila_excel": fila,
+                "estado": "REVISAR",
+                "errores": errores,
+                "advertencias": [],
+            })
+    return solicitudes
+
 
 def leer_solicitudes(ruta_excel):
 

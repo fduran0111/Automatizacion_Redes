@@ -1,0 +1,2 @@
+{"fecha": "2026-11-16 13:20:53", "nivel": "INFO", "modulo": "__main__", "mensaje": "Inicio de la automatizacion"}
+{"fecha": "2026-11-16 13:20:53", "nivel": "ERROR", "modulo": "__main__", "mensaje": "No se pudo conectar al Forti: Falta FORTI_HOST / FORTI_KEY en el archivo .env"}

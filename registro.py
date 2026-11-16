@@ -17,5 +17,5 @@ def configurar_logs():
     archivo = logging.FileHandler("logs/automatizacion.jsonl", encoding="utf-8")
     archivo.setFormatter(FormatoJSON())
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s", datefmt="%Y-%m-%d %H:%M:%S", 
-                        handlers=[archivo("logs/automatizacion.log", encoding="utf-8"), logging.StreamHandler(sys.stdout),],)
+                        handlers=[archivo, logging.StreamHandler(sys.stdout),],)
     logging.getLogger("urllib3").setLevel(logging.WARNING)

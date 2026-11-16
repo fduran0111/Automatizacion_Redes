@@ -5,7 +5,6 @@ from forti import forti_api
 from registro import configurar_logs
 from forti.reglas_forti import (
     ERRORES_API,
-    obtener_lista_interfaces,
     obtener_nombres_politicas,
     quitar_filas_creadas,
     agrupar_solicitudes,
@@ -177,13 +176,10 @@ def paso_crear_politicas():
     # sirve para que cada regla use el nombre del objeto en vez de la IP
     mapa = mapear_objetos_por_ip(estado["objetos"])
 
-    lista_interf = obtener_lista_interfaces()
-    if not lista_interf :
-        logger.error("No hay interfaces disponibles, se cancela la creación de reglas")
-        return
+ 
 
     #arma las reglas en el formato de la api (pide interfaces por cada regla nueva)
-    estado["reglas"] = construir_reglas(grupos, mapa, lista_interf, existentes)
+    estado["reglas"] = construir_reglas(grupos, mapa, existentes)
 
     #muestra las reglas, pide confirmacion y las envia al forti
     crear_politicas(estado["reglas"])

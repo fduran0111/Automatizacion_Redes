@@ -289,6 +289,19 @@ def crear_en_cmdb(recurso, datos):
         f"(HTTP {respuesta.status_code}): {resultado}"
     )
 
+def esperar_fqdns(nombres, intentos=6, espera=5):
+    """Espera a que el Forti resuelva los FQDN indicados. Devuelve {fqdn: [ips]}."""
+    fqdns = {}
+    for intento in range(intentos):
+        fqdns = obtener_fqdns()
+        faltan = [nombre for nombre in nombres if not fqdns.get(nombre)]
+        if not faltan:
+            return fqdns
+        logger.info(f"FQDN aún sin resolver ({intento + 1}/{intentos}): {', '.join(faltan)}")
+        time.sleep(espera)
+
+    logger.warning(f"FQDN sin resolver, se usará la ruta default: {', '.join(faltan)}")
+    return fqdns
 
 # --------------------------------------------------
 # Consultas
@@ -310,17 +323,17 @@ def obtener_grupos_servicio():
     return consultar_cmdb("firewall.service/group").get("results", [])
 
 
-def obtener_interfaces():
-    """Interfaces del VDOM activo (system/interface es global y trae todas)."""
-    todas = consultar_cmdb("system/interface").get("results", [])
-    if not VDOM:
-        return todas
+def obtener_interfaces(ip):
+    """Interfaces del VDOM activo"""
+    inter = consultar_monitor("router/lookup", {"destination": ip}).get("results", [])
+    return inter["interface"], inter["network"]
 
-    del_vdom = []
-    for interfaz in todas:
-        if interfaz.get("vdom") == VDOM:
-            del_vdom.append(interfaz)
-    return del_vdom
+def obtener_fqdns():
+    results = consultar_monitor("firewall/address-fqdns").get("results", {})
+    fqdn = {}
+    for datos in results.values():
+        fqdn[datos["fqdn"]] = datos["addrs"]
+    return fqdn
 
 
 def obtener_politicas():

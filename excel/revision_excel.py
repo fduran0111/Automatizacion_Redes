@@ -145,3 +145,21 @@ def generar_excel(ruta_excel, solicitudes):
 
     return salida
 
+
+# marca la celda del cliente en rojo con el error y guarda el Excel de revisión
+def marcar_cliente(ruta_excel, celda_cliente, mensaje):
+
+    libro = load_workbook(ruta_excel)
+    hoja = libro["CONFIGURADO"]
+
+    celda = hoja[celda_cliente]
+    celda.fill = ROJO
+    comentario_revision(celda, "ERROR: " + mensaje)
+
+    ruta = Path(ruta_excel)
+    fecha = datetime.now().strftime("%d_%m")
+    CARPETA_SALIDA.mkdir(exist_ok=True)
+    salida = CARPETA_SALIDA / f"{ruta.stem}_revisado_{fecha}{ruta.suffix}"
+    libro.save(salida)
+    return salida
+

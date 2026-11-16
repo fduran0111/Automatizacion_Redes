@@ -14,65 +14,33 @@ ERRORES_API = forti_api.ERRORES
 # 1. INTERFACES
 # --------------------------------------------------
  
-def obtener_lista_interfaces():
-    try:
-        interfaces = forti_api.obtener_interfaces()
-    except ERRORES_API as error:
-        logger.warning(f"No se pudieron leer las interfaces: {error}")
-        return None
- 
-    lista_interf = []
-    for interfaz in interfaces:
-        #se omiten las excluidas y las que estan en modo sniffer (no sirven en politicas)
-        if interfaz["name"] in EXCLUIDAS:
-            continue
-        if interfaz["name"].startswith("ssl."):
-            continue
-        if interfaz.get("ips-sniffer-mode") == "enable":
-            continue
-        lista_interf.append(interfaz["name"])
-    return lista_interf
- 
- 
-def asignar_interfaz(lista_interf, numero_interf, texto):
-    while True:
-        interf = input(f"  > Interfaz de {texto.upper()} (número o nombre): ").strip()
+def asignar_interfaz(ips, texto, nombre_regla, fqdn):
+    """Devuelve las interfaces por donde el Forti llega a las IPs."""
+    interfaces = set()
+    for ip in ips:
+        ip = str(ip).strip().split("/")[0]   # el lookup quiere la IP sola, sin máscara
         try:
-            if interf in lista_interf or int(interf) in numero_interf:
-                if interf.isdigit():
-                    interf = lista_interf[int(interf) - 1]
-                print(f"    [OK] {texto.capitalize()}: {interf}")
-                return interf
-            else:
-                print("    [X] Interfaz inválida, intenta de nuevo")
+            direccion = ipaddress.ip_address(ip)
         except ValueError:
-            print("    [X] Interfaz inválida, intenta de nuevo")
+            resueltas = fqdn.get(ip, [])
+            if resueltas:
+                consulta = resueltas[0]
+            else:
+                consulta = "8.8.8.8"
+                logger.debug("Se utilizo default")
+            interfaz, red = forti_api.obtener_interfaces(consulta)
+            interfaces.add(interfaz)
+            continue                        
+        interfaz, red = forti_api.obtener_interfaces(ip)
+       
+        if red == "0.0.0.0/0" and any(direccion in privada for privada in REDES_PRIVADAS):
+            raise ValueError(f"IP: {ip}. No tiene ruta propia, sale por la default")
+        interfaces.add(interfaz)
+    interfaces = sorted(interfaces)
+
+    logger.info(f"{texto.capitalize()}: {', '.join(interfaces)}. Regla: {nombre_regla}")
+    return interfaces
  
- 
-def elegir_interfaces(lista_interf, nombre_regla):
-    print("\n  +----------------------------------+")
-    print("  |   INTERFACES DISPONIBLES         |")
-    print("  +----------------------------------+")
-    numero_inter = []
-    for numeracion, interfaz in enumerate(lista_interf, start=1):
-        numero_inter.append(numeracion)
-        print(f"  |  {numeracion:>2}. {interfaz:<28}|")
-    print("  +----------------------------------+\n")
- 
-    while True:
-        origen = asignar_interfaz(lista_interf, numero_inter, "origen")
-        destino = asignar_interfaz(lista_interf, numero_inter, "destino")
-        if origen == destino:
-            print("    [X] Origen y destino no pueden ser la misma interfaz\n")
-            continue
- 
-        #resumen de lo que quedo asignado a la regla
-        print("\n  ==================================")
-        print(f"   {nombre_regla} - INTERFACES ASIGNADAS")
-        print("  ==================================")
-        print(f"   {origen}  ──────►  {destino}")
-        print("  ==================================")
-        return origen, destino
  
 # --------------------------------------------------
 # 2. OBJETOS
@@ -283,7 +251,24 @@ def agrupar_solicitudes(solicitudes):
         }
         agrup_soli.append(soli)
     return agrup_soli
- 
+
+def fqdns_de_solicitudes(solicitudes):
+    """FQDN (sin wildcard) que aparecen en las reglas validadas."""
+    nombres = set()
+    for solicitud in solicitudes:
+        if solicitud["estado"] != "VALIDADA":
+            continue
+        for valor in solicitud["origenes"] + solicitud["destinos"]:
+            valor = str(valor).strip()
+            try:
+                ipaddress.ip_network(valor, strict=False)
+                continue                     # es IP, no se espera
+            except ValueError:
+                pass
+            if not valor.startswith("*"):
+                nombres.add(valor)
+    return sorted(nombres)
+
 # --------------------------------------------------
 # 3. REGLAS
 # --------------------------------------------------
@@ -365,10 +350,11 @@ def quitar_filas_creadas(solicitudes, existentes):
         pendientes.append(solicitud)
     return pendientes
  
-def construir_reglas(solicitudes, mapa_objetos, lista_interf, existentes):
- 
+def construir_reglas(solicitudes, mapa_objetos, existentes):
+
+    fqdns = forti_api.esperar_fqdns(fqdns_de_solicitudes(solicitudes))
     reglas = []
- 
+
     for solicitud in solicitudes:
         #continuan solo las validas(las revisar no se convierten en regla)
         if solicitud["estado"] != "VALIDADA":
@@ -404,14 +390,26 @@ def construir_reglas(solicitudes, mapa_objetos, lista_interf, existentes):
         print(f"  Origen:    {', '.join(solicitud['origenes'])}")
         print(f"  Destino:   {', '.join(solicitud['destinos'])}")
         print(f"  Servicios: {', '.join(solicitud['servicios'])}")
- 
-        origen, destino = elegir_interfaces(lista_interf, nombre_regla)
- 
+
+        try:
+            origen = asignar_interfaz(solicitud["origenes"], "origen", nombre_regla, fqdns)
+            destino = asignar_interfaz(solicitud["destinos"], "destino", nombre_regla, fqdns)
+        except (ValueError, KeyError) + ERRORES_API as error:
+            logger.warning(f"{nombre_regla} {error}, se omite")
+            continue
+        if origen == destino:
+            logger.warning(f"{nombre_regla} interfaz origen y destino iguales")
+            continue
+        # sin interfaz no se puede crear la política (ej: solo FQDN)
+        if not origen or not destino:
+            logger.warning(f"{nombre_regla}: no se pudo deducir la interfaz, se omite")
+            continue
+
         try:
             reglas.append(comando_reglas(solicitud, mapa_objetos, origen, destino))
         except (ValueError, KeyError, TypeError) as error:
             logger.warning(f"Fila {solicitud.get('fila_excel', '?')}: {error}")
- 
+
     return reglas
  
  

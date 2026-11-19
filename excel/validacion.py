@@ -2,6 +2,7 @@ from openpyxl import load_workbook
 from forti import forti_api
 import ipaddress
 import logging
+from datetime import date, datetime
 from reglas.servicios import cargar_catalogo
 from reglas.seguridad import cargar_puerto_seguridad, evaluar
 
@@ -67,10 +68,11 @@ def leer_filas(ruta_excel):
         origen = hoja.cell(fila, 5).value    # columna E
         destino = hoja.cell(fila, 6).value   # columna F
         puertos = hoja.cell(fila, 7).value   # columna G
+        fechas = hoja.cell(fila, 8).value    # columna H
 
         if celdas_vacias(origen) and celdas_vacias(destino) and celdas_vacias(puertos):
             continue
-        filas_con_datos.append((fila, origen, destino, puertos))
+        filas_con_datos.append((fila, origen, destino, puertos,fechas))
 
     return filas_con_datos
 
@@ -87,7 +89,7 @@ def leer_cliente(ruta_excel):
 # saca el texto de origen y destino de cada fila, sin validar ni ir al Forti
 def ips_del_excel(ruta_excel):
     ips = []
-    for fila, origen, destino, puertos in leer_filas(ruta_excel):
+    for fila, origen, destino, puerto, fechas in leer_filas(ruta_excel):
         for celda in (origen, destino):
             texto = str(celda or "").replace(",", " ").replace(";", " ")
             ips += texto.split()
@@ -97,7 +99,7 @@ def ips_del_excel(ruta_excel):
 # arma las filas con IPs que no son del cliente, en el formato que usa generar_excel
 def filas_ips_fuera(ruta_excel, fuera, vdom):
     solicitudes = []
-    for fila, origen, destino, puertos in leer_filas(ruta_excel):
+    for fila, origen, destino, puertos, fechas in leer_filas(ruta_excel):
         errores = []
 
         for tipo, celda in (("Origen", origen), ("Destino", destino)):
@@ -136,8 +138,8 @@ def leer_solicitudes(ruta_excel):
     objetos = cargar_objetos()
 
     solicitudes = []
-    for fila,origen,destino,puertos in filas_con_datos:
-        solicitud = validar_solicitud(fila, origen, destino, puertos, catalogo, puerto_seguridad,objetos)    #valida la fila
+    for fila,origen,destino,puertos, fechas in filas_con_datos:
+        solicitud = validar_solicitud(fila, origen, destino, puertos, fechas, catalogo, puerto_seguridad,objetos)    #valida la fila
         solicitudes.append(solicitud)  #se guarda al final de la fila
     return solicitudes #devuelve la lista completa
 
@@ -220,8 +222,26 @@ def revisar_any(origenes, destinos):
         advertencias.append("Destino: ANY (cualquier IP) escalar para aprobación")
     return advertencias
 
+def validar_expiracion(valor):
+    #celda vacia = la rgla no expira(always)
+    if celdas_vacias(valor):
+            return None, []
 
-def validar_solicitud(fila, origen, destino, puertos, catalogo, puerto_seguridad, objetos):
+    if isinstance(valor, datetime):
+            fecha = valor.date()
+    # si no, es texto: se convierte con el formato DD/MM/AAAA
+    else:
+        try:
+            fecha = datetime.strptime(str(valor).strip(), "%d/%m/%Y").date()
+        except ValueError:
+            return None, ["Expiración: formato inválido, usar DD/MM/AAAA"]
+    # vale para los dos casos: no se aceptan fechas pasadas
+    if fecha < date.today():
+        return None, ["Expiración: la fecha ya pasó"]
+
+    return fecha, []
+
+def validar_solicitud(fila, origen, destino, puertos, fechas, catalogo, puerto_seguridad, objetos):
 
     origenes, errores_origen = validar_direcciones(origen, "Origen", objetos)
     destinos, errores_destino = validar_direcciones(destino, "Destino", objetos)
@@ -232,9 +252,10 @@ def validar_solicitud(fila, origen, destino, puertos, catalogo, puerto_seguridad
         errores_iguales.append("Origen y destino iguales: " + ",".join(sorted(repetidas)))
 
     servicios, sin_servicio, errores_servicios = validar_servicios(puertos, catalogo)
+    expiracion, errores_fecha = validar_expiracion(fechas)
     errores_seguridad, advertencias = evaluar(origenes, destinos, servicios, catalogo.datos, puerto_seguridad)
     advertencias = advertencias + revisar_any(origenes, destinos)
-    errores = errores_origen + errores_destino + errores_servicios + errores_seguridad + errores_iguales
+    errores = errores_origen + errores_destino + errores_servicios + errores_seguridad + errores_iguales + errores_fecha
 
 
     if errores:
@@ -249,6 +270,7 @@ def validar_solicitud(fila, origen, destino, puertos, catalogo, puerto_seguridad
         "origenes": origenes,
         "destinos": destinos,
         "servicios": servicios,
+        "expiracion": expiracion,
         "sin_servicio": sin_servicio,
         "estado": estado,
         "errores": errores,
@@ -334,19 +356,19 @@ def validar_servicios(valor, catalogo):
     return servicios, sin_servicio, errores
 
 
-def mostrar_resultados(solicitudes):
+def registrar_resultados(solicitudes):
 
     validadas = 0
     con_warnings = 0
     por_revisar = 0
 
-    # Detalle de cada fila (en pantalla)
+    # Detalle de cada fila (queda en el log, una línea por fila)
     for s in solicitudes:
 
-        print(f"\nFila {s['fila_excel']} -> {s['estado']}")
-        print("  Orígenes:", s["origenes"])
-        print("  Destinos:", s["destinos"])
-        print("  Servicios:", s["servicios"])
+        logger.info(
+            f"Fila {s['fila_excel']} -> {s['estado']} | Origen: {s['origenes']} "
+            f"| Destino: {s['destinos']} | Servicios: {s['servicios']}"
+        )
 
         # errores y advertencias van al log, con la fila para saber de dónde vienen
         for error in s["errores"]:
@@ -387,8 +409,6 @@ def mostrar_servicios_faltantes(solicitudes):
     # Si no falta ningún servicio, no se muestra nada
     if not faltantes:
         return
-
-    print("\n--- SERVICIOS QUE FALTAN EN EL FORTI ---")
 
     for pedido in faltantes:
         filas = ", ".join(faltantes[pedido])

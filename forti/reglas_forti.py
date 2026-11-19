@@ -1,5 +1,6 @@
 import ipaddress
 from forti import forti_api
+from reglas import servicios
 from config import ESTADO_POLICY
 import logging
 
@@ -44,7 +45,28 @@ def asignar_interfaz(ips, texto, nombre_regla, fqdn):
 
     logger.info(f"{texto.capitalize()}: {', '.join(interfaces)}. Regla: {nombre_regla}")
     return interfaces
- 
+
+def primer_puerto(servicio, catalogo):
+
+    info = catalogo.datos.get(servicio, {})
+    for protocolo in ("tcp", "udp"):
+        puertos = info.get(protocolo, [])
+        if puertos:
+            return protocolo, int(str(puertos[0]).split("-")[0])
+    return None
+def ip_para_lookup(entrada, fqdns, nombre_a_fqdn, nombre_regla):
+    """La IP tal cual, o la primera IP que resolvió el Forti. None si no se puede."""
+    entrada = entrada.strip()
+    try:
+        ipaddress.ip_address(entrada)
+        return entrada
+    except ValueError:
+        fqdn = nombre_a_fqdn.get(entrada, entrada)  # nombre de objeto -> fqdn real
+        ips = fqdns.get(fqdn, [])
+        if ips:
+            return ips[0]
+        logger.warning(f"{nombre_regla}: {entrada} no tiene IP (wildcard o sin resolver), no se pudo verificar")
+        return None
  
 # --------------------------------------------------
 # 2. OBJETOS
@@ -300,8 +322,8 @@ def comando_reglas(solicitud, mapa_objetos, origen, destino):
  
     return {
         "name": f"FILA-{solicitud['fila_excel']}"[:MAX_NAME_POLITICA],
-        "srcintf": [{"name": origen}],
-        "dstintf": [{"name": destino}],
+        "srcintf": [{"name": nombre} for nombre in origen],
+        "dstintf": [{"name": nombre} for nombre in destino],
         "srcaddr": nombres_objetos(
             solicitud["origenes"], mapa_objetos, "origen"
         ),
@@ -356,7 +378,16 @@ def quitar_filas_creadas(solicitudes, existentes):
  
 def construir_reglas(solicitudes, mapa_objetos, existentes):
 
-    fqdns = forti_api.esperar_fqdns(fqdns_de_solicitudes(solicitudes))
+    nombre_a_fqdn = {
+        d["name"]: d["fqdn"]
+        for d in forti_api.obtener_objetos()
+        if d.get("type") == "fqdn"
+    }    
+    fqdns = forti_api.esperar_fqdns(
+        [nombre_a_fqdn.get(f, f) for f in fqdns_de_solicitudes(solicitudes) if not nombre_a_fqdn.get(f,f).startswith("*")]
+    )
+    catalogo = servicios.cargar_catalogo()
+    acciones = {p["policyid"]: p["action"] for p in forti_api.obtener_politicas()}
     reglas = []
 
     for solicitud in solicitudes:
@@ -379,16 +410,6 @@ def construir_reglas(solicitudes, mapa_objetos, existentes):
             logger.warning(f"{nombre_regla}: {error}")
             continue
  
-        #si ya existe una politica con el mismo contenido, aunque tenga otro nombre, se omite
-        firma = (
-            frozenset(objeto["name"] for objeto in origenes),
-            frozenset(objeto["name"] for objeto in destinos),
-            frozenset(solicitud["servicios"]),
-        )
-        if firma in existentes["firmas"]:
-            logger.info(f"{nombre_regla} es igual a la política {existentes['firmas'][firma]}, se omite")
-            continue
- 
         #mostramos la regla para que el usuario sepa que interfaces elegir
         print(f"\n=== {nombre_regla} ===")
         print(f"  Origen:    {', '.join(solicitud['origenes'])}")
@@ -396,25 +417,47 @@ def construir_reglas(solicitudes, mapa_objetos, existentes):
         print(f"  Servicios: {', '.join(solicitud['servicios'])}")
 
         try:
-            origen = asignar_interfaz(solicitud["origenes"], "origen", nombre_regla, fqdns)
-            destino = asignar_interfaz(solicitud["destinos"], "destino", nombre_regla, fqdns)
+            origen_inter = asignar_interfaz(solicitud["origenes"], "origen", nombre_regla, fqdns)
+            destino_inter = asignar_interfaz(solicitud["destinos"], "destino", nombre_regla, fqdns)
         except (ValueError, KeyError) + ERRORES_API as error:
             logger.warning(f"{nombre_regla} {error}, se omite")
             continue
-        if origen == destino:
+        if origen_inter == destino_inter:
             logger.warning(f"{nombre_regla} interfaz origen y destino iguales")
             continue
         # sin interfaz no se puede crear la política (ej: solo FQDN)
-        if not origen or not destino:
+        if not origen_inter or not destino_inter:
             logger.warning(f"{nombre_regla}: no se pudo deducir la interfaz, se omite")
             continue
+        ips_origen = [ip for e in solicitud["origenes"]
+                      if (ip := ip_para_lookup(e, fqdns, nombre_a_fqdn, nombre_regla))]
+        ips_destino = [ip for e in solicitud["destinos"]
+                       if (ip := ip_para_lookup(e, fqdns, nombre_a_fqdn, nombre_regla))]
 
+        atrapados = []
+        for ip_o in ips_origen:
+            for ip_d in ips_destino:
+                for servicio in solicitud["servicios"]:
+                    par = primer_puerto(servicio, catalogo)
+                    if par:
+                        protocolo, puerto = par
+                        atrapados.append(forti_api.politica_que_atrapa(
+                            origen_inter[0], ip_o, ip_d, protocolo, puerto))
+                        
+        if atrapados and all(pid != 0 for pid in atrapados):
+            denegadas = sorted({pid for pid in atrapados if acciones.get(pid) == "deny"})
+            if denegadas:
+                logger.warning(f"{nombre_regla}: bloqueada por política(s) deny {denegadas}, se omite")
+            else:
+                logger.info(f"{nombre_regla}: ya permitida por política(s) {sorted(set(atrapados))}, se omite")
+            continue
         try:
-            reglas.append(comando_reglas(solicitud, mapa_objetos, origen, destino))
+            reglas.append(comando_reglas(solicitud, mapa_objetos, origen_inter, destino_inter))
         except (ValueError, KeyError, TypeError) as error:
             logger.warning(f"Fila {solicitud.get('fila_excel', '?')}: {error}")
 
     return reglas
+
  
  
 def mostrar_advertencias(grupos):

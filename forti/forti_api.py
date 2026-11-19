@@ -6,7 +6,6 @@ from dotenv import load_dotenv
 from config import BASE
 import logging
 import time
-
 logger = logging.getLogger(__name__)
 
 # Busca el .env en la carpeta del proyecto y, si no está, en la carpeta superior
@@ -115,10 +114,7 @@ def obtener_vdoms():
 
     return vdoms
 
-
-# --------------------------------------------------
-# Llamadas genéricas
-# --------------------------------------------------
+#CMDB - MONITOR
 
 def consultar_cmdb(recurso, params=None):
     """GET sobre /api/v2/cmdb/<recurso> (solo lectura)."""
@@ -155,6 +151,36 @@ def consultar_monitor(recurso, params=None):
     respuesta.raise_for_status()
     return respuesta.json()
 
+def crear_en_cmdb(recurso, datos):
+    """POST sobre /api/v2/cmdb/<recurso>. Lanza FortiError si falla."""
+
+    _validar_config()
+
+    respuesta = requests.post(
+        f"{HOST}/api/v2/cmdb/{recurso}",
+        headers=_headers(),
+        params=_params(),
+        json=datos,
+        verify=VERIFY_SSL,
+        timeout=TIMEOUT,
+    )
+
+    try:
+        resultado = respuesta.json()
+    except ValueError:
+        resultado = {"respuesta": respuesta.text}
+    
+    if respuesta.ok and resultado.get("status", "success") == "success":
+        logger.info(f"Se creo {datos.get("name")} en {recurso} en el VDOM {VDOM}")
+        return resultado
+    
+    raise FortiError(
+        f"No se pudo crear en {recurso} [VDOM {VDOM or 'por defecto'}] "
+        f"(HTTP {respuesta.status_code}): {resultado}"
+    )
+# --------------------------------------------------
+# Llamadas genéricas
+# --------------------------------------------------
 
 def redes_del_vdom(vdom):
     interfaces = consultar_cmdb("system/interface",{"vdom": vdom}).get("results", [])
@@ -262,33 +288,7 @@ def ips_fuera_del_vdom(ips, vdom):
     return fuera, revisadas
 
 
-def crear_en_cmdb(recurso, datos):
-    """POST sobre /api/v2/cmdb/<recurso>. Lanza FortiError si falla."""
 
-    _validar_config()
-
-    respuesta = requests.post(
-        f"{HOST}/api/v2/cmdb/{recurso}",
-        headers=_headers(),
-        params=_params(),
-        json=datos,
-        verify=VERIFY_SSL,
-        timeout=TIMEOUT,
-    )
-
-    try:
-        resultado = respuesta.json()
-    except ValueError:
-        resultado = {"respuesta": respuesta.text}
-    
-    if respuesta.ok and resultado.get("status", "success") == "success":
-        logger.info(f"Se creo {datos.get("name")} en {recurso} en el VDOM {VDOM}")
-        return resultado
-    
-    raise FortiError(
-        f"No se pudo crear en {recurso} [VDOM {VDOM or 'por defecto'}] "
-        f"(HTTP {respuesta.status_code}): {resultado}"
-    )
 
 def esperar_fqdns(nombres, intentos=6, espera=5):
     """Espera a que el Forti resuelva los FQDN indicados. Devuelve {fqdn: [ips]}."""
@@ -303,6 +303,18 @@ def esperar_fqdns(nombres, intentos=6, espera=5):
 
     logger.warning(f"FQDN sin resolver, se usará la ruta default: {', '.join(faltan)}")
     return fqdns
+
+def politica_que_atrapa(srcintf, ip_o, ip_d, protocolo, puerto):
+    parametros = {
+        "srcintf": srcintf,
+        "sourceip": ip_o,
+        "dest": ip_d,
+        "protocol" : protocolo,
+        "destport": puerto
+    }
+    results = consultar_monitor("firewall/policy-lookup", _params(parametros)).get("results", {})
+
+    return results["policy_id"]
 
 # --------------------------------------------------
 # Consultas
@@ -336,11 +348,8 @@ def obtener_fqdns():
         fqdn[datos["fqdn"]] = datos["addrs"]
     return fqdn
 
-
 def obtener_politicas():
     return consultar_cmdb("firewall/policy").get("results", [])
-
-
 # --------------------------------------------------
 # Creación
 # --------------------------------------------------

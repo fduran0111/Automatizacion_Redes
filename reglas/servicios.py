@@ -1,11 +1,12 @@
 
 import json
+import logging
 from pathlib import Path
 from forti import forti_api
 from config import RUTA_SERVICIOS
-
 PROTOCOLOS = ("tcp", "udp", "sctp")
- 
+logger = logging.getLogger(__name__)
+
  
 # --------------------------------------------------
 # 1. Forti -> puerto.json
@@ -81,7 +82,7 @@ def sincronizar_servicios(ruta=RUTA_SERVICIOS):
     with open(ruta, "w", encoding="utf-8") as archivo:
         archivo.write("{\n" + ",\n".join(lineas) + "\n}\n")
  
-    print(f"[OK] {len(datos)} servicios guardados en {Path(ruta).name}")
+    logger.info(f"[OK] {len(datos)} servicios guardados en {Path(ruta).name}")
  
     return datos
  

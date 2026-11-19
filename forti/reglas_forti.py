@@ -216,12 +216,6 @@ def crear_objetos_faltantes(faltantes):
         logger.info("No hay objetos validos para crear")
         return
  
-    confirmacion = input(f"\n¿Desea crear {len(objetos)} objetos en el FortiGate? (si/no): ").strip().lower() #transforma la repuesta en minisculas.
- 
-    if confirmacion != "si":
-        print("[INFO] Procedimiento cancelado")
-        return
- 
     for objeto in objetos:
         try:
             forti_api.enviar_objeto_cmb(objeto)
@@ -239,9 +233,12 @@ def agrupar_solicitudes(solicitudes):
         if solicitud["estado"] != "VALIDADA":
             continue
  
+        #la fecha de expiracion tambien va en la clave: filas con distinta
+        #expiracion no pueden ir en la misma politica (solo tiene un horario)
         clave = (
             tuple(sorted(solicitud["destinos"])),
-            tuple(sorted(solicitud["servicios"]))
+            tuple(sorted(solicitud["servicios"])),
+            solicitud.get("expiracion"),
         )
         #si no existe destino o servicio en grupos, crea un nuevo grupo para trabajar
         if clave not in grupos:
@@ -251,6 +248,7 @@ def agrupar_solicitudes(solicitudes):
                 "origenes":[],
                 "destinos": solicitud["destinos"],
                 "servicios": solicitud["servicios"],
+                "expiracion": solicitud.get("expiracion"),
                 "advertencias" : []
             }
         #aqui si ya existe destinos y servicios en el grupo se salta el if ya que ya existe este grupo y toma el grupo de la solicitud anterior.
@@ -271,6 +269,7 @@ def agrupar_solicitudes(solicitudes):
             "origenes": grupo["origenes"],
             "destinos": grupo["destinos"],
             "servicios": grupo["servicios"],
+            "expiracion": grupo["expiracion"],
             "estado": "VALIDADA",
             "errores": [],
             "advertencias": grupo["advertencias"],
@@ -317,6 +316,10 @@ def nombres_objetos(direcciones, mapa_objetos, tipo):
  
     return nombres
  
+def nombre_horario(fecha):
+    if fecha is None:
+        return "always"
+    return "EXP_" + fecha.strftime("%Y%m%d")
  
 def comando_reglas(solicitud, mapa_objetos, origen, destino):
  
@@ -332,7 +335,7 @@ def comando_reglas(solicitud, mapa_objetos, origen, destino):
         ),
         "service": [{"name": nombre} for nombre in solicitud["servicios"]],
         "action": "accept",
-        "schedule": "always",
+        "schedule": nombre_horario(solicitud.get("expiracion")),
         "nat": "disable",
         "status": ESTADO_POLICY,
     }
@@ -492,13 +495,7 @@ def crear_politicas(reglas):
     print("\n--- POLÍTICAS A CREAR ---")
     for regla in reglas:
         print(f"  {regla['name']}: {regla['srcintf'][0]['name']} -> {regla['dstintf'][0]['name']}")
- 
-    #confirmamos que el usuario quiere crear las reglas "SI" cualquier otra cosa se cancela
-    confirmacion = input(f"\n¿Crear {len(reglas)} políticas (quedan deshabilitadas)? (si/no): ").strip().lower()
- 
-    if confirmacion != "si":
-        print("[INFO] Creación de políticas cancelada.")
-        return
+
  
     #se crean una por una, si falla alguna avisa y sigue con las demas
     for regla in reglas:

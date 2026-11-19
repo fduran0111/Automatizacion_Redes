@@ -33,6 +33,8 @@ def columna_del_error(mensaje):
         return 5
     elif mensaje.startswith("Destino:") or "destinos" in mensaje:
         return 6
+    elif mensaje.startswith("Expiración:"):
+        return 8
     else:
         return 7
     
@@ -162,4 +164,3 @@ def marcar_cliente(ruta_excel, celda_cliente, mensaje):
     salida = CARPETA_SALIDA / f"{ruta.stem}_revisado_{fecha}{ruta.suffix}"
     libro.save(salida)
     return salida
-

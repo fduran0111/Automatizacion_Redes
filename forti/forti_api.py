@@ -350,6 +350,11 @@ def obtener_fqdns():
 
 def obtener_politicas():
     return consultar_cmdb("firewall/policy").get("results", [])
+
+def obtener_horarios():
+    return consultar_cmdb("firewall.schedule/onetime").get("results", [])
+
+
 # --------------------------------------------------
 # Creación
 # --------------------------------------------------
@@ -360,3 +365,6 @@ def enviar_objeto_cmb(objeto):
 
 def enviar_politica(regla):
     return crear_en_cmdb("firewall/policy", regla)
+
+def enviar_horario(horario):
+    return crear_en_cmdb("firewall.schedule/onetime", horario)

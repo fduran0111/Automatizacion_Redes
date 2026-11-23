@@ -59,10 +59,8 @@ def validar_cliente(excel):
 
 
 def validar_filas(excel):
-    #validamos si existe el puerto.json para sincronizarlo 
-    if not RUTA_SERVICIOS.exists() or RUTA_SERVICIOS.stat().st_size == 0:
-        logger.info("No existe puertos.json, se iniciara proceso de sincronizacion automatica")
-        sincronizar_servicios()
+
+    sincronizar_servicios()
 
     solicitudes = leer_solicitudes(excel)
     registrar_resultados(solicitudes)
@@ -142,19 +140,20 @@ if __name__ == "__main__":
     solicitudes = validar_filas(args.excel)
     if not solicitudes:
         sys.exit(1)
-
+    for solicitud in solicitudes:
+        solicitud["ticket"] = args.ticket
     #solo revisa, no crea nada
-    _, faltantes = revision_objetos(direcciones_unicas(solicitudes))
+    objetos, faltantes = revision_objetos(direcciones_unicas(solicitudes))
     logger.info(f"Objetos que habria que crear: {len(faltantes)}")
     fqdns_malos = marcar_fqdns_faltantes(solicitudes, faltantes)
-
+    if fqdns_malos:
+            sys.exit(1)
     problemas, permitidas = revisar_politicas(solicitudes)
 
     #deny, ya permitidas y ya creadas tambien quedan en el Excel revisado
     marcar_politicas(solicitudes, problemas, permitidas)
     salida = generar_excel(args.excel, solicitudes)
-    if fqdns_malos:
-        sys.exit(1)
+    
     logger.info(f"Excel revisado con políticas: {salida}")
 
     if problemas:

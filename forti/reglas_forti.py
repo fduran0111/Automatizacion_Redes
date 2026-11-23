@@ -262,6 +262,7 @@ def agrupar_solicitudes(solicitudes):
     for grupo in grupos.values():
         soli = {
             "fila_excel": "-".join(grupo["filas"]),
+            "ticket" : solicitudes[0].get("ticket", "SIN_TICKET"),
             "origenes": grupo["origenes"],
             "destinos": grupo["destinos"],
             "servicios": grupo["servicios"],
@@ -334,6 +335,7 @@ def comando_reglas(solicitud, mapa_objetos, origen, destino):
         "schedule": nombre_horario(solicitud.get("expiracion")),
         "nat": "disable",
         "status": ESTADO_POLICY,
+        "comments": f"Ticket: {solicitud.get('ticket', 'SIN_TICKET')} | Filas Excel: {solicitud['fila_excel']} | Creado mediante automatizacion"[:1023] 
     }
  
  
@@ -360,24 +362,30 @@ def obtener_nombres_politicas():
  
 #quita del excel las filas que ya tienen politica en el forti (por nombre FILA-x o FILA-x-y)
 def quitar_filas_creadas(solicitudes, existentes):
+    if not solicitudes:
+        return []
+    #todas las filas son del mismo ticket, el prefijo sale de la primera
+    prefijo = f"{solicitudes[0].get('ticket', 'SIN_TICKET')}-F"
+
     filas_creadas = set()
     for nombre in existentes["nombres"]:
-        if nombre and nombre.startswith("FILA-"):
-            #"FILA-6-29" -> ["6", "29"]
-            for fila in nombre[len("FILA-"):].split("-"):
+        if nombre and nombre.startswith(prefijo):
+            #"INC123-F6-29" -> ["6", "29"]
+            for fila in nombre[len(prefijo):].split("-"):
                 filas_creadas.add(fila)
- 
+
     pendientes = []
     for solicitud in solicitudes:
         if str(solicitud["fila_excel"]) in filas_creadas:
-            logger.info(f"FILA-{solicitud['fila_excel']} ya existe en el Forti, se omite")
+            logger.info(f"{nombre_politica(solicitud)} ya existe en el Forti, se omite")
             continue
         pendientes.append(solicitud)
     return pendientes
  
 def nombre_politica(solicitud):
-    """Nombre FILA-x de la politica, cortado al largo que acepta el Forti."""
-    return f"FILA-{solicitud['fila_excel']}"[:MAX_NAME_POLITICA]
+    
+    ticket = solicitud.get("ticket", "SIN_TICKET")
+    return f"{ticket}-F{solicitud['fila_excel']}"[:MAX_NAME_POLITICA]
 
 def preparar_lookup(solicitudes):
     """Datos que se piden una sola vez al Forti antes de revisar las filas."""

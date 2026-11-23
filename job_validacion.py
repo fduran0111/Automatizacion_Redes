@@ -1,0 +1,168 @@
+import argparse
+import json
+import logging
+import sys
+
+from config import EXCEL, RUTA_SERVICIOS, CARPETA_SALIDA
+from registro import configurar_logs
+from excel.validacion import (leer_cliente, CELDA_CLIENTE, ips_del_excel, filas_ips_fuera,
+    leer_solicitudes, registrar_resultados, direcciones_unicas)
+from excel.revision_excel import marcar_cliente, generar_excel
+from forti.forti_api import obtener_vdoms, ips_fuera_del_vdom, usar_vdom
+from forti.reglas_forti import (revision_objetos, revisar_politicas, nombre_politica,
+    obtener_nombres_politicas, quitar_filas_creadas)
+from reglas.servicios import sincronizar_servicios
+
+logger = logging.getLogger(__name__)
+
+# - Busqueda de las vdom por el nombre del cliente - 
+def elegir_vdom(vdoms, cliente):
+    for vdom in vdoms:
+        if vdom.upper() == cliente.strip().upper():
+            return vdom
+    return None
+
+def validar_cliente(excel):
+    
+    #al no tener el apartado cliente se agrega error al jsonl
+    cliente = leer_cliente(excel)
+    if not cliente:
+        mensaje = "Falta el cliente"
+        salida = marcar_cliente(excel, CELDA_CLIENTE,mensaje)
+        logger.error(f"{mensaje}. Excel: {salida}")
+        return None
+    
+    #al no encontrar el vdom por nombre se agrega error al jsonl
+    vdom = elegir_vdom(obtener_vdoms(), cliente)
+    if not vdom:
+        mensaje = f"El cliente {cliente} NO EXISTE en el forti"    
+        salida = marcar_cliente(excel, CELDA_CLIENTE, mensaje)
+        logger.error(f"{mensaje}. Excel: {salida}")
+        return None
+    #al no ser una ip del cliente se envia un error al json
+    ips_ajenas, total_revisadas= ips_fuera_del_vdom(ips_del_excel(excel), vdom)
+    if total_revisadas== 0:
+        mensaje = f"El Excel no trae IPs privadas para confirmar que el cliente sea {vdom}"
+        salida = marcar_cliente(excel, CELDA_CLIENTE,mensaje)
+        logger.error(f"{mensaje}. Excel: {salida}")
+        return None
+    
+    if ips_ajenas:
+        mensaje = f"IPs que no pertenecen al cliente {vdom}: {', '.join(ips_ajenas)}"
+        salida =  generar_excel(excel, filas_ips_fuera(excel,ips_ajenas,vdom))
+        logger.error(f"{mensaje}. Excel: {salida}")
+        return None
+    #si todo esta correcto se envia el vdom correspondiente
+    usar_vdom(vdom)
+    logger.info(f"Todas las IPs privadas pertenecen a {vdom}")
+    return vdom
+
+
+def validar_filas(excel):
+    #validamos si existe el puerto.json para sincronizarlo 
+    if not RUTA_SERVICIOS.exists() or RUTA_SERVICIOS.stat().st_size == 0:
+        logger.info("No existe puertos.json, se iniciara proceso de sincronizacion automatica")
+        sincronizar_servicios()
+
+    solicitudes = leer_solicitudes(excel)
+    registrar_resultados(solicitudes)
+    salida = generar_excel(excel, solicitudes)
+    logger.info(f"El Excel fue revisado: {salida}")
+    problemas = 0 
+    for solicitud in solicitudes:
+        if solicitud["estado"] != "VALIDADA":
+            problemas += 1
+
+    if problemas > 0:
+        logger.warning(f"{problemas} filas con REVISAR o WARNING, NO se creara nada")
+        return None
+    return solicitudes
+
+def marcar_politicas(solicitudes, problemas, permitidas):
+    """Pasa al Excel lo que encontro revisar_politicas (deny, interfaz, ya permitida, ya creada)."""
+    #filas que ya tienen su politica FILA-x en el forti (aunque este deshabilitada)
+    existentes = obtener_nombres_politicas()
+    pendientes = quitar_filas_creadas(solicitudes, existentes) if existentes else solicitudes
+
+    for solicitud in solicitudes:
+        nombre = nombre_politica(solicitud)
+        if nombre in problemas:
+            solicitud["errores"].append(f"Política: {problemas[nombre]}")
+            solicitud["estado"] = "REVISAR"
+        elif solicitud not in pendientes:
+            solicitud["advertencias"].append(f"Política: {nombre} ya existe en el Forti, no se crea")
+            solicitud["estado"] = "WARNING"
+        elif nombre in permitidas:
+            solicitud["advertencias"].append(f"Política: ya permitida por política(s) {permitidas[nombre]}, no se crea")
+            solicitud["estado"] = "WARNING"
+def marcar_fqdns_faltantes(solicitudes, faltantes):
+    """Un FQDN que no esta en el Forti se manda a revisar (puede estar mal escrito)."""
+    malos = []
+    for direccion in faltantes:
+        if "/" in direccion:      # las ip vienen como 10.1.1.1/32, esas si se crean
+            continue
+        malos.append(direccion)
+        logger.error(f"El FQDN {direccion} no existe en el Forti, revisa si está bien escrito")
+
+    for solicitud in solicitudes:
+        for campo, columna in (("origenes", "Origen"), ("destinos", "Destino")):
+            for direccion in solicitud[campo]:
+                if str(direccion).strip().lower() in malos:
+                    solicitud["errores"].append(f"{columna}: el FQDN {direccion} no existe en el Forti, revisa si está bien escrito")
+                    solicitud["estado"] = "REVISAR"
+    return malos
+def guardar_resultado(ticket, excel, vdom, solicitudes, faltantes):
+    resultado = {
+        "ticket": ticket,
+        "excel": str(excel),
+        "vdom": vdom,
+        "objetos_faltantes": faltantes,
+        "solicitudes": solicitudes,
+    }
+    CARPETA_SALIDA.mkdir(exist_ok=True)
+    ruta = CARPETA_SALIDA / f"validacion_{ticket}.json"
+    with open(ruta, "w", encoding="utf-8") as archivo:
+        #default=str convierte las fechas de expiracion a texto
+        json.dump(resultado, archivo, indent=2, ensure_ascii=False, default=str)
+    return ruta
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--excel", default=EXCEL)
+    parser.add_argument("--ticket", required=True)
+    args = parser.parse_args()
+
+    configurar_logs()
+
+    vdom = validar_cliente(args.excel)
+    if not vdom:
+        sys.exit(1)
+
+    solicitudes = validar_filas(args.excel)
+    if not solicitudes:
+        sys.exit(1)
+
+    #solo revisa, no crea nada
+    _, faltantes = revision_objetos(direcciones_unicas(solicitudes))
+    logger.info(f"Objetos que habria que crear: {len(faltantes)}")
+    fqdns_malos = marcar_fqdns_faltantes(solicitudes, faltantes)
+
+    problemas, permitidas = revisar_politicas(solicitudes)
+
+    #deny, ya permitidas y ya creadas tambien quedan en el Excel revisado
+    marcar_politicas(solicitudes, problemas, permitidas)
+    salida = generar_excel(args.excel, solicitudes)
+    if fqdns_malos:
+        sys.exit(1)
+    logger.info(f"Excel revisado con políticas: {salida}")
+
+    if problemas:
+        for nombre, motivo in problemas.items():
+            logger.error(f"{nombre}: {motivo}")
+        sys.exit(1)
+
+    ruta = guardar_resultado(args.ticket, args.excel, vdom, solicitudes, faltantes)
+    logger.info(f"Validacion OK, resultado en {ruta}")
+    sys.exit(0)
+

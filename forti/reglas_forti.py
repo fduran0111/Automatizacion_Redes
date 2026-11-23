@@ -7,8 +7,6 @@ import logging
 logger = logging.getLogger(__name__)
 #definimos la cantidad de caracteres que puede tomar el nombre de la politica
 MAX_NAME_POLITICA = 35
-#interfaces que no se ofrecen al usuario
-EXCLUIDAS = {"fortilink", "mgmt1", "mgmt2", "modem"}
 ERRORES_API = forti_api.ERRORES
 REDES_PRIVADAS = [
     ipaddress.ip_network("10.0.0.0/8"),
@@ -54,41 +52,31 @@ def primer_puerto(servicio, catalogo):
         if puertos:
             return protocolo, int(str(puertos[0]).split("-")[0])
     return None
+
 def ip_para_lookup(entrada, fqdns, nombre_a_fqdn, nombre_regla):
     """La IP tal cual, o la primera IP que resolvió el Forti. None si no se puede."""
-    entrada = entrada.strip()
-    try:
-        ipaddress.ip_address(entrada)
-        return entrada
-    except ValueError:
-        fqdn = nombre_a_fqdn.get(entrada, entrada)  # nombre de objeto -> fqdn real
-        ips = fqdns.get(fqdn, [])
-        if ips:
-            return ips[0]
-        logger.warning(f"{nombre_regla}: {entrada} no tiene IP (wildcard o sin resolver), no se pudo verificar")
-        return None
+    valor = nombre_a_fqdn.get(entrada.strip(), entrada.strip())  # nombre de objeto -> IP o fqdn
+    if es_ip(valor):
+        return valor
+    ips = fqdns.get(valor, [])
+    if ips:
+        return ips[0]
+    logger.warning(f"{nombre_regla}: {entrada} no tiene IP (wildcard o sin resolver), no se pudo verificar")
+    return None
  
 # --------------------------------------------------
 # 2. OBJETOS
 # --------------------------------------------------
+def es_ip(texto):
+    try:
+        ipaddress.ip_address(texto)
+        return True
+    except ValueError:
+        return False
  
 def construir_objeto(direccion):
  
-    try:
-        red = ipaddress.ip_network(direccion, strict=False)
-    except ValueError:
-        #no es ip: es un dominio, se crea objeto fqdn
-        if direccion.startswith("*."):
-            nombre = "FQDN_WILD_" + direccion[2:]
-        else:
-            nombre = "FQDN_" + direccion
-        objeto = {
-            "name": nombre[:79],     #el forti acepta nombres de hasta 79 caracteres
-            "type": "fqdn",
-            "fqdn": direccion,
-            "comment": "Objeto creado mediante automatizacion"
-        }
-        return objeto, None
+    red = ipaddress.ip_network(direccion, strict=False)
  
     if red.version != 4:
         return None, f"IPV6 no soporta hasta el momento"
@@ -105,7 +93,7 @@ def construir_objeto(direccion):
         "name": nombre ,
         "type": "ipmask",
         "subnet": f"{red.network_address} {red.netmask}",
-        "comment" : "Objeto creado mediante automatizacion"
+        "comment" : "Objeto creado mediante automatizacion"             
     }
  
     return objeto, None
@@ -159,7 +147,7 @@ def mapear_objetos_por_ip(objetos):
  
 #Funcion para comparar direcciones con los nombres de objetos
 def comparar_direcciones(dir_unicas,objetos):
- 
+  
     mapa = mapear_objetos_por_ip(objetos)
     faltantes = []
  
@@ -183,16 +171,22 @@ def comparar_direcciones(dir_unicas,objetos):
             continue
  
         if red.version != 4:
-            print(f"{direccion} -> Programa no soporta IPV6 por el momento")
+            logger.warning(f"{direccion} -> Programa no soporta IPV6 por el momento")
             continue
  
         logger.info(f"{direccion} -> OBJETO FALTANTE")
         faltantes.append(str(red))
-    print(f"[INFO] Objetos en el Forti: {len(mapa)}")
+    logger.info(f"Objetos en el Forti: {len(mapa)}")
     logger.info(f"Objetos faltantes por crear: {len(faltantes)}")
  
     return faltantes
  
+def revision_objetos(unicas):
+    """Baja los objetos y grupos del Forti y devuelve (objetos, faltantes)."""
+    objetos = forti_api.obtener_objetos() + forti_api.obtener_grupos_objetos()
+    faltantes = comparar_direcciones(unicas, objetos)
+    return objetos, faltantes
+
 def crear_objetos_faltantes(faltantes):
     if not faltantes:
         logger.info("No hay objetos por crear")
@@ -215,6 +209,8 @@ def crear_objetos_faltantes(faltantes):
     if not objetos:
         logger.info("No hay objetos validos para crear")
         return
+ 
+
  
     for objeto in objetos:
         try:
@@ -324,7 +320,7 @@ def nombre_horario(fecha):
 def comando_reglas(solicitud, mapa_objetos, origen, destino):
  
     return {
-        "name": f"FILA-{solicitud['fila_excel']}"[:MAX_NAME_POLITICA],
+        "name": nombre_politica(solicitud),
         "srcintf": [{"name": nombre} for nombre in origen],
         "dstintf": [{"name": nombre} for nombre in destino],
         "srcaddr": nombres_objetos(
@@ -379,81 +375,116 @@ def quitar_filas_creadas(solicitudes, existentes):
         pendientes.append(solicitud)
     return pendientes
  
+def nombre_politica(solicitud):
+    """Nombre FILA-x de la politica, cortado al largo que acepta el Forti."""
+    return f"FILA-{solicitud['fila_excel']}"[:MAX_NAME_POLITICA]
+
+def preparar_lookup(solicitudes):
+    """Datos que se piden una sola vez al Forti antes de revisar las filas."""
+    #nombre de objeto -> su fqdn o su ip (para hacer lookup por nombre)
+    nombre_a_fqdn = {}
+    for d in forti_api.obtener_objetos():
+        if d.get("type") == "fqdn":
+            nombre_a_fqdn[d["name"]] = d["fqdn"]
+        elif d.get("type") == "ipmask":
+            nombre_a_fqdn[d["name"]] = d["subnet"].split()[0]
+
+    pendientes = [nombre_a_fqdn.get(f, f) for f in fqdns_de_solicitudes(solicitudes)]
+    fqdns = forti_api.esperar_fqdns(
+        [p for p in pendientes if not p.startswith("*") and not es_ip(p)]
+    )
+    return {
+        "nombre_a_fqdn": nombre_a_fqdn,
+        "fqdns": fqdns,
+        "catalogo": servicios.cargar_catalogo(),
+        "acciones": {p["policyid"]: p["action"] for p in forti_api.obtener_politicas()},
+    }
+
+def interfaces_de(solicitud, nombre_regla, fqdns):
+    """Devuelve (origen_inter, destino_inter, motivo). Si motivo no es None, la fila no sirve."""
+    try:
+        origen_inter = asignar_interfaz(solicitud["origenes"], "origen", nombre_regla, fqdns)
+        destino_inter = asignar_interfaz(solicitud["destinos"], "destino", nombre_regla, fqdns)
+    except (ValueError, KeyError) + ERRORES_API as error:
+        return None, None, f"error al buscar interfaz: {error}"
+    # sin interfaz no se puede crear la política (ej: solo FQDN)
+    if not origen_inter or not destino_inter:
+        return None, None, "no se pudo deducir la interfaz"
+    if origen_inter == destino_inter:
+        return None, None, "interfaz origen y destino iguales"
+    return origen_inter, destino_inter, None
+
+def revisar_lookup(solicitud, origen_inter, nombre_regla, contexto):
+    """Pregunta al Forti que politica atrapa cada combinacion.
+    Devuelve (denegadas, ya_permitida): ids deny, y ids que ya lo permiten (o None)."""
+    fqdns = contexto["fqdns"]
+    nombre_a_fqdn = contexto["nombre_a_fqdn"]
+
+    ips_origen = [ip for e in solicitud["origenes"]
+                  if (ip := ip_para_lookup(e, fqdns, nombre_a_fqdn, nombre_regla))]
+    ips_destino = [ip for e in solicitud["destinos"]
+                   if (ip := ip_para_lookup(e, fqdns, nombre_a_fqdn, nombre_regla))]
+    sin_verificar = (len(ips_origen) < len(solicitud["origenes"])
+                     or len(ips_destino) < len(solicitud["destinos"]))
+
+    atrapados = []
+    for ip_o in ips_origen:
+        for ip_d in ips_destino:
+            for servicio in solicitud["servicios"]:
+                par = primer_puerto(servicio, contexto["catalogo"])
+                if par:
+                    protocolo, puerto = par
+                    atrapados.append(forti_api.politica_que_atrapa(
+                        origen_inter[0], ip_o, ip_d, protocolo, puerto))
+
+    # 1. Si algo de lo verificado cae en un deny, se omite siempre
+    denegadas = sorted({pid for pid in atrapados if contexto["acciones"].get(pid) == "deny"})
+
+    # 2. Si todo está verificado y ya permitido, no hace falta crearla
+    ya_permitida = None
+    if not sin_verificar and atrapados and all(pid != 0 for pid in atrapados):
+        ya_permitida = sorted(set(atrapados))
+    return denegadas, ya_permitida
+
 def construir_reglas(solicitudes, mapa_objetos, existentes):
 
-    nombre_a_fqdn = {
-        d["name"]: d["fqdn"]
-        for d in forti_api.obtener_objetos()
-        if d.get("type") == "fqdn"
-    }    
-    fqdns = forti_api.esperar_fqdns(
-        [nombre_a_fqdn.get(f, f) for f in fqdns_de_solicitudes(solicitudes) if not nombre_a_fqdn.get(f,f).startswith("*")]
-    )
-    catalogo = servicios.cargar_catalogo()
-    acciones = {p["policyid"]: p["action"] for p in forti_api.obtener_politicas()}
+    contexto = preparar_lookup(solicitudes)
     reglas = []
 
     for solicitud in solicitudes:
         #continuan solo las validas(las revisar no se convierten en regla)
         if solicitud["estado"] != "VALIDADA":
             continue
- 
-        nombre_regla = f"FILA-{solicitud['fila_excel']}"[:MAX_NAME_POLITICA]
- 
-        #si ya existe una politica con ese nombre, no se pregunta por ella
-        if nombre_regla in existentes["nombres"]:
-            logger.info(f"{nombre_regla} ya existe en el Forti, se omite")
-            continue
- 
+
+        nombre_regla = nombre_politica(solicitud)
+
         #se traducen las ips a nombres de objetos (falla si falta alguno)
         try:
-            origenes = nombres_objetos(solicitud["origenes"], mapa_objetos, "origen")
-            destinos = nombres_objetos(solicitud["destinos"], mapa_objetos, "destino")
+            nombres_objetos(solicitud["origenes"], mapa_objetos, "origen")
+            nombres_objetos(solicitud["destinos"], mapa_objetos, "destino")
         except ValueError as error:
             logger.warning(f"{nombre_regla}: {error}")
             continue
- 
+
         #mostramos la regla para que el usuario sepa que interfaces elegir
         print(f"\n=== {nombre_regla} ===")
         print(f"  Origen:    {', '.join(solicitud['origenes'])}")
         print(f"  Destino:   {', '.join(solicitud['destinos'])}")
         print(f"  Servicios: {', '.join(solicitud['servicios'])}")
 
-        try:
-            origen_inter = asignar_interfaz(solicitud["origenes"], "origen", nombre_regla, fqdns)
-            destino_inter = asignar_interfaz(solicitud["destinos"], "destino", nombre_regla, fqdns)
-        except (ValueError, KeyError) + ERRORES_API as error:
-            logger.warning(f"{nombre_regla} {error}, se omite")
+        origen_inter, destino_inter, motivo = interfaces_de(solicitud, nombre_regla, contexto["fqdns"])
+        if motivo:
+            logger.warning(f"{nombre_regla}: {motivo}, se omite")
             continue
-        if origen_inter == destino_inter:
-            logger.warning(f"{nombre_regla} interfaz origen y destino iguales")
-            continue
-        # sin interfaz no se puede crear la política (ej: solo FQDN)
-        if not origen_inter or not destino_inter:
-            logger.warning(f"{nombre_regla}: no se pudo deducir la interfaz, se omite")
-            continue
-        ips_origen = [ip for e in solicitud["origenes"]
-                      if (ip := ip_para_lookup(e, fqdns, nombre_a_fqdn, nombre_regla))]
-        ips_destino = [ip for e in solicitud["destinos"]
-                       if (ip := ip_para_lookup(e, fqdns, nombre_a_fqdn, nombre_regla))]
 
-        atrapados = []
-        for ip_o in ips_origen:
-            for ip_d in ips_destino:
-                for servicio in solicitud["servicios"]:
-                    par = primer_puerto(servicio, catalogo)
-                    if par:
-                        protocolo, puerto = par
-                        atrapados.append(forti_api.politica_que_atrapa(
-                            origen_inter[0], ip_o, ip_d, protocolo, puerto))
-                        
-        if atrapados and all(pid != 0 for pid in atrapados):
-            denegadas = sorted({pid for pid in atrapados if acciones.get(pid) == "deny"})
-            if denegadas:
-                logger.warning(f"{nombre_regla}: bloqueada por política(s) deny {denegadas}, se omite")
-            else:
-                logger.info(f"{nombre_regla}: ya permitida por política(s) {sorted(set(atrapados))}, se omite")
+        denegadas, ya_permitida = revisar_lookup(solicitud, origen_inter, nombre_regla, contexto)
+        if denegadas:
+            logger.warning(f"{nombre_regla}: bloqueada por política(s) deny {denegadas}, se omite")
             continue
+        if ya_permitida:
+            logger.info(f"{nombre_regla}: ya permitida por política(s) {ya_permitida}, se omite")
+            continue
+
         try:
             reglas.append(comando_reglas(solicitud, mapa_objetos, origen_inter, destino_inter))
         except (ValueError, KeyError, TypeError) as error:
@@ -461,8 +492,30 @@ def construir_reglas(solicitudes, mapa_objetos, existentes):
 
     return reglas
 
- 
- 
+def revisar_politicas(solicitudes):
+    """Sin crear nada: qué filas no se pueden crear y cuáles ya están permitidas."""
+    contexto = preparar_lookup(solicitudes)
+
+    problemas = {}    # nombre_regla -> motivo
+    permitidas = {}   # nombre_regla -> ids de politicas que ya lo permiten
+
+    for solicitud in solicitudes:
+        nombre_regla = nombre_politica(solicitud)
+
+        origen_inter, destino_inter, motivo = interfaces_de(solicitud, nombre_regla, contexto["fqdns"])
+        if motivo:
+            problemas[nombre_regla] = motivo
+            continue
+
+        denegadas, ya_permitida = revisar_lookup(solicitud, origen_inter, nombre_regla, contexto)
+        if denegadas:
+            problemas[nombre_regla] = f"bloqueada por política(s) deny {denegadas}"
+        elif ya_permitida:
+            permitidas[nombre_regla] = ya_permitida
+            logger.info(f"{nombre_regla}: ya permitida por política(s) {ya_permitida}")
+
+    return problemas, permitidas
+
 def mostrar_advertencias(grupos):
  
     # Quedarse solo con los grupos que tienen advertencias
@@ -495,6 +548,7 @@ def crear_politicas(reglas):
     print("\n--- POLÍTICAS A CREAR ---")
     for regla in reglas:
         print(f"  {regla['name']}: {regla['srcintf'][0]['name']} -> {regla['dstintf'][0]['name']}")
+ 
 
  
     #se crean una por una, si falla alguna avisa y sigue con las demas

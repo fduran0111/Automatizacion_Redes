@@ -12,4 +12,4 @@ RUTA_SERVICIOS = BASE / "datos" / "puerto.json"
 RUTA_PUERTO_SEGURIDAD = BASE / "config" / "puerto_seguridad.json"
 
 #politicas
-ESTADO_POLICY = "disable"
+ESTADO_POLICY = "enable"

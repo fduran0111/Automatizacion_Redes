@@ -1,0 +1,136 @@
+import argparse
+import json
+import logging
+import sys
+from datetime import date
+
+from config import CARPETA_SALIDA
+from registro import configurar_logs
+from excel.validacion import direcciones_unicas
+from forti.forti_api import usar_vdom, obtener_horarios, enviar_horario, ERRORES
+from forti.reglas_forti import (revision_objetos, crear_objetos_faltantes,
+    obtener_nombres_politicas, quitar_filas_creadas, agrupar_solicitudes,
+    mapear_objetos_por_ip, construir_reglas, crear_politicas, nombre_horario)
+
+logger = logging.getLogger(__name__)
+
+
+def crear_objetos(solicitudes):
+    unicas = direcciones_unicas(solicitudes)
+
+    objetos, faltantes = revision_objetos(unicas)
+
+    if not faltantes:
+        logger.info("Todos los objetos solicitados existen en el forti")
+        return objetos
+
+    crear_objetos_faltantes(faltantes)
+
+    #volvemos a preguntar al forti por los objetos asi verificamos si se crearon
+    objetos, faltantes = revision_objetos(unicas)
+    if faltantes:
+        logger.error(f"No se pudieron crear: {', '.join(faltantes)}")
+        return None
+
+    logger.info("Objetos creados correctamente")
+    return objetos
+
+def crear_horarios(solicitudes):
+    #fechas de expiracion distintas (las vacias usan always y no necesitan horario)
+    fechas = set()
+    for solicitud in solicitudes:
+        if solicitud["expiracion"] is not None:
+            fechas.add(solicitud["expiracion"])
+
+    if not fechas:
+        logger.info("Ninguna fila tiene expiración, se usa always")
+        return True
+
+    #nombres de los horarios que ya existen en el forti
+    existentes = set()
+    for horario in obtener_horarios():
+        existentes.add(horario["name"])
+
+    for fecha in sorted(fechas):
+        nombre = nombre_horario(fecha)
+        if nombre in existentes:
+            logger.info(f"El horario {nombre} ya existe")
+            continue
+
+        horario = {
+            "name": nombre,
+            "start": date.today().strftime("00:00 %Y/%m/%d"),   #desde hoy
+            "end": fecha.strftime("23:59 %Y/%m/%d"),            #hasta el ultimo minuto del dia
+        }
+        try:
+            enviar_horario(horario)
+        except ERRORES as error:
+            logger.error(f"No se pudo crear el horario {nombre}: {error}")
+            return False
+
+    return True
+
+
+def crear_politicas_ciclo(solicitudes, objetos):
+    #politicas que ya existen en el forti (por nombre y por contenido)
+    existentes = obtener_nombres_politicas()
+    if existentes is None:
+        logger.error("No se pudieron leer las políticas del Forti")
+        return
+
+    #se sacan las filas que ya tienen politica y se agrupan las nuevas
+    pendientes = quitar_filas_creadas(solicitudes, existentes)
+    grupos = agrupar_solicitudes(pendientes)
+    if not grupos:
+        logger.info("No hay políticas nuevas para crear")
+        return
+
+    #tabla ip -> nombre de objeto, para usar los nombres en la politica
+    mapa = mapear_objetos_por_ip(objetos)
+
+    #arma cada politica (calcula interfaces y omite las que no puede armar)
+    reglas = construir_reglas(grupos, mapa, existentes)
+    if len(reglas) < len(grupos):
+        logger.warning(f"Se omitieron {len(grupos) - len(reglas)} políticas, revisar el log")
+
+    crear_politicas(reglas)
+
+def leer_resultado(ticket):
+    ruta = CARPETA_SALIDA / f"validacion_{ticket}.json"
+    if not ruta.exists():
+        logger.error(f"No existe {ruta}, primero hay que correr job_validacion")
+        return None
+    with open(ruta, encoding="utf-8") as archivo:
+        resultado = json.load(archivo)
+
+    #la expiracion se guardo como texto ("2026-12-31"), se vuelve a fecha
+    for solicitud in resultado["solicitudes"]:
+        if solicitud.get("expiracion"):
+            solicitud["expiracion"] = date.fromisoformat(solicitud["expiracion"][:10])
+    return resultado
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--ticket", required=True)
+    args = parser.parse_args()
+
+    configurar_logs()
+
+    resultado = leer_resultado(args.ticket)
+    if not resultado:
+        sys.exit(1)
+
+    usar_vdom(resultado["vdom"])
+    solicitudes = resultado["solicitudes"]
+
+    objetos = crear_objetos(solicitudes)
+    if not objetos:
+        sys.exit(2)
+
+    if not crear_horarios(solicitudes):
+        sys.exit(2)
+
+    crear_politicas_ciclo(solicitudes, objetos)
+    logger.info(f"Creacion terminada para el ticket {args.ticket}")
+    sys.exit(0)

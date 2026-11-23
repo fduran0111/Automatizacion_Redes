@@ -72,28 +72,34 @@ def crear_horarios(solicitudes):
 
 
 def crear_politicas_ciclo(solicitudes, objetos):
+    """Devuelve True si todo salio bien, False si algo fallo o se omitio."""
     #politicas que ya existen en el forti (por nombre y por contenido)
     existentes = obtener_nombres_politicas()
     if existentes is None:
         logger.error("No se pudieron leer las políticas del Forti")
-        return
+        return False
 
     #se sacan las filas que ya tienen politica y se agrupan las nuevas
     pendientes = quitar_filas_creadas(solicitudes, existentes)
     grupos = agrupar_solicitudes(pendientes)
     if not grupos:
         logger.info("No hay políticas nuevas para crear")
-        return
+        return True
 
     #tabla ip -> nombre de objeto, para usar los nombres en la politica
     mapa = mapear_objetos_por_ip(objetos)
 
     #arma cada politica (calcula interfaces y omite las que no puede armar)
     reglas = construir_reglas(grupos, mapa, existentes)
-    if len(reglas) < len(grupos):
-        logger.warning(f"Se omitieron {len(grupos) - len(reglas)} políticas, revisar el log")
+    omitidas = len(grupos) - len(reglas)
+    if omitidas:
+        logger.warning(f"Se omitieron {omitidas} políticas, revisar el log")
 
-    crear_politicas(reglas)
+    fallidas = crear_politicas(reglas)
+    if fallidas or omitidas:
+        logger.error(f"Políticas con problema: {fallidas} fallaron, {omitidas} omitidas")
+        return False
+    return True
 
 def leer_resultado(ticket):
     ruta = CARPETA_SALIDA / f"validacion_{ticket}.json"
@@ -109,20 +115,16 @@ def leer_resultado(ticket):
             solicitud["expiracion"] = date.fromisoformat(solicitud["expiracion"][:10])
     return resultado
 
-
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--ticket", required=True)
     args = parser.parse_args()
-
-    configurar_logs()
 
     resultado = leer_resultado(args.ticket)
     if not resultado:
         sys.exit(1)
 
     usar_vdom(resultado["vdom"])
-    sincronizar_servicios()
     solicitudes = resultado["solicitudes"]
 
     objetos = crear_objetos(solicitudes)
@@ -132,6 +134,21 @@ if __name__ == "__main__":
     if not crear_horarios(solicitudes):
         sys.exit(2)
 
-    crear_politicas_ciclo(solicitudes, objetos)
+    if not crear_politicas_ciclo(solicitudes, objetos):
+        logger.error(f"Creacion con errores para el ticket {args.ticket}")
+        sys.exit(2)
+
     logger.info(f"Creacion terminada para el ticket {args.ticket}")
     sys.exit(0)
+
+
+if __name__ == "__main__":
+    configurar_logs()
+    try:
+        main()
+    except ERRORES as error:
+        logger.error(f"El Forti no respondió o devolvió error, se detuvo la creación: {error}")
+        sys.exit(2)
+    except KeyboardInterrupt:
+        logger.error("Creación interrumpida. Se puede volver a correr, lo ya creado se salta")
+        sys.exit(3)

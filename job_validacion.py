@@ -8,7 +8,7 @@ from registro import configurar_logs
 from excel.validacion import (leer_cliente, CELDA_CLIENTE, ips_del_excel, filas_ips_fuera,
     leer_solicitudes, registrar_resultados, direcciones_unicas)
 from excel.revision_excel import marcar_cliente, generar_excel
-from forti.forti_api import obtener_vdoms, ips_fuera_del_vdom, usar_vdom
+from forti.forti_api import obtener_vdoms, ips_fuera_del_vdom, usar_vdom, ERRORES
 from forti.reglas_forti import (revision_objetos, revisar_politicas, nombre_politica,
     obtener_nombres_politicas, quitar_filas_creadas)
 from reglas.servicios import sincronizar_servicios
@@ -125,13 +125,11 @@ def guardar_resultado(ticket, excel, vdom, solicitudes, faltantes):
     return ruta
 
 
-if __name__ == "__main__":
+def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--excel", default=EXCEL)
     parser.add_argument("--ticket", required=True)
     args = parser.parse_args()
-
-    configurar_logs()
 
     vdom = validar_cliente(args.excel)
     if not vdom:
@@ -140,20 +138,23 @@ if __name__ == "__main__":
     solicitudes = validar_filas(args.excel)
     if not solicitudes:
         sys.exit(1)
+
+    #el ticket queda guardado en cada fila para el nombre de la politica
     for solicitud in solicitudes:
         solicitud["ticket"] = args.ticket
+
     #solo revisa, no crea nada
-    objetos, faltantes = revision_objetos(direcciones_unicas(solicitudes))
+    _, faltantes = revision_objetos(direcciones_unicas(solicitudes))
     logger.info(f"Objetos que habria que crear: {len(faltantes)}")
     fqdns_malos = marcar_fqdns_faltantes(solicitudes, faltantes)
-    if fqdns_malos:
-            sys.exit(1)
+
     problemas, permitidas = revisar_politicas(solicitudes)
 
     #deny, ya permitidas y ya creadas tambien quedan en el Excel revisado
     marcar_politicas(solicitudes, problemas, permitidas)
     salida = generar_excel(args.excel, solicitudes)
-    
+    if fqdns_malos:
+        sys.exit(1)
     logger.info(f"Excel revisado con políticas: {salida}")
 
     if problemas:
@@ -165,3 +166,14 @@ if __name__ == "__main__":
     logger.info(f"Validacion OK, resultado en {ruta}")
     sys.exit(0)
 
+
+if __name__ == "__main__":
+    configurar_logs()
+    try:
+        main()
+    except ERRORES as error:
+        logger.error(f"El Forti no respondió o devolvió error, se detuvo la validación: {error}")
+        sys.exit(2)
+    except KeyboardInterrupt:
+        logger.error("Validación interrumpida")
+        sys.exit(3)

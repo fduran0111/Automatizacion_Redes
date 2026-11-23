@@ -545,28 +545,27 @@ def mostrar_advertencias(grupos):
             print(f"  WARNING - {advertencia}")
  
 def crear_politicas(reglas):
- 
+    """Crea las politicas y devuelve cuantas fallaron."""
+
     #validamos si no hay reglas no se pregunta nada
     if not reglas:
         logger.info("No hay reglas para crear.")
-        return
- 
-    #imprimimos lo que se va a crear para que el usuario confirme
-    #(las que ya existian se omitieron antes, en construir_reglas)
+        return 0
+
     print("\n--- POLÍTICAS A CREAR ---")
     for regla in reglas:
         print(f"  {regla['name']}: {regla['srcintf'][0]['name']} -> {regla['dstintf'][0]['name']}")
- 
 
- 
     #se crean una por una, si falla alguna avisa y sigue con las demas
+    fallidas = 0
     for regla in reglas:
         try:
             forti_api.enviar_politica(regla)
- 
         except ERRORES_API as error:
             logger.error(f"[ERROR] No se pudo crear {regla['name']}: {error}")
- 
+            fallidas += 1
+
+    return fallidas
 # --------------------------------------------------
 # 4. CONSULTAR POLÍTICAS EXISTENTES
 # --------------------------------------------------

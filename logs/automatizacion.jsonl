@@ -624,3 +624,123 @@
 {"fecha": "2026-11-23 13:29:41", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Se creo PRUEBA1-F4 en firewall/policy en el VDOM CLI-A"}
 {"fecha": "2026-11-23 13:29:41", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Se creo PRUEBA1-F5 en firewall/policy en el VDOM CLI-A"}
 {"fecha": "2026-11-23 13:29:41", "nivel": "INFO", "modulo": "__main__", "mensaje": "Creacion terminada para el ticket PRUEBA1"}
+{"fecha": "2026-11-23 14:32:14", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-A"}
+{"fecha": "2026-11-23 14:32:14", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-A"}
+{"fecha": "2026-11-23 14:32:14", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 91 servicios guardados en puerto.json"}
+{"fecha": "2026-11-23 14:32:14", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\entrada\\permisos.xlsx"}
+{"fecha": "2026-11-23 14:32:15", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 4 -> VALIDADA | Origen: ['10.10.10.17'] | Destino: ['8.8.8.8'] | Servicios: ['HTTPS']"}
+{"fecha": "2026-11-23 14:32:15", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 5 -> VALIDADA | Origen: ['10.10.10.15'] | Destino: ['8.8.8.6'] | Servicios: ['HTTPS']"}
+{"fecha": "2026-11-23 14:32:15", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Solicitudes: 2 | Validadas: 2 | Por revisar: 0 | Con warnings (no se crean): 0"}
+{"fecha": "2026-11-23 14:32:15", "nivel": "INFO", "modulo": "__main__", "mensaje": "El Excel fue revisado: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\salida\\permisos_revisado_23_11.xlsx"}
+{"fecha": "2026-11-23 14:32:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.10.10.15 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_10_10_15)"}
+{"fecha": "2026-11-23 14:32:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.10.10.17 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_10_10_17)"}
+{"fecha": "2026-11-23 14:32:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.6 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_6)"}
+{"fecha": "2026-11-23 14:32:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-23 14:32:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Objetos en el Forti: 55"}
+{"fecha": "2026-11-23 14:32:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Objetos faltantes por crear: 0"}
+{"fecha": "2026-11-23 14:32:15", "nivel": "INFO", "modulo": "__main__", "mensaje": "Objetos que habria que crear: 0"}
+{"fecha": "2026-11-23 14:32:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Origen: cla-lan. Regla: RFC-2931-F4"}
+{"fecha": "2026-11-23 14:32:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Destino: lnk-a1. Regla: RFC-2931-F4"}
+{"fecha": "2026-11-23 14:32:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Origen: cla-lan. Regla: RFC-2931-F5"}
+{"fecha": "2026-11-23 14:32:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Destino: lnk-a1. Regla: RFC-2931-F5"}
+{"fecha": "2026-11-23 14:32:15", "nivel": "INFO", "modulo": "__main__", "mensaje": "Excel revisado con políticas: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\salida\\permisos_revisado_23_11.xlsx"}
+{"fecha": "2026-11-23 14:32:15", "nivel": "INFO", "modulo": "__main__", "mensaje": "Validacion OK, resultado en C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\salida\\validacion_RFC-2931.json"}
+{"fecha": "2026-11-23 14:32:38", "nivel": "ERROR", "modulo": "__main__", "mensaje": "No existe C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\salida\\validacion_RFC-293.json, primero hay que correr job_validacion"}
+{"fecha": "2026-11-23 14:32:46", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-A"}
+{"fecha": "2026-11-23 14:32:46", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 91 servicios guardados en puerto.json"}
+{"fecha": "2026-11-23 14:32:46", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.10.10.15 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_10_10_15)"}
+{"fecha": "2026-11-23 14:32:46", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.10.10.17 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_10_10_17)"}
+{"fecha": "2026-11-23 14:32:46", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.6 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_6)"}
+{"fecha": "2026-11-23 14:32:46", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-23 14:32:46", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Objetos en el Forti: 55"}
+{"fecha": "2026-11-23 14:32:46", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Objetos faltantes por crear: 0"}
+{"fecha": "2026-11-23 14:32:46", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todos los objetos solicitados existen en el forti"}
+{"fecha": "2026-11-23 14:32:46", "nivel": "INFO", "modulo": "__main__", "mensaje": "El horario EXP_20270105 ya existe"}
+{"fecha": "2026-11-23 14:32:46", "nivel": "INFO", "modulo": "__main__", "mensaje": "El horario EXP_20270107 ya existe"}
+{"fecha": "2026-11-23 14:32:46", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Origen: cla-lan. Regla: RFC-2931-F4"}
+{"fecha": "2026-11-23 14:32:46", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Destino: lnk-a1. Regla: RFC-2931-F4"}
+{"fecha": "2026-11-23 14:32:47", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Origen: cla-lan. Regla: RFC-2931-F5"}
+{"fecha": "2026-11-23 14:32:47", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Destino: lnk-a1. Regla: RFC-2931-F5"}
+{"fecha": "2026-11-23 14:32:47", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Se creo RFC-2931-F4 en firewall/policy en el VDOM CLI-A"}
+{"fecha": "2026-11-23 14:32:47", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Se creo RFC-2931-F5 en firewall/policy en el VDOM CLI-A"}
+{"fecha": "2026-11-23 14:32:47", "nivel": "INFO", "modulo": "__main__", "mensaje": "Creacion terminada para el ticket RFC-2931"}
+{"fecha": "2026-11-23 14:34:46", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-A"}
+{"fecha": "2026-11-23 14:34:46", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-A"}
+{"fecha": "2026-11-23 14:34:46", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 91 servicios guardados en puerto.json"}
+{"fecha": "2026-11-23 14:34:46", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\entrada\\permisos.xlsx"}
+{"fecha": "2026-11-23 14:42:37", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-A"}
+{"fecha": "2026-11-23 14:42:37", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-A"}
+{"fecha": "2026-11-23 14:42:37", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 91 servicios guardados en puerto.json"}
+{"fecha": "2026-11-23 14:42:37", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\entrada\\permisos.xlsx"}
+{"fecha": "2026-11-23 14:42:37", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 4 -> VALIDADA | Origen: ['10.10.10.17'] | Destino: ['8.8.8.8'] | Servicios: ['HTTPS']"}
+{"fecha": "2026-11-23 14:42:37", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 5 -> VALIDADA | Origen: ['10.10.10.15'] | Destino: ['8.8.8.6'] | Servicios: ['HTTPS']"}
+{"fecha": "2026-11-23 14:42:37", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Solicitudes: 2 | Validadas: 2 | Por revisar: 0 | Con warnings (no se crean): 0"}
+{"fecha": "2026-11-23 14:42:37", "nivel": "INFO", "modulo": "__main__", "mensaje": "El Excel fue revisado: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\salida\\permisos_revisado_23_11.xlsx"}
+{"fecha": "2026-11-23 14:42:37", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.10.10.15 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_10_10_15)"}
+{"fecha": "2026-11-23 14:42:37", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.10.10.17 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_10_10_17)"}
+{"fecha": "2026-11-23 14:42:37", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.6 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_6)"}
+{"fecha": "2026-11-23 14:42:37", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-23 14:42:37", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Objetos en el Forti: 55"}
+{"fecha": "2026-11-23 14:42:37", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Objetos faltantes por crear: 0"}
+{"fecha": "2026-11-23 14:42:37", "nivel": "INFO", "modulo": "__main__", "mensaje": "Objetos que habria que crear: 0"}
+{"fecha": "2026-11-23 14:42:38", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Origen: cla-lan. Regla: RFC-22-F4"}
+{"fecha": "2026-11-23 14:42:38", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Destino: lnk-a1. Regla: RFC-22-F4"}
+{"fecha": "2026-11-23 14:42:38", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Origen: cla-lan. Regla: RFC-22-F5"}
+{"fecha": "2026-11-23 14:42:38", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Destino: lnk-a1. Regla: RFC-22-F5"}
+{"fecha": "2026-11-23 14:42:38", "nivel": "INFO", "modulo": "__main__", "mensaje": "Excel revisado con políticas: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\salida\\permisos_revisado_23_11.xlsx"}
+{"fecha": "2026-11-23 14:42:38", "nivel": "INFO", "modulo": "__main__", "mensaje": "Validacion OK, resultado en C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\salida\\validacion_RFC-22.json"}
+{"fecha": "2026-11-23 14:42:48", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-A"}
+{"fecha": "2026-11-23 14:42:48", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.10.10.15 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_10_10_15)"}
+{"fecha": "2026-11-23 14:42:48", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.10.10.17 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_10_10_17)"}
+{"fecha": "2026-11-23 14:42:48", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.6 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_6)"}
+{"fecha": "2026-11-23 14:42:48", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-23 14:42:48", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Objetos en el Forti: 55"}
+{"fecha": "2026-11-23 14:42:48", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Objetos faltantes por crear: 0"}
+{"fecha": "2026-11-23 14:42:48", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todos los objetos solicitados existen en el forti"}
+{"fecha": "2026-11-23 14:42:48", "nivel": "INFO", "modulo": "__main__", "mensaje": "El horario EXP_20270105 ya existe"}
+{"fecha": "2026-11-23 14:42:48", "nivel": "INFO", "modulo": "__main__", "mensaje": "El horario EXP_20270107 ya existe"}
+{"fecha": "2026-11-23 14:45:18", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-A"}
+{"fecha": "2026-11-23 14:45:18", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-A"}
+{"fecha": "2026-11-23 14:45:18", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 91 servicios guardados en puerto.json"}
+{"fecha": "2026-11-23 14:45:18", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\entrada\\permisos.xlsx"}
+{"fecha": "2026-11-23 14:45:22", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-A"}
+{"fecha": "2026-11-23 14:45:22", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-A"}
+{"fecha": "2026-11-23 14:45:22", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 91 servicios guardados en puerto.json"}
+{"fecha": "2026-11-23 14:45:22", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\entrada\\permisos.xlsx"}
+{"fecha": "2026-11-23 14:45:22", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 4 -> VALIDADA | Origen: ['10.10.10.17'] | Destino: ['8.8.8.8'] | Servicios: ['HTTPS']"}
+{"fecha": "2026-11-23 14:45:22", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 5 -> VALIDADA | Origen: ['10.10.10.15'] | Destino: ['8.8.8.6'] | Servicios: ['HTTPS']"}
+{"fecha": "2026-11-23 14:45:22", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Solicitudes: 2 | Validadas: 2 | Por revisar: 0 | Con warnings (no se crean): 0"}
+{"fecha": "2026-11-23 14:45:22", "nivel": "INFO", "modulo": "__main__", "mensaje": "El Excel fue revisado: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\salida\\permisos_revisado_23_11.xlsx"}
+{"fecha": "2026-11-23 14:45:22", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.10.10.15 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_10_10_15)"}
+{"fecha": "2026-11-23 14:45:22", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.10.10.17 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_10_10_17)"}
+{"fecha": "2026-11-23 14:45:22", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.6 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_6)"}
+{"fecha": "2026-11-23 14:45:22", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-23 14:45:22", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Objetos en el Forti: 55"}
+{"fecha": "2026-11-23 14:45:22", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Objetos faltantes por crear: 0"}
+{"fecha": "2026-11-23 14:45:22", "nivel": "INFO", "modulo": "__main__", "mensaje": "Objetos que habria que crear: 0"}
+{"fecha": "2026-11-23 14:45:23", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Origen: cla-lan. Regla: RFC-21-F4"}
+{"fecha": "2026-11-23 14:45:23", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Destino: lnk-a1. Regla: RFC-21-F4"}
+{"fecha": "2026-11-23 14:45:23", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Origen: cla-lan. Regla: RFC-21-F5"}
+{"fecha": "2026-11-23 14:45:23", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Destino: lnk-a1. Regla: RFC-21-F5"}
+{"fecha": "2026-11-23 14:45:23", "nivel": "INFO", "modulo": "__main__", "mensaje": "Excel revisado con políticas: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\salida\\permisos_revisado_23_11.xlsx"}
+{"fecha": "2026-11-23 14:45:23", "nivel": "INFO", "modulo": "__main__", "mensaje": "Validacion OK, resultado en C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\salida\\validacion_RFC-21.json"}
+{"fecha": "2026-11-23 14:45:32", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-A"}
+{"fecha": "2026-11-23 14:45:32", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.10.10.15 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_10_10_15)"}
+{"fecha": "2026-11-23 14:45:32", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.10.10.17 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_10_10_17)"}
+{"fecha": "2026-11-23 14:45:32", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.6 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_6)"}
+{"fecha": "2026-11-23 14:45:32", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-23 14:45:32", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Objetos en el Forti: 55"}
+{"fecha": "2026-11-23 14:45:32", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Objetos faltantes por crear: 0"}
+{"fecha": "2026-11-23 14:45:32", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todos los objetos solicitados existen en el forti"}
+{"fecha": "2026-11-23 14:45:32", "nivel": "INFO", "modulo": "__main__", "mensaje": "El horario EXP_20270105 ya existe"}
+{"fecha": "2026-11-23 14:45:32", "nivel": "INFO", "modulo": "__main__", "mensaje": "El horario EXP_20270107 ya existe"}
+{"fecha": "2026-11-23 14:45:32", "nivel": "ERROR", "modulo": "__main__", "mensaje": "Creación cortada a mano (Ctrl+C). Se puede volver a correr, lo ya creado se salta"}
+{"fecha": "2026-11-23 14:47:14", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-A"}
+{"fecha": "2026-11-23 14:47:14", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-A"}
+{"fecha": "2026-11-23 14:47:15", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 91 servicios guardados en puerto.json"}
+{"fecha": "2026-11-23 14:47:15", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\entrada\\permisos.xlsx"}
+{"fecha": "2026-11-23 14:47:15", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 4 -> VALIDADA | Origen: ['10.10.10.17'] | Destino: ['8.8.8.8'] | Servicios: ['HTTPS']"}
+{"fecha": "2026-11-23 14:47:15", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 5 -> VALIDADA | Origen: ['10.10.10.15'] | Destino: ['8.8.8.6'] | Servicios: ['HTTPS']"}
+{"fecha": "2026-11-23 14:47:15", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Solicitudes: 2 | Validadas: 2 | Por revisar: 0 | Con warnings (no se crean): 0"}
+{"fecha": "2026-11-23 14:47:15", "nivel": "ERROR", "modulo": "__main__", "mensaje": "Validación cortada a mano (Ctrl+C)"}
+{"fecha": "2026-11-23 14:48:44", "nivel": "ERROR", "modulo": "__main__", "mensaje": "El Forti no respondió o devolvió error, se detuvo la validación: HTTPSConnectionPool(host='192.168.252.12', port=443): Max retries exceeded with url: /api/v2/cmdb/firewall/address?vdom=%2A&format=name (Caused by ConnectTimeoutError(<HTTPSConnection(host='192.168.252.12', port=443) at 0x1e195fc1940>, 'Connection to 192.168.252.12 timed out. (connect timeout=20)'))"}

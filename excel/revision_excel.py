@@ -12,6 +12,7 @@ BORDE = Border(left=LINEA, right=LINEA, top=LINEA, bottom=LINEA)
 ROJO = PatternFill("solid", fgColor="F8CBAD")
 VERDE = PatternFill("solid", fgColor="C6EFCE")   
 AMARILLO = PatternFill("solid", fgColor="FFE699")
+CELESTE = PatternFill("solid", fgColor="DDEBF7")
 TITULOS = PatternFill("solid", fgColor="FFDE21")
 
 def comentario_revision(celda,mensaje):
@@ -42,18 +43,22 @@ def marcar_celdas_error(solicitudes,hoja):
     for aux in solicitudes:
         fila = aux["fila_excel"]
 
-
         for warning in aux["advertencias"]:
             columna = columna_del_error(warning)
             celda = hoja.cell(fila, columna)
-            celda.fill = AMARILLO
-            comentario_revision(celda, "WARNING: " + warning)
+            if aux["estado"] == "AVISO":
+                celda.fill = CELESTE
+                comentario_revision(celda, "AVISO: " + warning)
+            else:
+                celda.fill = AMARILLO
+                comentario_revision(celda, "WARNING: " + warning)
 
         for error in aux["errores"]:
             columna = columna_del_error(error)
             celda = hoja.cell(fila, columna)
             celda.fill = ROJO
             comentario_revision(celda, "ERROR: " + error)
+
 
 def aplicar_bordes(hoja, fila_inicio, fila_fin):
     for fila in range(fila_inicio, fila_fin + 1):  
@@ -79,6 +84,9 @@ def color_revision(solicitudes, hoja):
         elif aux["estado"] == "WARNING":
             texto = "WARNING"
             color = AMARILLO
+        elif aux["estado"] == "AVISO":
+            texto = "AVISO"
+            color = CELESTE
         else:
             texto = "OK"
             color = VERDE
@@ -99,9 +107,12 @@ def revision_errores(solicitudes, hoja):
             mensajes.append("ERROR: "+ error)
 
         for warning in aux["advertencias"]:
-            mensajes.append("WARNING: "+ warning)
+            if aux["estado"] == "AVISO":
+                mensajes.append("AVISO: " + warning)
+            else:
+                mensajes.append("WARNING: " + warning)
 
-        texto = "\n".join(mensajes) 
+        texto = "\n".join(mensajes)
         celda = hoja.cell(fila, 15, texto)
         celda.alignment = Alignment(wrap_text=True, horizontal="left")
 

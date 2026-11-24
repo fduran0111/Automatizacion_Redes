@@ -5,7 +5,7 @@ import sys
 from datetime import date
 
 from config import CARPETA_SALIDA
-from registro import configurar_logs
+from logs.registro import configurar_logs
 from excel.validacion import direcciones_unicas
 from forti.forti_api import usar_vdom, obtener_horarios, enviar_horario, ERRORES
 from forti.reglas_forti import (revision_objetos, crear_objetos_faltantes,

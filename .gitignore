@@ -4,3 +4,4 @@ __pycache__/
 salida/
 ~$*.xlsx
 logs/automatizacion.jsonl
+entrada/

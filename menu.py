@@ -2,7 +2,7 @@ from config import EXCEL, RUTA_SERVICIOS
 from excel.revision_excel import generar_excel, marcar_cliente
 from excel.validacion import CELDA_CLIENTE, direcciones_unicas, filas_ips_fuera, ips_del_excel, leer_cliente, leer_filas, leer_solicitudes, mostrar_resultados
 from forti import forti_api
-from registro import configurar_logs
+from Automatizacion_Redes.logs.registro import configurar_logs
 from forti.reglas_forti import (
     ERRORES_API,
     obtener_nombres_politicas,

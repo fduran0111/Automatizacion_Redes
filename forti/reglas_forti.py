@@ -41,7 +41,7 @@ def asignar_interfaz(ips, texto, nombre_regla, fqdn):
         interfaces.add(interfaz)
     interfaces = sorted(interfaces)
 
-    logger.info(f"{texto.capitalize()}: {', '.join(interfaces)}. Regla: {nombre_regla}")
+    logger.info(f"Interfaz {texto.capitalize()} ({ip}): {', '.join(interfaces)}. Regla: {nombre_regla}")
     return interfaces
 
 def primer_puerto(servicio, catalogo):
@@ -176,8 +176,7 @@ def comparar_direcciones(dir_unicas,objetos):
  
         logger.info(f"{direccion} -> OBJETO FALTANTE")
         faltantes.append(str(red))
-    logger.info(f"Objetos en el Forti: {len(mapa)}")
-    logger.info(f"Objetos faltantes por crear: {len(faltantes)}")
+   
  
     return faltantes
  
@@ -377,7 +376,6 @@ def quitar_filas_creadas(solicitudes, existentes):
     pendientes = []
     for solicitud in solicitudes:
         if str(solicitud["fila_excel"]) in filas_creadas:
-            logger.info(f"{nombre_politica(solicitud)} ya existe en el Forti, se omite")
             continue
         pendientes.append(solicitud)
     return pendientes
@@ -474,12 +472,6 @@ def construir_reglas(solicitudes, mapa_objetos, existentes):
             logger.warning(f"{nombre_regla}: {error}")
             continue
 
-        #mostramos la regla para que el usuario sepa que interfaces elegir
-        print(f"\n=== {nombre_regla} ===")
-        print(f"  Origen:    {', '.join(solicitud['origenes'])}")
-        print(f"  Destino:   {', '.join(solicitud['destinos'])}")
-        print(f"  Servicios: {', '.join(solicitud['servicios'])}")
-
         origen_inter, destino_inter, motivo = interfaces_de(solicitud, nombre_regla, contexto["fqdns"])
         if motivo:
             logger.warning(f"{nombre_regla}: {motivo}, se omite")
@@ -524,26 +516,7 @@ def revisar_politicas(solicitudes):
 
     return problemas, permitidas
 
-def mostrar_advertencias(grupos):
- 
-    # Quedarse solo con los grupos que tienen advertencias
-    con_warnings = []
-    for grupo in grupos:
-        if grupo.get("advertencias"):
-            con_warnings.append(grupo)
- 
-    # Si ninguno tiene, no se muestra nada
-    if not con_warnings:
-        return
- 
-    print("\n--- WARNINGS DE SEGURIDAD (revisar antes de crear) ---")
- 
-    # Cada regla con sus warnings debajo
-    for grupo in con_warnings:
-        print(f"\nFILA-{grupo['fila_excel']}")
-        for advertencia in grupo["advertencias"]:
-            print(f"  WARNING - {advertencia}")
- 
+
 def crear_politicas(reglas):
     """Crea las politicas y devuelve cuantas fallaron."""
 
@@ -551,11 +524,7 @@ def crear_politicas(reglas):
     if not reglas:
         logger.info("No hay reglas para crear.")
         return 0
-
-    print("\n--- POLÍTICAS A CREAR ---")
-    for regla in reglas:
-        print(f"  {regla['name']}: {regla['srcintf'][0]['name']} -> {regla['dstintf'][0]['name']}")
-
+    
     #se crean una por una, si falla alguna avisa y sigue con las demas
     fallidas = 0
     for regla in reglas:
@@ -614,38 +583,3 @@ def filtrar_politicas(politicas, texto=""):
     return encontradas
  
  
-def mostrar_politicas(politicas):
- 
-    print("\n--- POLÍTICAS EN EL FORTI ---")
-    #validamos si hay politicas
-    if not politicas:
-        print("[INFO] No hay políticas que mostrar.")
-        return
-    activas = 0
- 
-    for politica in politicas:
-        if politica.get("status", "enable") == "enable":
-            estado = "ACTIVO"
-            activas += 1
-        else:
-            estado = "DESHABILITADO"
- 
-        # Encabezado: [ID] nombre -> acción / estado
-        politica_id = politica.get("policyid", "?")
-        nombre = politica.get("name") or "(sin nombre)"
-        accion = politica.get("action", "?").upper()
-        print(f"\n[{politica_id}] {nombre}  ->  {accion} / {estado}")
- 
-        # Detalle, usando unir_nombres para que se lea fácil
-        print(f"  Interfaces: {unir_nombres(politica.get('srcintf'))} -> {unir_nombres(politica.get('dstintf'))}")
-        print(f"  Origen:     {unir_nombres(politica.get('srcaddr'))}")
-        print(f"  Destino:    {unir_nombres(politica.get('dstaddr'))}")
-        print(f"  Servicios:  {unir_nombres(politica.get('service'))}")
- 
-        # El comentario solo se muestra si existe
-        if politica.get("comments"):
-            print(f"  Comentario: {politica['comments']}")
- 
-    # Resumen final
-    total = len(politicas)
-    print(f"\n[INFO] Políticas mostradas: {total} ({activas} activas, {total - activas} deshabilitadas)")

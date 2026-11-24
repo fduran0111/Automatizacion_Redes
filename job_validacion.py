@@ -3,8 +3,8 @@ import json
 import logging
 import sys
 
-from config import EXCEL, RUTA_SERVICIOS, CARPETA_SALIDA
-from registro import configurar_logs
+from config import EXCEL, CARPETA_SALIDA
+from logs.registro import configurar_logs
 from excel.validacion import (leer_cliente, CELDA_CLIENTE, ips_del_excel, filas_ips_fuera,
     leer_solicitudes, registrar_resultados, direcciones_unicas)
 from excel.revision_excel import marcar_cliente, generar_excel
@@ -89,10 +89,11 @@ def marcar_politicas(solicitudes, problemas, permitidas):
             solicitud["estado"] = "REVISAR"
         elif solicitud not in pendientes:
             solicitud["advertencias"].append(f"Política: {nombre} ya existe en el Forti, no se crea")
-            solicitud["estado"] = "WARNING"
+            solicitud["estado"] = "AVISO"
         elif nombre in permitidas:
             solicitud["advertencias"].append(f"Política: ya permitida por política(s) {permitidas[nombre]}, no se crea")
-            solicitud["estado"] = "WARNING"
+            solicitud["estado"] = "AVISO"
+            
 def marcar_fqdns_faltantes(solicitudes, faltantes):
     """Un FQDN que no esta en el Forti se manda a revisar (puede estar mal escrito)."""
     malos = []

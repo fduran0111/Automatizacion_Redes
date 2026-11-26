@@ -1710,3 +1710,411 @@
 {"fecha": "2026-11-26 14:58:37", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Se creo PRUEBA7-F8 en firewall/policy en el VDOM CLI-C"}
 {"fecha": "2026-11-26 14:58:37", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Se creo PRUEBA7-F9 en firewall/policy en el VDOM CLI-C"}
 {"fecha": "2026-11-26 14:58:37", "nivel": "INFO", "modulo": "__main__", "mensaje": "Creacion terminada para el ticket PRUEBA7"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-C"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-C"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 94 servicios guardados en puerto.json"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: /app/entrada/permisos.xlsx"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 4 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 5 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 6 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.41'] | Destino: ['1.1.1.1'] | Servicios: ['SMTP']"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 7 -> VALIDADA | Origen: ['10.30.30.42', '10.30.30.43'] | Destino: ['1.1.1.1', '8.8.8.8'] | Servicios: ['NTP']"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 8 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 9 -> VALIDADA | Origen: ['10.30.30.0'] | Destino: ['1.0.0.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Solicitudes: 6 | Validadas: 6 | Por revisar: 0 | Con warnings (no se crean): 0"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.0.0.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_0_0_1)"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.1.1.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_1_1_1)"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.0 -> OBJETO FALTANTE"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.40 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_40)"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.41 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_41)"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.42 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_42)"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.43 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_43)"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA8-F4"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA8-F4"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA8-F5"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA8-F5"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.41): clc-lan. Regla: PRUEBA8-F6"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA8-F6"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.43): clc-lan. Regla: PRUEBA8-F7"}
+{"fecha": "2026-11-26 15:20:43", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (8.8.8.8): lnk-c1. Regla: PRUEBA8-F7"}
+{"fecha": "2026-11-26 15:20:44", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA8-F8"}
+{"fecha": "2026-11-26 15:20:44", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA8-F8"}
+{"fecha": "2026-11-26 15:20:44", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.0): clc-lan. Regla: PRUEBA8-F9"}
+{"fecha": "2026-11-26 15:20:44", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.0.0.1): lnk-c1. Regla: PRUEBA8-F9"}
+{"fecha": "2026-11-26 12:27:01", "nivel": "INFO", "modulo": "__main__", "mensaje": "Inicio de la automatizacion"}
+{"fecha": "2026-11-26 12:27:01", "nivel": "INFO", "modulo": "__main__", "mensaje": "Cliente del Excel: CLI-C"}
+{"fecha": "2026-11-26 12:27:01", "nivel": "INFO", "modulo": "__main__", "mensaje": "su vdom es: CLI-C"}
+{"fecha": "2026-11-26 12:27:01", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-C"}
+{"fecha": "2026-11-26 12:27:01", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-C"}
+{"fecha": "2026-11-26 12:27:05", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\entrada\\permisos.xlsx"}
+{"fecha": "2026-11-26 12:27:38", "nivel": "WARNING", "modulo": "__main__", "mensaje": "Opción no válida."}
+{"fecha": "2026-11-26 12:27:38", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\entrada\\permisos.xlsx"}
+{"fecha": "2026-11-26 12:28:12", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.0.0.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_0_0_1)"}
+{"fecha": "2026-11-26 12:28:12", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.1.1.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_1_1_1)"}
+{"fecha": "2026-11-26 12:28:12", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.0 -> OBJETO FALTANTE"}
+{"fecha": "2026-11-26 12:28:12", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.40 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_40)"}
+{"fecha": "2026-11-26 12:28:12", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.41 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_41)"}
+{"fecha": "2026-11-26 12:28:12", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.42 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_42)"}
+{"fecha": "2026-11-26 12:28:12", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.43 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_43)"}
+{"fecha": "2026-11-26 12:28:12", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-26 12:28:12", "nivel": "ERROR", "modulo": "__main__", "mensaje": "Faltan 1 objetos en el Forti."}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-C"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-C"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 94 servicios guardados en puerto.json"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: /app/entrada/permisos.xlsx"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 4 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 5 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 6 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.41'] | Destino: ['1.1.1.1'] | Servicios: ['SMTP']"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 7 -> VALIDADA | Origen: ['10.30.30.42', '10.30.30.43'] | Destino: ['1.1.1.1', '8.8.8.8'] | Servicios: ['NTP']"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 8 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 9 -> VALIDADA | Origen: ['10.30.30.0'] | Destino: ['1.0.0.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Solicitudes: 6 | Validadas: 6 | Por revisar: 0 | Con warnings (no se crean): 0"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.0.0.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_0_0_1)"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.1.1.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_1_1_1)"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.0 -> OBJETO FALTANTE"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.40 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_40)"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.41 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_41)"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.42 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_42)"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.43 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_43)"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA8-F4"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA8-F4"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA8-F5"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA8-F5"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.41): clc-lan. Regla: PRUEBA8-F6"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA8-F6"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.43): clc-lan. Regla: PRUEBA8-F7"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (8.8.8.8): lnk-c1. Regla: PRUEBA8-F7"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA8-F8"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA8-F8"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.0): clc-lan. Regla: PRUEBA8-F9"}
+{"fecha": "2026-11-26 15:33:56", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.0.0.1): lnk-c1. Regla: PRUEBA8-F9"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-C"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-C"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 94 servicios guardados en puerto.json"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: /app/entrada/permisos.xlsx"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 4 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 5 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 6 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.41'] | Destino: ['1.1.1.1'] | Servicios: ['SMTP']"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 7 -> VALIDADA | Origen: ['10.30.30.42', '10.30.30.43'] | Destino: ['1.1.1.1', '8.8.8.8'] | Servicios: ['NTP']"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 8 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 9 -> VALIDADA | Origen: ['10.30.30.0'] | Destino: ['1.0.0.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Solicitudes: 6 | Validadas: 6 | Por revisar: 0 | Con warnings (no se crean): 0"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.0.0.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_0_0_1)"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.1.1.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_1_1_1)"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.0 -> OBJETO FALTANTE"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.40 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_40)"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.41 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_41)"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.42 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_42)"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.43 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_43)"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA8-F4"}
+{"fecha": "2026-11-26 15:34:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA8-F4"}
+{"fecha": "2026-11-26 15:34:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA8-F5"}
+{"fecha": "2026-11-26 15:34:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA8-F5"}
+{"fecha": "2026-11-26 15:34:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.41): clc-lan. Regla: PRUEBA8-F6"}
+{"fecha": "2026-11-26 15:34:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA8-F6"}
+{"fecha": "2026-11-26 15:34:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.43): clc-lan. Regla: PRUEBA8-F7"}
+{"fecha": "2026-11-26 15:34:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (8.8.8.8): lnk-c1. Regla: PRUEBA8-F7"}
+{"fecha": "2026-11-26 15:34:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA8-F8"}
+{"fecha": "2026-11-26 15:34:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA8-F8"}
+{"fecha": "2026-11-26 15:34:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.0): clc-lan. Regla: PRUEBA8-F9"}
+{"fecha": "2026-11-26 15:34:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.0.0.1): lnk-c1. Regla: PRUEBA8-F9"}
+{"fecha": "2026-11-26 15:34:59", "nivel": "INFO", "modulo": "__main__", "mensaje": "El Excel fue revisado: /app/salida/permisos_revisado_26_11.xlsx"}
+{"fecha": "2026-11-26 15:34:59", "nivel": "INFO", "modulo": "__main__", "mensaje": "Validacion OK, resultado en /app/salida/validacion_PRUEBA8.json"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-C"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.0.0.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_0_0_1)"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.1.1.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_1_1_1)"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.0 -> OBJETO FALTANTE"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.40 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_40)"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.41 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_41)"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.42 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_42)"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.43 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_43)"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Se creo HOST_10_30_30_0 en firewall/address en el VDOM CLI-C"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.0.0.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_0_0_1)"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.1.1.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_1_1_1)"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.0 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_0)"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.40 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_40)"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.41 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_41)"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.42 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_42)"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.43 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_43)"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "__main__", "mensaje": "Objetos creados correctamente"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "__main__", "mensaje": "El horario EXP_20270331 ya existe"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "__main__", "mensaje": "El horario EXP_20270630 ya existe"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA8-F4"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA8-F4"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA8-F5"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA8-F5"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.41): clc-lan. Regla: PRUEBA8-F6"}
+{"fecha": "2026-11-26 15:35:50", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA8-F6"}
+{"fecha": "2026-11-26 15:35:51", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.43): clc-lan. Regla: PRUEBA8-F7"}
+{"fecha": "2026-11-26 15:35:51", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (8.8.8.8): lnk-c1. Regla: PRUEBA8-F7"}
+{"fecha": "2026-11-26 15:35:51", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA8-F8"}
+{"fecha": "2026-11-26 15:35:51", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA8-F8"}
+{"fecha": "2026-11-26 15:35:51", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.0): clc-lan. Regla: PRUEBA8-F9"}
+{"fecha": "2026-11-26 15:35:51", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.0.0.1): lnk-c1. Regla: PRUEBA8-F9"}
+{"fecha": "2026-11-26 15:35:51", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Se creo PRUEBA8-F4 en firewall/policy en el VDOM CLI-C"}
+{"fecha": "2026-11-26 15:35:51", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Se creo PRUEBA8-F5 en firewall/policy en el VDOM CLI-C"}
+{"fecha": "2026-11-26 15:35:51", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Se creo PRUEBA8-F6 en firewall/policy en el VDOM CLI-C"}
+{"fecha": "2026-11-26 15:35:51", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Se creo PRUEBA8-F7 en firewall/policy en el VDOM CLI-C"}
+{"fecha": "2026-11-26 15:35:51", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Se creo PRUEBA8-F8 en firewall/policy en el VDOM CLI-C"}
+{"fecha": "2026-11-26 15:35:51", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Se creo PRUEBA8-F9 en firewall/policy en el VDOM CLI-C"}
+{"fecha": "2026-11-26 15:35:51", "nivel": "INFO", "modulo": "__main__", "mensaje": "Creacion terminada para el ticket PRUEBA8"}
+{"fecha": "2026-11-26 15:50:04", "nivel": "ERROR", "modulo": "__main__", "mensaje": "No existe /app/salida/validacion_PRUEBA9.json, primero hay que correr job_validacion"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-C"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-C"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 94 servicios guardados en puerto.json"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: /app/entrada/permisos.xlsx"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 4 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 5 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 6 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.41'] | Destino: ['1.1.1.1'] | Servicios: ['SMTP']"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 7 -> VALIDADA | Origen: ['10.30.30.42', '10.30.30.43'] | Destino: ['1.1.1.1', '8.8.8.8'] | Servicios: ['NTP']"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 8 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 9 -> VALIDADA | Origen: ['10.30.30.0'] | Destino: ['1.0.0.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Solicitudes: 6 | Validadas: 6 | Por revisar: 0 | Con warnings (no se crean): 0"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.0.0.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_0_0_1)"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.1.1.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_1_1_1)"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.0 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_0)"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.40 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_40)"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.41 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_41)"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.42 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_42)"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.43 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_43)"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA9-F4"}
+{"fecha": "2026-11-26 15:50:26", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA9-F4"}
+{"fecha": "2026-11-26 15:50:27", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "PRUEBA9-F4: ya permitida por política(s) [5]"}
+{"fecha": "2026-11-26 15:50:27", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA9-F5"}
+{"fecha": "2026-11-26 15:50:27", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA9-F5"}
+{"fecha": "2026-11-26 15:50:27", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "PRUEBA9-F5: ya permitida por política(s) [5]"}
+{"fecha": "2026-11-26 15:50:27", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.41): clc-lan. Regla: PRUEBA9-F6"}
+{"fecha": "2026-11-26 15:50:27", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA9-F6"}
+{"fecha": "2026-11-26 15:50:27", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "PRUEBA9-F6: ya permitida por política(s) [7]"}
+{"fecha": "2026-11-26 15:50:27", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.43): clc-lan. Regla: PRUEBA9-F7"}
+{"fecha": "2026-11-26 15:50:27", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (8.8.8.8): lnk-c1. Regla: PRUEBA9-F7"}
+{"fecha": "2026-11-26 15:50:27", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "PRUEBA9-F7: ya permitida por política(s) [8]"}
+{"fecha": "2026-11-26 15:50:27", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA9-F8"}
+{"fecha": "2026-11-26 15:50:27", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA9-F8"}
+{"fecha": "2026-11-26 15:50:27", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "PRUEBA9-F8: ya permitida por política(s) [5]"}
+{"fecha": "2026-11-26 15:50:27", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.0): clc-lan. Regla: PRUEBA9-F9"}
+{"fecha": "2026-11-26 15:50:27", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.0.0.1): lnk-c1. Regla: PRUEBA9-F9"}
+{"fecha": "2026-11-26 15:50:27", "nivel": "INFO", "modulo": "__main__", "mensaje": "El Excel fue revisado: /app/salida/permisos_revisado_26_11.xlsx"}
+{"fecha": "2026-11-26 15:50:27", "nivel": "INFO", "modulo": "__main__", "mensaje": "Validacion OK, resultado en /app/salida/validacion_PRUEBA9.json"}
+{"fecha": "2026-11-26 15:50:56", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-C"}
+{"fecha": "2026-11-26 15:50:56", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-C"}
+{"fecha": "2026-11-26 15:50:56", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 94 servicios guardados en puerto.json"}
+{"fecha": "2026-11-26 15:50:56", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: /app/entrada/permisos.xlsx"}
+{"fecha": "2026-11-26 15:50:57", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 4 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:50:57", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 5 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:50:57", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 6 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.41'] | Destino: ['1.1.1.1'] | Servicios: ['SMTP']"}
+{"fecha": "2026-11-26 15:50:57", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 7 -> VALIDADA | Origen: ['10.30.30.42', '10.30.30.43'] | Destino: ['1.1.1.1', '8.8.8.8'] | Servicios: ['NTP']"}
+{"fecha": "2026-11-26 15:50:57", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 8 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:50:57", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 9 -> VALIDADA | Origen: ['10.30.30.0'] | Destino: ['1.0.0.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:50:57", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Solicitudes: 6 | Validadas: 6 | Por revisar: 0 | Con warnings (no se crean): 0"}
+{"fecha": "2026-11-26 15:50:57", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.0.0.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_0_0_1)"}
+{"fecha": "2026-11-26 15:50:57", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.1.1.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_1_1_1)"}
+{"fecha": "2026-11-26 15:50:57", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.0 -> OBJETO FALTANTE"}
+{"fecha": "2026-11-26 15:50:57", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.40 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_40)"}
+{"fecha": "2026-11-26 15:50:57", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.41 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_41)"}
+{"fecha": "2026-11-26 15:50:57", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.42 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_42)"}
+{"fecha": "2026-11-26 15:50:57", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.43 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_43)"}
+{"fecha": "2026-11-26 15:50:57", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-26 15:50:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA9-F4"}
+{"fecha": "2026-11-26 15:50:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA9-F4"}
+{"fecha": "2026-11-26 15:50:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA9-F5"}
+{"fecha": "2026-11-26 15:50:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA9-F5"}
+{"fecha": "2026-11-26 15:50:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.41): clc-lan. Regla: PRUEBA9-F6"}
+{"fecha": "2026-11-26 15:50:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA9-F6"}
+{"fecha": "2026-11-26 15:50:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.43): clc-lan. Regla: PRUEBA9-F7"}
+{"fecha": "2026-11-26 15:50:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (8.8.8.8): lnk-c1. Regla: PRUEBA9-F7"}
+{"fecha": "2026-11-26 15:50:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA9-F8"}
+{"fecha": "2026-11-26 15:50:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA9-F8"}
+{"fecha": "2026-11-26 15:50:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.0): clc-lan. Regla: PRUEBA9-F9"}
+{"fecha": "2026-11-26 15:50:58", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.0.0.1): lnk-c1. Regla: PRUEBA9-F9"}
+{"fecha": "2026-11-26 15:50:58", "nivel": "INFO", "modulo": "__main__", "mensaje": "El Excel fue revisado: /app/salida/permisos_revisado_26_11.xlsx"}
+{"fecha": "2026-11-26 15:50:58", "nivel": "INFO", "modulo": "__main__", "mensaje": "Validacion OK, resultado en /app/salida/validacion_PRUEBA9.json"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-C"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-C"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 94 servicios guardados en puerto.json"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: /app/entrada/permisos.xlsx"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 4 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 5 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 6 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.41'] | Destino: ['1.1.1.1'] | Servicios: ['SMTP']"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 7 -> VALIDADA | Origen: ['10.30.30.42', '10.30.30.43'] | Destino: ['1.1.1.1', '8.8.8.8'] | Servicios: ['NTP']"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 8 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 9 -> VALIDADA | Origen: ['10.30.30.0'] | Destino: ['1.0.0.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Solicitudes: 6 | Validadas: 6 | Por revisar: 0 | Con warnings (no se crean): 0"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.0.0.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_0_0_1)"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.1.1.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_1_1_1)"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.0 -> OBJETO FALTANTE"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.40 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_40)"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.41 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_41)"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.42 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_42)"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.43 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_43)"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA10-F4"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA10-F4"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA10-F5"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA10-F5"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.41): clc-lan. Regla: PRUEBA10-F6"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA10-F6"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.43): clc-lan. Regla: PRUEBA10-F7"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (8.8.8.8): lnk-c1. Regla: PRUEBA10-F7"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: PRUEBA10-F8"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: PRUEBA10-F8"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.0): clc-lan. Regla: PRUEBA10-F9"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.0.0.1): lnk-c1. Regla: PRUEBA10-F9"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "__main__", "mensaje": "El Excel fue revisado: /app/salida/permisos_revisado_26_11.xlsx"}
+{"fecha": "2026-11-26 15:51:59", "nivel": "INFO", "modulo": "__main__", "mensaje": "Validacion OK, resultado en /app/salida/validacion_PRUEBA10.json"}
+{"fecha": "2026-11-26 12:53:14", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-C"}
+{"fecha": "2026-11-26 12:53:14", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-C"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 94 servicios guardados en puerto.json"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\entrada\\permisos.xlsx"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 4 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 5 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 6 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.41'] | Destino: ['1.1.1.1'] | Servicios: ['SMTP']"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 7 -> VALIDADA | Origen: ['10.30.30.42', '10.30.30.43'] | Destino: ['1.1.1.1', '8.8.8.8'] | Servicios: ['NTP']"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 8 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 9 -> REVISAR | Origen: ['10.30.30.0'] | Destino: ['1.0.0.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "WARNING", "modulo": "excel.validacion", "mensaje": "Fila 9: Origen: IP .0 sin mascara de red indicar /xx: 10.30.30.0"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Solicitudes: 6 | Validadas: 5 | Por revisar: 1 | Con warnings (no se crean): 0"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.1.1.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_1_1_1)"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.40 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_40)"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.41 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_41)"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.42 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_42)"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.43 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_43)"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: prueba1-F4"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F4"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: prueba1-F5"}
+{"fecha": "2026-11-26 12:53:15", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F5"}
+{"fecha": "2026-11-26 12:53:16", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.41): clc-lan. Regla: prueba1-F6"}
+{"fecha": "2026-11-26 12:53:16", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F6"}
+{"fecha": "2026-11-26 12:53:16", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.43): clc-lan. Regla: prueba1-F7"}
+{"fecha": "2026-11-26 12:53:16", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (8.8.8.8): lnk-c1. Regla: prueba1-F7"}
+{"fecha": "2026-11-26 12:53:16", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: prueba1-F8"}
+{"fecha": "2026-11-26 12:53:16", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F8"}
+{"fecha": "2026-11-26 12:53:17", "nivel": "INFO", "modulo": "__main__", "mensaje": "El Excel fue revisado: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\salida\\permisos_revisado_26_11.xlsx"}
+{"fecha": "2026-11-26 12:53:17", "nivel": "WARNING", "modulo": "__main__", "mensaje": "1 filas con REVISAR o WARNING, NO se creara nada"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-C"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-C"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 94 servicios guardados en puerto.json"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\entrada\\permisos.xlsx"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 4 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 5 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 6 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.41'] | Destino: ['1.1.1.1'] | Servicios: ['SMTP']"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 7 -> VALIDADA | Origen: ['10.30.30.42', '10.30.30.43'] | Destino: ['1.1.1.1', '8.8.8.8'] | Servicios: ['NTP']"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 8 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 9 -> VALIDADA | Origen: ['10.30.30.255'] | Destino: ['1.0.0.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Solicitudes: 6 | Validadas: 6 | Por revisar: 0 | Con warnings (no se crean): 0"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.0.0.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_0_0_1)"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.1.1.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_1_1_1)"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.255 -> OBJETO FALTANTE"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.40 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_40)"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.41 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_41)"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.42 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_42)"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.43 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_43)"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: prueba1-F4"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F4"}
+{"fecha": "2026-11-26 12:54:53", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: prueba1-F5"}
+{"fecha": "2026-11-26 12:54:54", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F5"}
+{"fecha": "2026-11-26 12:54:54", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.41): clc-lan. Regla: prueba1-F6"}
+{"fecha": "2026-11-26 12:54:54", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F6"}
+{"fecha": "2026-11-26 12:54:54", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.43): clc-lan. Regla: prueba1-F7"}
+{"fecha": "2026-11-26 12:54:54", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (8.8.8.8): lnk-c1. Regla: prueba1-F7"}
+{"fecha": "2026-11-26 12:54:54", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: prueba1-F8"}
+{"fecha": "2026-11-26 12:54:55", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F8"}
+{"fecha": "2026-11-26 12:54:55", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.255): clc-lan. Regla: prueba1-F9"}
+{"fecha": "2026-11-26 12:54:55", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.0.0.1): lnk-c1. Regla: prueba1-F9"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-C"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-C"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 94 servicios guardados en puerto.json"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\entrada\\permisos.xlsx"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 4 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 5 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 6 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.41'] | Destino: ['1.1.1.1'] | Servicios: ['SMTP']"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 7 -> VALIDADA | Origen: ['10.30.30.42', '10.30.30.43'] | Destino: ['1.1.1.1', '8.8.8.8'] | Servicios: ['NTP']"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 8 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 9 -> REVISAR | Origen: [] | Destino: ['1.0.0.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "WARNING", "modulo": "excel.validacion", "mensaje": "Fila 9: Origen: no es una IP/red reconocida, revisar si es un objeto: 10.30.30.256"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Solicitudes: 6 | Validadas: 5 | Por revisar: 1 | Con warnings (no se crean): 0"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.1.1.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_1_1_1)"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.40 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_40)"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.41 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_41)"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.42 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_42)"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.43 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_43)"}
+{"fecha": "2026-11-26 12:55:07", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-26 12:55:08", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: prueba1-F4"}
+{"fecha": "2026-11-26 12:55:08", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F4"}
+{"fecha": "2026-11-26 12:55:08", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: prueba1-F5"}
+{"fecha": "2026-11-26 12:55:08", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F5"}
+{"fecha": "2026-11-26 12:55:08", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.41): clc-lan. Regla: prueba1-F6"}
+{"fecha": "2026-11-26 12:55:08", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F6"}
+{"fecha": "2026-11-26 12:55:09", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.43): clc-lan. Regla: prueba1-F7"}
+{"fecha": "2026-11-26 12:55:09", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (8.8.8.8): lnk-c1. Regla: prueba1-F7"}
+{"fecha": "2026-11-26 12:55:09", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: prueba1-F8"}
+{"fecha": "2026-11-26 12:55:09", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F8"}
+{"fecha": "2026-11-26 12:55:09", "nivel": "INFO", "modulo": "__main__", "mensaje": "El Excel fue revisado: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\salida\\permisos_revisado_26_11.xlsx"}
+{"fecha": "2026-11-26 12:55:09", "nivel": "WARNING", "modulo": "__main__", "mensaje": "1 filas con REVISAR o WARNING, NO se creara nada"}
+{"fecha": "2026-11-26 12:59:01", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-C"}
+{"fecha": "2026-11-26 12:59:01", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-C"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 94 servicios guardados en puerto.json"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\entrada\\permisos.xlsx"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 4 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 5 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 6 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.41'] | Destino: ['1.1.1.1'] | Servicios: ['SMTP']"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 7 -> VALIDADA | Origen: ['10.30.30.42', '10.30.30.43'] | Destino: ['1.1.1.1', '8.8.8.8'] | Servicios: ['NTP']"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 8 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 9 -> REVISAR | Origen: [] | Destino: ['1.0.0.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "WARNING", "modulo": "excel.validacion", "mensaje": "Fila 9: Origen: no es una IP/red reconocida, revisar si es un objeto: 10.30.30.256"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Solicitudes: 6 | Validadas: 5 | Por revisar: 1 | Con warnings (no se crean): 0"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.1.1.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_1_1_1)"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.40 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_40)"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.41 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_41)"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.42 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_42)"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.43 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_43)"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: prueba1-F4"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F4"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: prueba1-F5"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F5"}
+{"fecha": "2026-11-26 12:59:02", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.41): clc-lan. Regla: prueba1-F6"}
+{"fecha": "2026-11-26 12:59:03", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F6"}
+{"fecha": "2026-11-26 12:59:03", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.43): clc-lan. Regla: prueba1-F7"}
+{"fecha": "2026-11-26 12:59:03", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (8.8.8.8): lnk-c1. Regla: prueba1-F7"}
+{"fecha": "2026-11-26 12:59:03", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: prueba1-F8"}
+{"fecha": "2026-11-26 12:59:03", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F8"}
+{"fecha": "2026-11-26 12:59:03", "nivel": "INFO", "modulo": "__main__", "mensaje": "El Excel fue revisado: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\salida\\permisos_revisado_26_11.xlsx"}
+{"fecha": "2026-11-26 12:59:03", "nivel": "WARNING", "modulo": "__main__", "mensaje": "1 filas con REVISAR o WARNING, NO se creara nada"}
+{"fecha": "2026-11-26 12:59:43", "nivel": "INFO", "modulo": "forti.forti_api", "mensaje": "Trabajando en el VDOM: CLI-C"}
+{"fecha": "2026-11-26 12:59:43", "nivel": "INFO", "modulo": "__main__", "mensaje": "Todas las IPs privadas pertenecen a CLI-C"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "reglas.servicios", "mensaje": "[OK] 94 servicios guardados en puerto.json"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "EXCEL: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\entrada\\permisos.xlsx"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 4 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 5 -> VALIDADA | Origen: ['10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 6 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.41'] | Destino: ['1.1.1.1'] | Servicios: ['SMTP']"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 7 -> VALIDADA | Origen: ['10.30.30.42', '10.30.30.43'] | Destino: ['1.1.1.1', '8.8.8.8'] | Servicios: ['NTP']"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 8 -> VALIDADA | Origen: ['10.30.30.40', '10.30.30.40'] | Destino: ['1.1.1.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Fila 9 -> REVISAR | Origen: ['10.30.30.255'] | Destino: ['1.0.0.1'] | Servicios: ['SMTPS']"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "WARNING", "modulo": "excel.validacion", "mensaje": "Fila 9: Origen: IP Broadcast: 10.30.30.255"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "excel.validacion", "mensaje": "Solicitudes: 6 | Validadas: 5 | Por revisar: 1 | Con warnings (no se crean): 0"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "1.1.1.1 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_1_1_1_1)"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.40 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_40)"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.41 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_41)"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.42 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_42)"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "10.30.30.43 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_10_30_30_43)"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "8.8.8.8 YA EXISTE EN EL DISPOSITIVO (objeto: HOST_8_8_8_8)"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: prueba1-F4"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F4"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: prueba1-F5"}
+{"fecha": "2026-11-26 12:59:44", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F5"}
+{"fecha": "2026-11-26 12:59:45", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.41): clc-lan. Regla: prueba1-F6"}
+{"fecha": "2026-11-26 12:59:45", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F6"}
+{"fecha": "2026-11-26 12:59:45", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.43): clc-lan. Regla: prueba1-F7"}
+{"fecha": "2026-11-26 12:59:45", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (8.8.8.8): lnk-c1. Regla: prueba1-F7"}
+{"fecha": "2026-11-26 12:59:45", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Origen (10.30.30.40): clc-lan. Regla: prueba1-F8"}
+{"fecha": "2026-11-26 12:59:45", "nivel": "INFO", "modulo": "forti.reglas_forti", "mensaje": "Interfaz Destino (1.1.1.1): lnk-c1. Regla: prueba1-F8"}
+{"fecha": "2026-11-26 12:59:46", "nivel": "INFO", "modulo": "__main__", "mensaje": "El Excel fue revisado: C:\\Users\\fdurang\\OneDrive - Sonda S.A\\Documentos\\automatizacion_forti\\Automatizacion_Redes\\salida\\permisos_revisado_26_11.xlsx"}
+{"fecha": "2026-11-26 12:59:46", "nivel": "WARNING", "modulo": "__main__", "mensaje": "1 filas con REVISAR o WARNING, NO se creara nada"}

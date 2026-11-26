@@ -5,3 +5,4 @@ salida/
 ~$*.xlsx
 logs/automatizacion.jsonl
 entrada/
+datos/

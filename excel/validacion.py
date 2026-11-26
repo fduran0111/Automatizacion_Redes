@@ -156,6 +156,8 @@ def validar_direcciones(valor, tipo, objetos):
     direcciones = [] #Candidatos que SI son ip, red, objeto y dominio
     sobrantes = [] #Candidatos que NO lo son
     ipv6 = [] #guarda ipsv6 para despues cortarlas
+    sin_mascara = []
+    broadcast = []
     i = 0
     while i < len(candidatos):
         candidato = candidatos[i]
@@ -164,7 +166,10 @@ def validar_direcciones(valor, tipo, objetos):
                 direccion = ipaddress.ip_network(candidato, strict=False)
             else:
                 direccion = ipaddress.ip_address(candidato)
-
+                if direccion.version == 4 and str(direccion).endswith(".0"):
+                    sin_mascara.append(candidato)
+                if direccion.version == 4 and str(direccion).endswith(".255"):
+                    broadcast.append(candidato)
             if direccion.version == 6:
                 ipv6.append(candidato)
             else:
@@ -196,6 +201,12 @@ def validar_direcciones(valor, tipo, objetos):
     errores = []
     if ipv6:
         errores.append(f"{tipo}: IPv6 no soportado, solicitar por otra vía: " + " ".join(ipv6))
+
+    if sin_mascara:
+        errores.append(f"{tipo}: IP .0 sin mascara de red indicar /xx: " + "".join(sin_mascara))
+
+    if broadcast:
+        errores.append(f"{tipo}: IP Broadcast: " + "".join(broadcast))
 
     #Si ninguna IP es valida (ni IPv4 ni IPv6)
     if not direcciones and not ipv6:

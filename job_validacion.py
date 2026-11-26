@@ -59,21 +59,10 @@ def validar_cliente(excel):
 
 
 def validar_filas(excel):
-
     sincronizar_servicios()
 
     solicitudes = leer_solicitudes(excel)
     registrar_resultados(solicitudes)
-    salida = generar_excel(excel, solicitudes)
-    logger.info(f"El Excel fue revisado: {salida}")
-    problemas = 0 
-    for solicitud in solicitudes:
-        if solicitud["estado"] != "VALIDADA":
-            problemas += 1
-
-    if problemas > 0:
-        logger.warning(f"{problemas} filas con REVISAR o WARNING, NO se creara nada")
-        return None
     return solicitudes
 
 def marcar_politicas(solicitudes, problemas, permitidas):
@@ -89,7 +78,7 @@ def marcar_politicas(solicitudes, problemas, permitidas):
             solicitud["estado"] = "REVISAR"
         elif solicitud not in pendientes:
             solicitud["advertencias"].append(f"Política: {nombre} ya existe en el Forti, no se crea")
-            solicitud["estado"] = "AVISO"
+            solicitud["estado"] = "VALIDADA"
         elif nombre in permitidas:
             solicitud["advertencias"].append(f"Política: ya permitida por política(s) {permitidas[nombre]}, no se crea")
             solicitud["estado"] = "AVISO"
@@ -139,28 +128,25 @@ def main():
     solicitudes = validar_filas(args.excel)
     if not solicitudes:
         sys.exit(1)
-
-    #el ticket queda guardado en cada fila para el nombre de la politica
     for solicitud in solicitudes:
-        solicitud["ticket"] = args.ticket
+        solicitud["ticket"] = args.ticket    
+    #solo se revisan contra el Forti las filas que se pudieron leer bien
+    revisables = [s for s in solicitudes if s["estado"] in ("VALIDADA", "WARNING")]
 
-    #solo revisa, no crea nada
-    _, faltantes = revision_objetos(direcciones_unicas(solicitudes))
-    logger.info(f"Objetos que habria que crear: {len(faltantes)}")
-    fqdns_malos = marcar_fqdns_faltantes(solicitudes, faltantes)
+    faltantes = []
+    if revisables:
+        _, faltantes = revision_objetos(direcciones_unicas(revisables))
+        marcar_fqdns_faltantes(revisables, faltantes)
+        problemas, permitidas = revisar_politicas(revisables)
+        marcar_politicas(revisables, problemas, permitidas)
 
-    problemas, permitidas = revisar_politicas(solicitudes)
-
-    #deny, ya permitidas y ya creadas tambien quedan en el Excel revisado
-    marcar_politicas(solicitudes, problemas, permitidas)
+    #un solo Excel con TODO lo encontrado
     salida = generar_excel(args.excel, solicitudes)
-    if fqdns_malos:
-        sys.exit(1)
-    logger.info(f"Excel revisado con políticas: {salida}")
+    logger.info(f"El Excel fue revisado: {salida}")
 
-    if problemas:
-        for nombre, motivo in problemas.items():
-            logger.error(f"{nombre}: {motivo}")
+    bloqueantes = [s for s in solicitudes if s["estado"] in ("REVISAR", "WARNING")]
+    if bloqueantes:
+        logger.warning(f"{len(bloqueantes)} filas con REVISAR o WARNING, NO se creara nada")
         sys.exit(1)
 
     ruta = guardar_resultado(args.ticket, args.excel, vdom, solicitudes, faltantes)

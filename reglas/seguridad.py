@@ -29,8 +29,25 @@ def cargar_puerto_seguridad(ruta = RUTA_PUERTO_SEGURIDAD):
     return puerto_seguridad
  
 #funcion para clasificar si una ip es internet o lan
+def ips_para_zona(direcciones, objetos):
+    """Cambia nombres de objetos/grupos por sus IPs, solo para saber si son LAN o INTERNET."""
+    resultado = []
+    for direccion in direcciones:
+        objeto = objetos.get(str(direccion).lower())
+        if objeto is None:
+            resultado.append(direccion)                     # IP o dominio, queda igual
+        elif "member" in objeto:                            # grupo: se miran sus miembros
+            miembros = [m["name"] for m in objeto["member"]]
+            resultado += ips_para_zona(miembros, objetos)
+        elif objeto.get("subnet"):                          # "10.30.30.10 255.255.255.255"
+            resultado.append("/".join(objeto["subnet"].split()))
+        else:
+            resultado.append(direccion)                     # objeto fqdn u otro tipo
+    return resultado
+
+#funcion para clasificar si una ip es internet o lan
 def clasificar_ip(direccion):
- 
+
     #si no es IP es un dominio (normal o comodin), lo tratamos como INTERNET
     try:
         red = ipaddress.ip_network(direccion, strict=False)
@@ -41,9 +58,9 @@ def clasificar_ip(direccion):
         return "INTERNET"
     if red.is_multicast:
         return "LAN"
- 
-    return "INTERNET" if red.is_global else "LAN"
- 
+
+    return "INTERNET" if red.is_global else "LAN" 
+
 # funcion que clasifica si la zona de direcciones es internet o lan
 def zona(direcciones):
  

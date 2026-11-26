@@ -1,0 +1,12 @@
+services:
+  forti:
+    build: .
+    image: forti-auto
+    environment:
+      FORTI_HOST: ${FORTI_HOST}
+      FORTI_KEY: ${FORTI_KEY}
+    volumes:
+      -${CARPETA_DATOS:-.}/entrada:/app/entrada:ro
+      -${CARPETA_DATOS:-.}/salida:/app/salida
+      -${CARPETA_DATOS:-.}/logs:/app/logs
+      -${CARPETA_DATOS:-.}/datos:/app/datos

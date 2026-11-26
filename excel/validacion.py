@@ -4,7 +4,7 @@ import ipaddress
 import logging
 from datetime import date, datetime
 from reglas.servicios import cargar_catalogo
-from reglas.seguridad import cargar_puerto_seguridad, evaluar
+from reglas.seguridad import cargar_puerto_seguridad, evaluar, ips_para_zona
 
 logger = logging.getLogger(__name__)
 
@@ -253,7 +253,10 @@ def validar_solicitud(fila, origen, destino, puertos, fechas, catalogo, puerto_s
 
     servicios, sin_servicio, errores_servicios = validar_servicios(puertos, catalogo)
     expiracion, errores_fecha = validar_expiracion(fechas)
-    errores_seguridad, advertencias = evaluar(origenes, destinos, servicios, catalogo.datos, puerto_seguridad)
+    # <-- CAMBIO: los grupos/objetos se pasan como IPs para saber si son LAN o INTERNET
+    errores_seguridad, advertencias = evaluar(
+        ips_para_zona(origenes, objetos), ips_para_zona(destinos, objetos),
+        servicios, catalogo.datos, puerto_seguridad)
     advertencias = advertencias + revisar_any(origenes, destinos)
     errores = errores_origen + errores_destino + errores_servicios + errores_seguridad + errores_iguales + errores_fecha
 
@@ -276,7 +279,6 @@ def validar_solicitud(fila, origen, destino, puertos, fechas, catalogo, puerto_s
         "errores": errores,
         "advertencias": advertencias,
     }
-
 def validar_servicios(valor, catalogo):
 
     # Validamos si la celda está vacía

@@ -1,0 +1,14 @@
+# secretos: NUNCA dentro de la imagen
+.env
+
+# cosas de git y de Python
+.git
+.gitignore
+__pycache__/
+*.pyc
+
+# datos de cada ejecución: van en volúmenes, no en la imagen
+salida/
+logs/automatizacion.jsonl
+entrada/*.xlsx
+~$*.xlsx

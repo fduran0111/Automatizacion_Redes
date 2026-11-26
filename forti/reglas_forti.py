@@ -16,7 +16,33 @@ REDES_PRIVADAS = [
 # --------------------------------------------------
 # 1. INTERFACES
 # --------------------------------------------------
- 
+
+_MAPA_OBJETOS = None
+
+def mapa_objetos():
+    """Carga una sola vez los objetos y grupos del Forti: {nombre: objeto}, {grupo: [miembros]}."""
+    global _MAPA_OBJETOS
+    if _MAPA_OBJETOS is None:
+        objetos = {o["name"]: o for o in forti_api.obtener_objetos()}
+        grupos = {g["name"]: [m["name"] for m in g.get("member", [])]
+                  for g in forti_api.obtener_grupos_objetos()}
+        _MAPA_OBJETOS = (objetos, grupos)
+    return _MAPA_OBJETOS
+
+def ip_de_objeto(nombre):
+    """Primera IP de un objeto o grupo (busca dentro de grupos anidados). None si no tiene."""
+    objetos, grupos = mapa_objetos()
+    if nombre in grupos:
+        for miembro in grupos[nombre]:
+            ip = ip_de_objeto(miembro)
+            if ip:
+                return ip
+        return None
+    objeto = objetos.get(nombre, {})
+    if objeto.get("type", "ipmask") == "ipmask" and objeto.get("subnet"):
+        return objeto["subnet"].split()[0]     # "10.30.30.10 255.255.255.255" -> "10.30.30.10"
+    return None
+
 def asignar_interfaz(ips, texto, nombre_regla, fqdn):
     """Devuelve las interfaces por donde el Forti llega a las IPs."""
     interfaces = set()
@@ -25,17 +51,21 @@ def asignar_interfaz(ips, texto, nombre_regla, fqdn):
         try:
             direccion = ipaddress.ip_address(ip)
         except ValueError:
+            # no es IP: puede ser objeto/grupo del Forti o un FQDN
+            ip_objeto = ip_de_objeto(ip)
             resueltas = fqdn.get(ip, [])
-            if resueltas:
+            if ip_objeto:
+                consulta = ip_objeto
+            elif resueltas:
                 consulta = resueltas[0]
             else:
                 consulta = "8.8.8.8"
                 logger.debug("Se utilizo default")
             interfaz, red = forti_api.obtener_interfaces(consulta)
             interfaces.add(interfaz)
-            continue                        
+            continue
         interfaz, red = forti_api.obtener_interfaces(ip)
-       
+
         if red == "0.0.0.0/0" and any(direccion in privada for privada in REDES_PRIVADAS):
             raise ValueError(f"IP: {ip}. No tiene ruta propia, sale por la default")
         interfaces.add(interfaz)

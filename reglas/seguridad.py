@@ -97,26 +97,36 @@ def expandir(servicios, datos, vistos=None):
         miembros += expandir(miembro,datos,vistos)
     return miembros
  
-#aqui dejamos el mismo formato que ocupa nuestro JSON  
-def puertos_de(entrada):
-             
-    return {
-        f"{proto}/{puerto}"
-        for proto in ("tcp","udp","sctp")
-        for puerto in entrada.get(proto,[])
-        if isinstance(puerto, int)
-    }
+# True si el servicio abre ese puerto, suelto (3389) o dentro de un rango ("3380-3399")
+def abre_puerto(entrada, proto, puerto):
+    for valor in entrada.get(proto, []):
+        if isinstance(valor, int):
+            if valor == puerto:
+                return True
+        else:
+            inicio, _, fin = str(valor).partition("-")
+            if int(inicio) <= puerto <= int(fin or inicio):
+                return True
+    return False
+
 # aqui sacamos la categoria de los servicios o servicio (kerberos - categoria = Windows interno)
+# un servicio entra en una categoria por su nombre o si abre alguno de sus puertos (aunque sea dentro de un rango)
 def categorias_de(servicio, datos, puerto_seguridad):
-    nombre = servicio.upper() #aqui pasa cada puerto de la llamada de esta funcion a mayuscula
-    puertos = puertos_de(datos.get(servicio, {})) # aqui datos es el catalogo de puerto.json, .get(servicio, []) aqui rescatamos si esta el servicio que nos llego si no devuelve una lista vacio
+    nombre = servicio.upper()
+    entrada = datos.get(servicio, {})
     categorias = []
     for categoria, acciones in puerto_seguridad["categorias"].items():
-        if nombre in (s.upper() for s in acciones.get("servicios", [])) or puertos & set(acciones.get("puertos", [])):
-            categorias.append(categoria)   # aqui guardamos en una lista las categorias de cada servicio, para asi poder identificar si por servicio y categoria daria un warning
+        por_nombre = nombre in (s.upper() for s in acciones.get("servicios", []))
+        por_puerto = False
+        for texto in acciones.get("puertos", []):          # "tcp/3389"
+            proto, _, numero = texto.partition("/")
+            if abre_puerto(entrada, proto, int(numero)):
+                por_puerto = True
+                break
+        if por_nombre or por_puerto:
+            categorias.append(categoria)
     return categorias
- 
- 
+
 # aqui esta la funcion que recopila todo, para identificar los origen, destino y servicios para detectar warning
  
 def evaluar (origenes, destinos, servicios, datos, puerto_seguridad):

@@ -1,9 +1,11 @@
 from openpyxl import load_workbook
 from forti import forti_api
 import ipaddress
+import re
 import logging
 from datetime import date, datetime
 from reglas.servicios import cargar_catalogo
+from config import CREAR_SERVICIOS
 from reglas.seguridad import cargar_puerto_seguridad, evaluar, ips_para_zona
 
 logger = logging.getLogger(__name__)
@@ -11,6 +13,8 @@ logger = logging.getLogger(__name__)
 # direcciones que significan "cualquier IP"
 DIRECCIONES_ANY = {"all", "0.0.0.0/0", "0.0.0.0"}
 CELDA_CLIENTE = "B4"
+# rangos de puertos mas grandes que esto se mandan a revisar
+MAX_PUERTOS_RANGO = 100
 
 
 def celdas_vacias(valor):
@@ -286,10 +290,35 @@ def validar_solicitud(fila, origen, destino, puertos, fechas, catalogo, puerto_s
         "servicios": servicios,
         "expiracion": expiracion,
         "sin_servicio": sin_servicio,
+        # servicios de esta fila que no existen y job_creacion creara en el Forti
+        "servicios_nuevos": [catalogo.nuevos[n] for n in servicios if n in catalogo.nuevos],
         "estado": estado,
         "errores": errores,
         "advertencias": advertencias,
     }
+
+def servicio_faltante(protocolo, inicio, fin, catalogo, servicios, sin_servicio, errores):
+    """No hay servicio en el Forti para lo pedido: se propone crearlo, o se marca el error."""
+    puertos = str(inicio) if inicio == fin else f"{inicio}-{fin}"
+    pedido = f"{protocolo}/{puertos}" if protocolo else puertos
+
+    # con protocolo se sabe que crear: TCP_5000 / TCP_5000_5080
+    if CREAR_SERVICIOS and protocolo:
+        nombre, error = catalogo.proponer(protocolo, inicio, fin)
+        if error:
+            errores.append(error)
+        elif nombre not in servicios:
+            servicios.append(nombre)
+        return
+
+    if pedido not in sin_servicio:
+        sin_servicio.append(pedido)
+    if CREAR_SERVICIOS:
+        errores.append(f"Falta el servicio en el Forti para el puerto {pedido}. "
+                       f"Para crearlo indicar el protocolo: tcp/{puertos} o udp/{puertos}")
+    else:
+        errores.append(f"Falta el servicio en el Forti para {pedido}")
+
 def validar_servicios(valor, catalogo):
 
     # Validamos si la celda está vacía
@@ -308,6 +337,10 @@ def validar_servicios(valor, catalogo):
             # se borra del texto para que el split() no lo vea
             texto = texto[:posicion] + " " + texto[posicion + len(nombre):]
             posicion = texto.upper().find(nombre.upper())  # ¿aparece otra vez?
+
+    # "5000 - 5000" -> "5000-5000", y se ignora la palabra "rango"
+    texto = re.sub(r"(\d+)\s*-\s*(\d+)", r"\1-\2", texto)
+    texto = re.sub(r"\brango\b", " ", texto, flags=re.IGNORECASE)
 
     # Separar en elementos (espacios, saltos de línea, comas y punto y coma)
     texto = texto.replace(",", " ").replace(";", " ")
@@ -330,6 +363,33 @@ def validar_servicios(valor, catalogo):
             elif len(partes) == 2 and partes[1] in ("tcp", "udp"):
                 numero, protocolo = partes          # "514/udp"
 
+        # Rango de puertos "tcp/8000-8080" (el protocolo es obligatorio)
+        if "-" in numero:
+            inicio, _, fin = numero.partition("-")
+            if inicio.isdigit() and fin.isdigit():
+                inicio, fin = int(inicio), int(fin)
+                if not protocolo:
+                    errores.append(f"Rango sin protocolo: {elemento}. Escribirlo como tcp/{inicio}-{fin} o udp/{inicio}-{fin}")
+                    continue
+                if inicio < 1 or fin > 65535 or inicio > fin:
+                    errores.append(f"Rango de puertos inválido: {elemento}. Usar por ejemplo tcp/8000-8080")
+                    continue
+                if inicio == fin:
+                    numero = str(inicio)        # rango de un solo puerto = ese puerto, sigue abajo
+                elif fin - inicio + 1 > MAX_PUERTOS_RANGO:
+                    errores.append(f"Rango muy amplio ({fin - inicio + 1} puertos): {elemento}, escalar para aprobación")
+                    continue
+                else:
+                    nombre, error = catalogo.por_rango(inicio, fin, protocolo)
+                    if error:                          # ambiguo
+                        errores.append(error)
+                    elif nombre:                       # encontró el servicio
+                        if nombre not in servicios:
+                            servicios.append(nombre)
+                    else:                              # no existe en el Forti
+                        servicio_faltante(protocolo, inicio, fin, catalogo, servicios, sin_servicio, errores)
+                    continue
+
         # Número de puerto (con o sin protocolo)
         if numero.isdigit():
             puerto = int(numero)
@@ -347,13 +407,7 @@ def validar_servicios(valor, catalogo):
                 if nombre not in servicios:
                     servicios.append(nombre)
             else:                                      # no existe en el Forti
-                if protocolo:
-                    pedido = f"{protocolo}/{puerto}"
-                else:
-                    pedido = str(puerto)
-                if pedido not in sin_servicio:
-                    sin_servicio.append(pedido)
-                errores.append(f"Falta el servicio en el Forti para el puerto {pedido}")
+                servicio_faltante(protocolo, puerto, puerto, catalogo, servicios, sin_servicio, errores)
 
             continue
 
@@ -366,6 +420,8 @@ def validar_servicios(valor, catalogo):
         else:
             errores.append(f"El servicio no existe en el Forti: {elemento}")
 
+    # el mismo error puede salir dos veces (ej. "5000 5000"), se deja uno
+    errores = list(dict.fromkeys(errores))
     return servicios, sin_servicio, errores
 
 
@@ -440,3 +496,14 @@ def direcciones_unicas(solicitudes):
         direcciones.update(aux["destinos"])
 
     return sorted(direcciones)
+
+def servicios_nuevos_unicos(solicitudes):
+    """Servicios que hay que crear en el Forti (solo de filas validadas), sin repetir."""
+    nuevos = {}
+    for aux in solicitudes:
+        # igual que los objetos: las filas en REVISAR o ya permitidas (AVISO) no crean nada
+        if aux["estado"] != "VALIDADA":
+            continue
+        for servicio in aux.get("servicios_nuevos", []):
+            nuevos[servicio["name"]] = servicio
+    return list(nuevos.values())

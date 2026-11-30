@@ -429,10 +429,17 @@ def preparar_lookup(solicitudes):
     fqdns = forti_api.esperar_fqdns(
         [p for p in pendientes if not p.startswith("*") and not es_ip(p)]
     )
+
+    #los servicios que se van a crear aun no estan en puerto.json: se agregan para poder hacer el lookup
+    catalogo = servicios.cargar_catalogo()
+    for solicitud in solicitudes:
+        for nuevo in solicitud.get("servicios_nuevos", []):
+            catalogo.datos.setdefault(nuevo["name"], servicios.convertir_servicio(nuevo))
+
     return {
         "nombre_a_fqdn": nombre_a_fqdn,
         "fqdns": fqdns,
-        "catalogo": servicios.cargar_catalogo(),
+        "catalogo": catalogo,
         "acciones": {p["policyid"]: p["action"] for p in forti_api.obtener_politicas()},
     }
 

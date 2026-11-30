@@ -29,22 +29,30 @@ def _env(*nombres):
     return ""
 
 
-HOST = _env("FORTI_HOST", "FORTIGATE_IP").rstrip("/")
-TOKEN = _env("FORTI_KEY", "FORTI_TOKEN")
-VDOM = _env("FORTI_VDOM")  # valor por defecto; el menú lo cambia con usar_vdom()
-
+HOST = ""
+TOKEN = ""
+VDOM = ""
 # Acepta el host con o sin "https://"
-if HOST and not HOST.startswith(("http://", "https://")):
-    HOST = "https://" + HOST
+#if HOST and not HOST.startswith(("http://", "https://")):
+ #   HOST = "https://" + HOST
 
 
 class FortiError(Exception):
     """Error devuelto por el FortiGate o por la configuración."""
 
-
 # Errores que puede lanzar cualquier llamada a la API
 ERRORES = (requests.exceptions.RequestException, FortiError)
 
+def configurar_forti(fw, host, vdom):
+    
+    global HOST, TOKEN
+    TOKEN = _env(f"FORTI_KEY_{fw}")
+    if not TOKEN:
+        raise FortiError(f"No se encontro API KEY para FORTI_KEY_{fw}")
+    HOST = host.strip().rstrip("/")
+    if not HOST.startswith(("http://", "https://")):
+        HOST = "https://" + HOST
+    usar_vdom(vdom)    
 
 def _headers():
     return {

@@ -3,17 +3,30 @@ import json
 import logging
 import sys
 
-from config import EXCEL, CARPETA_SALIDA
+from config import EXCEL, CARPETA_SALIDA, RUTA_CLIENTE
 from logs.registro import configurar_logs
 from excel.validacion import (leer_cliente, CELDA_CLIENTE, ips_del_excel, filas_ips_fuera,
     leer_solicitudes, registrar_resultados, direcciones_unicas)
 from excel.revision_excel import marcar_cliente, generar_excel
-from forti.forti_api import obtener_vdoms, ips_fuera_del_vdom, usar_vdom, ERRORES
+from forti.forti_api import obtener_vdoms, ips_fuera_del_vdom, usar_vdom, ERRORES, configurar_forti
 from forti.reglas_forti import (revision_objetos, revisar_politicas, nombre_politica,
     obtener_nombres_politicas, quitar_filas_creadas)
 from reglas.servicios import sincronizar_servicios
 
 logger = logging.getLogger(__name__)
+
+def asignar_cliente(ruta_excel):
+    with open(RUTA_CLIENTE, encoding="utf-8") as archivo:
+        clientes = json.load(archivo)
+    
+    cliente = leer_cliente(ruta_excel)
+
+    if cliente in clientes:
+        datos_cliente = clientes[cliente]
+        fw, host, vdom = datos_cliente["fortinet"], datos_cliente["host"], datos_cliente["vdom"]
+
+        return fw, host, vdom
+    raise ValueError(f"Cliente {cliente} no esta en el inventario")
 
 # - Busqueda de las vdom por el nombre del cliente - 
 def elegir_vdom(vdoms, cliente):
@@ -32,10 +45,16 @@ def validar_cliente(excel):
         logger.error(f"{mensaje}. Excel: {salida}")
         return None
     
-    #al no encontrar el vdom por nombre se agrega error al jsonl
-    vdom = elegir_vdom(obtener_vdoms(), cliente)
-    if not vdom:
-        mensaje = f"El cliente {cliente} NO EXISTE en el forti"    
+    try:
+        fw, host, vdom = asignar_cliente(excel)
+    except ValueError as error:
+        salida = marcar_cliente(excel, CELDA_CLIENTE, str(error))
+        logger.error(f"{error}. Excel: {salida}")
+        return None
+
+    configurar_forti(fw, host, vdom)
+    if not elegir_vdom(obtener_vdoms(),vdom):
+        mensaje = f"El VDOM {vdom} del cliente {cliente} no EXISTE en {fw}"
         salida = marcar_cliente(excel, CELDA_CLIENTE, mensaje)
         logger.error(f"{mensaje}. Excel: {salida}")
         return None
@@ -52,8 +71,6 @@ def validar_cliente(excel):
         salida =  generar_excel(excel, filas_ips_fuera(excel,ips_ajenas,vdom))
         logger.error(f"{mensaje}. Excel: {salida}")
         return None
-    #si todo esta correcto se envia el vdom correspondiente
-    usar_vdom(vdom)
     logger.info(f"Todas las IPs privadas pertenecen a {vdom}")
     return vdom
 

@@ -1,0 +1,10 @@
+{
+  "CLI-A": {"fortinet": "FW_UTEM", "host": "https://192.168.252.1", "vdom": "CLI-A"},
+  "CLI-B": {"fortinet": "FW_UTEM", "host": "https://192.168.252.1", "vdom": "CLI-B"},
+  "CLI-C": {"fortinet": "FW_UTEM", "host": "https://192.168.252.1", "vdom": "CLI-C"},
+  "CLI-D": {"fortinet": "FW_UTEM", "host": "https://192.168.252.1", "vdom": "CLI-D"},
+  "CLI-F": {"fortinet": "FW_UTEM", "host": "https://192.168.252.1", "vdom": "CLI-F"},
+  "CLI-G": {"fortinet": "FW_UTEM", "host": "https://192.168.252.1", "vdom": "CLI-G"},
+  "CLI-H": {"fortinet": "FW_UTEM", "host": "https://192.168.252.1", "vdom": "CLI-H"}
+  
+}

@@ -20,7 +20,7 @@ def _leer_rangos(texto):
     for token in str(texto or "").split():
  
         destino, _, origen = token.partition(":")
-        if origen:
+        if origen and origen not in ("1-65535", "0-65535"):
             restringido = True  # limita el puerto de origen
  
         inicio, _, fin = destino.partition("-")
@@ -135,12 +135,47 @@ class Catalogo:
         self.nombres = {nombre.upper(): nombre for nombre in datos}
         self.con_espacios = [nombre for nombre in datos if " " in nombre]
         self.exactos = {}
- 
+        self.nuevos = {}     # servicios que no existen y se crearan en el Forti: {nombre: datos para la API}
+
         for nombre, entrada in datos.items():
             pares = _puertos_exactos(entrada)
             if pares:
                 self.exactos[nombre] = pares
- 
+
+    def proponer(self, protocolo, inicio, fin):
+        """Arma un servicio nuevo para protocolo/inicio-fin, que se creara en el Forti.
+        Devuelve (nombre, error). Ej: tcp 5000 5000 -> TCP_5000 | tcp 5000 5080 -> TCP_5000_5080
+        """
+        if inicio == fin:
+            nombre, puertos = f"{protocolo.upper()}_{inicio}", str(inicio)
+        else:
+            nombre, puertos = f"{protocolo.upper()}_{inicio}_{fin}", f"{inicio}-{fin}"
+
+        # otra fila ya pidio el mismo servicio
+        if nombre in self.nuevos:
+            return nombre, None
+
+        # existe un servicio con ese nombre, pero no abre exactamente lo pedido (si no, se habria encontrado)
+        if nombre in self.datos:
+            return None, (
+                f"Ya existe un servicio {nombre} en el Forti pero no abre exactamente "
+                f"{protocolo}/{puertos}, revisar"
+            )
+
+        servicio = {
+            "name": nombre,
+            "protocol": "TCP/UDP/SCTP",
+            f"{protocolo}-portrange": puertos,
+            "comment": "Creado mediante automatizacion",
+        }
+        self.nuevos[nombre] = servicio
+
+        # se agrega a datos para que la seguridad revise sus puertos. No va a "exactos":
+        # asi un "5000" sin protocolo no toma un servicio propuesto por otra fila
+        # (las filas con protocolo lo reutilizan por el chequeo de self.nuevos de arriba)
+        self.datos[nombre] = convertir_servicio(servicio)
+        return nombre, None
+
     def por_nombre(self, texto):
         return self.nombres.get(texto.strip().upper())
  
@@ -170,7 +205,28 @@ class Catalogo:
             f"Puerto {puerto} ambiguo: {', '.join(sorted(candidatos))}. "
             "Escribe el nombre del servicio en el Excel."
         )
- 
+    def por_rango(self,inicio,fin, protocolo=None):
+        """Servicio que abre SOLO el rango inicio-fin. Devuelve (nombre, error)."""
+        rango = f"{inicio}-{fin}"
+        candidatos = []
+        for nombre, entrada in self.datos.items():
+            if "grupo" in entrada or "protocolo" in entrada or entrada.get("restringido"):
+                continue
+            usados = {p for p in PROTOCOLOS if entrada.get(p)}
+            if not usados or any(entrada[p] != [rango] for p in usados):
+                continue
+            if protocolo and usados != {protocolo}:
+                continue
+            candidatos.append(nombre)
+
+        if len(candidatos) == 1:
+            return candidatos[0], None
+        if not candidatos:
+            return None, None
+        return None, (
+            f"Rango {rango} ambiguo: {', '.join(sorted(candidatos))}. "
+            "Escribe el nombre del servicio en el Excel."
+        )
  
 def cargar_catalogo(ruta=RUTA_SERVICIOS):
     return Catalogo(cargar_servicios(ruta))

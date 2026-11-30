@@ -444,10 +444,17 @@ def preparar_lookup(solicitudes):
     fqdns = forti_api.esperar_fqdns(
         [p for p in pendientes if not p.startswith("*") and not es_ip(p)]
     )
+
+    #los servicios que se van a crear aun no estan en puerto.json: se agregan para poder hacer el lookup
+    catalogo = servicios.cargar_catalogo()
+    for solicitud in solicitudes:
+        for nuevo in solicitud.get("servicios_nuevos", []):
+            catalogo.datos.setdefault(nuevo["name"], servicios.convertir_servicio(nuevo))
+
     return {
         "nombre_a_fqdn": nombre_a_fqdn,
         "fqdns": fqdns,
-        "catalogo": servicios.cargar_catalogo(),
+        "catalogo": catalogo,
         "acciones": {p["policyid"]: p["action"] for p in forti_api.obtener_politicas()},
     }
 
@@ -594,6 +601,33 @@ def crear_politicas(reglas):
             logger.error(f"[ERROR] No se pudo crear {regla['name']}: {error}")
             fallidas += 1
 
+    return fallidas
+
+def agregar_servicios(solicitudes):
+
+    fallidas = 0
+    
+    for solicitud in solicitudes:
+        
+        if solicitud.get("accion") != "agregar_servicio":
+            continue
+        pid = solicitud["policyid"]
+        try:
+            politica = forti_api.obtener_politicaid(pid)
+            actuales = nombres(politica["service"])
+
+            nuevos = [ s for s in solicitud["servicios"] if s not in actuales]
+            if not nuevos:
+                logger.info("Este servicio ya esta")
+                continue
+            lista_completa = politica["service"] + [{"name": s} for s in nuevos]
+            comentario = (politica.get("comments", "") + f" | +{','.join(nuevos)} Ticket: {solicitud.get('ticket')} F{solicitud['fila_excel']}")[:1023]
+            forti_api.actualizar_politica(pid, {"service": lista_completa, "comments": comentario})
+            logger.info(f"El ticket: {solicitud["ticket"]}. añadio en la politica: {pid}. Antes: {actuales}. Nuevo: {nuevos}")
+
+        except ERRORES_API as error:
+            logger.error(f"No se pudo agregar servicio a la politica {pid}: {error}")
+            fallidas += 1
     return fallidas
 # --------------------------------------------------
 # 4. CONSULTAR POLÍTICAS EXISTENTES

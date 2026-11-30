@@ -350,6 +350,9 @@ def politica_que_atrapa(srcintf, ip_o, ip_d, protocolo, puerto):
     }
     results = consultar_monitor("firewall/policy-lookup", _params(parametros)).get("results", {})
 
+    if not results.get("success"):
+        logger.warning(f"el fortinet no pudo revisar la combinacion {ip_o} -> {ip_d}: {results}")
+        return 0
     return results["policy_id"]
 
 # --------------------------------------------------
@@ -411,3 +414,6 @@ def enviar_politica(regla):
 
 def enviar_horario(horario):
     return crear_en_cmdb("firewall.schedule/onetime", horario)
+
+def enviar_servicio(servicio):
+    return crear_en_cmdb("firewall.service/custom", servicio)

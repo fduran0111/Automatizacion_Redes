@@ -6,7 +6,7 @@ import sys
 from config import EXCEL, CARPETA_SALIDA, RUTA_CLIENTE
 from logs.registro import configurar_logs
 from excel.validacion import (leer_cliente, CELDA_CLIENTE, ips_del_excel, filas_ips_fuera,
-    leer_solicitudes, registrar_resultados, direcciones_unicas)
+    leer_solicitudes, registrar_resultados, direcciones_unicas, servicios_nuevos_unicos)
 from excel.revision_excel import marcar_cliente, generar_excel
 from forti.forti_api import obtener_vdoms, ips_fuera_del_vdom, usar_vdom, ERRORES, configurar_forti
 from forti.reglas_forti import (revision_objetos, revisar_politicas, nombre_politica,
@@ -72,7 +72,8 @@ def validar_cliente(excel):
         logger.error(f"{mensaje}. Excel: {salida}")
         return None
     logger.info(f"Todas las IPs privadas pertenecen a {vdom}")
-    return fw, host, vdom
+    return fw,host,vdom
+
 
 
 def validar_filas(excel):
@@ -119,7 +120,7 @@ def marcar_fqdns_faltantes(solicitudes, faltantes):
                     solicitud["errores"].append(f"{columna}: el FQDN {direccion} no existe en el Forti, revisa si está bien escrito")
                     solicitud["estado"] = "REVISAR"
     return malos
-def guardar_resultado(ticket, excel, vdom, solicitudes, faltantes, host, fw):
+def guardar_resultado(ticket, excel, vdom, solicitudes, faltantes,fw,host):
     resultado = {
         "ticket": ticket,
         "excel": str(excel),
@@ -146,7 +147,7 @@ def main():
     cliente = validar_cliente(args.excel)
     if not cliente:
         sys.exit(1)
-    fw, host, vdom = cliente
+    fw,host,vdom = cliente
     solicitudes = validar_filas(args.excel)
     if not solicitudes:
         sys.exit(1)
@@ -176,7 +177,7 @@ def main():
         logger.warning(f"{len(bloqueantes)} filas con REVISAR o WARNING, NO se creara nada")
         sys.exit(1)
 
-    ruta = guardar_resultado(args.ticket, args.excel, vdom, solicitudes, faltantes, host, fw)
+    ruta = guardar_resultado(args.ticket, args.excel, vdom, solicitudes, faltantes,fw,host)
     logger.info(f"Validacion OK, resultado en {ruta}")
 
     sys.exit(0)

@@ -6,11 +6,11 @@ from datetime import date
 
 from config import CARPETA_SALIDA
 from logs.registro import configurar_logs
-from excel.validacion import direcciones_unicas
-from forti.forti_api import configurar_forti, obtener_horarios, enviar_horario, ERRORES
+from excel.validacion import direcciones_unicas, servicios_nuevos_unicos
+from forti.forti_api import usar_vdom, obtener_horarios, enviar_horario, ERRORES, obtener_servicios, enviar_servicio,configurar_forti
 from forti.reglas_forti import (revision_objetos, crear_objetos_faltantes,
     obtener_nombres_politicas, quitar_filas_creadas, agrupar_solicitudes,
-    mapear_objetos_por_ip, construir_reglas, crear_politicas, nombre_horario)
+    mapear_objetos_por_ip, construir_reglas, crear_politicas, nombre_horario, agregar_servicios)
 from reglas.servicios import sincronizar_servicios
 logger = logging.getLogger(__name__)
 
@@ -34,6 +34,32 @@ def crear_objetos(solicitudes):
 
     logger.info("Objetos creados correctamente")
     return objetos
+
+def crear_servicios(solicitudes):
+    """Crea los servicios custom que pidio el Excel y no existian (TCP_5000, TCP_5000_5080...)."""
+    nuevos = servicios_nuevos_unicos(solicitudes)
+    if not nuevos:
+        logger.info("No hay servicios nuevos para crear")
+        return True
+
+    #si se vuelve a correr, los que ya se crearon se saltan
+    existentes = set()
+    for servicio in obtener_servicios():
+        existentes.add(servicio["name"])
+
+    for servicio in nuevos:
+        if servicio["name"] in existentes:
+            logger.info(f"El servicio {servicio['name']} ya existe")
+            continue
+        try:
+            enviar_servicio(servicio)
+        except ERRORES as error:
+            logger.error(f"No se pudo crear el servicio {servicio['name']}: {error}")
+            return False
+
+    #se actualiza puerto.json para que las politicas encuentren los servicios recien creados
+    sincronizar_servicios()
+    return True
 
 def crear_horarios(solicitudes):
     #fechas de expiracion distintas (las vacias usan always y no necesitan horario)
@@ -124,11 +150,14 @@ def main():
     if not resultado:
         sys.exit(1)
 
-    configurar_forti(resultado["fortinet"], resultado["host"], resultado["vdom"])
+    configurar_forti(resultado["fortinet"], resultado["host"],resultado["vdom"])
     solicitudes = resultado["solicitudes"]
 
     objetos = crear_objetos(solicitudes)
     if not objetos:
+        sys.exit(2)
+
+    if not crear_servicios(solicitudes):
         sys.exit(2)
 
     if not crear_horarios(solicitudes):
@@ -137,7 +166,10 @@ def main():
     if not crear_politicas_ciclo(solicitudes, objetos):
         logger.error(f"Creacion con errores para el ticket {args.ticket}")
         sys.exit(2)
-
+    fallidas_servicio = agregar_servicios(resultado["solicitudes"])
+    if fallidas_servicio > 0:
+        logger.error(f"Actualizacion de servicios con error para el ticket {args.ticket}")
+        sys.exit(2)
     logger.info(f"Creacion terminada para el ticket {args.ticket}")
     sys.exit(0)
 

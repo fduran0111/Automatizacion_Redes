@@ -15,5 +15,5 @@ RUTA_CLIENTE = BASE / "config" / "inventario.json"
 #politicas
 ESTADO_POLICY = "enable"
 
-
+CREAR_SERVICIOS = True
 

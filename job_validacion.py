@@ -72,7 +72,7 @@ def validar_cliente(excel):
         logger.error(f"{mensaje}. Excel: {salida}")
         return None
     logger.info(f"Todas las IPs privadas pertenecen a {vdom}")
-    return vdom
+    return fw, host, vdom
 
 
 def validar_filas(excel):
@@ -82,7 +82,7 @@ def validar_filas(excel):
     registrar_resultados(solicitudes)
     return solicitudes
 
-def marcar_politicas(solicitudes, problemas, permitidas):
+def marcar_politicas(solicitudes, problemas, permitidas, ampliables):
     """Pasa al Excel lo que encontro revisar_politicas (deny, interfaz, ya permitida, ya creada)."""
     #filas que ya tienen su politica FILA-x en el forti (aunque este deshabilitada)
     existentes = obtener_nombres_politicas()
@@ -98,6 +98,9 @@ def marcar_politicas(solicitudes, problemas, permitidas):
             solicitud["estado"] = "VALIDADA"
         elif nombre in permitidas:
             solicitud["advertencias"].append(f"Política: ya permitida por política(s) {permitidas[nombre]}, no se crea")
+            solicitud["estado"] = "AVISO"
+        elif nombre in ampliables:
+            solicitud["advertencias"].append(f"Politica: Se le agregara {solicitud["servicios"]} a politica: [{ampliables[nombre]["policyid"]}]")
             solicitud["estado"] = "AVISO"
             
 def marcar_fqdns_faltantes(solicitudes, faltantes):
@@ -116,10 +119,12 @@ def marcar_fqdns_faltantes(solicitudes, faltantes):
                     solicitud["errores"].append(f"{columna}: el FQDN {direccion} no existe en el Forti, revisa si está bien escrito")
                     solicitud["estado"] = "REVISAR"
     return malos
-def guardar_resultado(ticket, excel, vdom, solicitudes, faltantes):
+def guardar_resultado(ticket, excel, vdom, solicitudes, faltantes, host, fw):
     resultado = {
         "ticket": ticket,
         "excel": str(excel),
+        "fortinet": fw,
+        "host": host,
         "vdom": vdom,
         "objetos_faltantes": faltantes,
         "solicitudes": solicitudes,
@@ -138,10 +143,10 @@ def main():
     parser.add_argument("--ticket", required=True)
     args = parser.parse_args()
 
-    vdom = validar_cliente(args.excel)
-    if not vdom:
+    cliente = validar_cliente(args.excel)
+    if not cliente:
         sys.exit(1)
-
+    fw, host, vdom = cliente
     solicitudes = validar_filas(args.excel)
     if not solicitudes:
         sys.exit(1)
@@ -154,20 +159,26 @@ def main():
     if revisables:
         _, faltantes = revision_objetos(direcciones_unicas(revisables))
         marcar_fqdns_faltantes(revisables, faltantes)
-        problemas, permitidas = revisar_politicas(revisables)
-        marcar_politicas(revisables, problemas, permitidas)
+        problemas, permitidas, ampliables = revisar_politicas(revisables)
+        marcar_politicas(revisables, problemas, permitidas, ampliables)
 
+    for solicitud in solicitudes:
+        nombre = nombre_politica(solicitud)
+        if nombre in ampliables:
+         solicitud["accion"] = "agregar_servicio"
+         solicitud["policyid"] = ampliables[nombre]["policyid"]
+         
     #un solo Excel con TODO lo encontrado
     salida = generar_excel(args.excel, solicitudes)
     logger.info(f"El Excel fue revisado: {salida}")
-
     bloqueantes = [s for s in solicitudes if s["estado"] in ("REVISAR", "WARNING")]
     if bloqueantes:
         logger.warning(f"{len(bloqueantes)} filas con REVISAR o WARNING, NO se creara nada")
         sys.exit(1)
 
-    ruta = guardar_resultado(args.ticket, args.excel, vdom, solicitudes, faltantes)
+    ruta = guardar_resultado(args.ticket, args.excel, vdom, solicitudes, faltantes, host, fw)
     logger.info(f"Validacion OK, resultado en {ruta}")
+
     sys.exit(0)
 
 

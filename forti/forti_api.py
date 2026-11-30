@@ -122,7 +122,6 @@ def obtener_vdoms():
 
     return vdoms
 
-#CMDB - MONITOR
 
 def consultar_cmdb(recurso, params=None):
     """GET sobre /api/v2/cmdb/<recurso> (solo lectura)."""
@@ -144,7 +143,7 @@ def consultar_cmdb(recurso, params=None):
         raise FortiError(f"El FortiGate informó un error: {resultado}")
 
     return resultado
-
+#CMDB - MONITOR
 def consultar_monitor(recurso, params=None):
     """GET sobre /api/v2/monitor/<recurso>."""
     _validar_config()
@@ -186,6 +185,35 @@ def crear_en_cmdb(recurso, datos):
         f"No se pudo crear en {recurso} [VDOM {VDOM or 'por defecto'}] "
         f"(HTTP {respuesta.status_code}): {resultado}"
     )
+
+def actualizar_en_cmdb(recurso, mkey, datos):
+    """PUT sobre /api/v2/cmdb/<recurso>. Lanza FortiError si falla."""
+
+    _validar_config()
+
+    respuesta = requests.put(
+        f"{HOST}/api/v2/cmdb/{recurso}/{mkey}",
+        headers=_headers(),
+        params=_params(),
+        json=datos,
+        verify=VERIFY_SSL,
+        timeout=TIMEOUT,
+    )
+
+    try:
+        resultado = respuesta.json()
+    except ValueError:
+        resultado = {"respuesta": respuesta.text}
+    
+    if respuesta.ok and resultado.get("status", "success") == "success":
+        logger.info(f"Se actualizo {recurso}/{mkey} en el VDOM {VDOM}")
+        return resultado
+    
+    raise FortiError(
+        f"No se pudo actualizar en {recurso}/{mkey} [VDOM {VDOM or 'por defecto'}] "
+        f"(HTTP {respuesta.status_code}): {resultado}"
+    )
+    
 # --------------------------------------------------
 # Llamadas genéricas
 # --------------------------------------------------
@@ -362,7 +390,14 @@ def obtener_politicas():
 def obtener_horarios():
     return consultar_cmdb("firewall.schedule/onetime").get("results", [])
 
+def obtener_politicaid(policyid):
+    result = consultar_cmdb(f"firewall/policy/{policyid}").get("results", [])
+    if not result:
+        raise FortiError(f"No existe la politica {policyid}")
+    return result[0]
 
+def actualizar_politica(policyid, dato):
+    return actualizar_en_cmdb(f"firewall/policy",policyid, dato)
 # --------------------------------------------------
 # Creación
 # --------------------------------------------------

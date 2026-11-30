@@ -7,7 +7,7 @@ from datetime import date
 from config import CARPETA_SALIDA
 from logs.registro import configurar_logs
 from excel.validacion import direcciones_unicas
-from forti.forti_api import usar_vdom, obtener_horarios, enviar_horario, ERRORES
+from forti.forti_api import configurar_forti, obtener_horarios, enviar_horario, ERRORES
 from forti.reglas_forti import (revision_objetos, crear_objetos_faltantes,
     obtener_nombres_politicas, quitar_filas_creadas, agrupar_solicitudes,
     mapear_objetos_por_ip, construir_reglas, crear_politicas, nombre_horario)
@@ -124,7 +124,7 @@ def main():
     if not resultado:
         sys.exit(1)
 
-    usar_vdom(resultado["vdom"])
+    configurar_forti(resultado["fortinet"], resultado["host"], resultado["vdom"])
     solicitudes = resultado["solicitudes"]
 
     objetos = crear_objetos(solicitudes)

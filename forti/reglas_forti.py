@@ -323,7 +323,22 @@ def fqdns_de_solicitudes(solicitudes):
 # --------------------------------------------------
 # 3. REGLAS
 # --------------------------------------------------
- 
+def nombres(lista_forti):
+
+    list_name = set()
+    for nombre in lista_forti:
+        list_name.add(nombre["name"])
+
+    return (list_name)
+
+def politicas_gemelas(politicas, intf_origen, intf_destino, objs_origen, objs_destino):
+    politic_gem = []
+
+    for politica in politicas:
+        if politica["action"] == "accept" and nombres(politica["srcintf"]) == set(intf_origen) and nombres(politica["dstintf"]) == set(intf_destino) and nombres(politica["srcaddr"]) == set(objs_origen) and nombres(politica["dstaddr"]) == set(objs_destino):
+            id_policy = politica["policyid"]
+            politic_gem.append(politica)
+    return politic_gem
 def nombres_objetos(direcciones, mapa_objetos, tipo):
  
     nombres = []
@@ -525,7 +540,9 @@ def construir_reglas(solicitudes, mapa_objetos, existentes):
 def revisar_politicas(solicitudes):
     """Sin crear nada: qué filas no se pueden crear y cuáles ya están permitidas."""
     contexto = preparar_lookup(solicitudes)
-
+    politicas = forti_api.obtener_politicas()
+    mapa = mapear_objetos_por_ip(forti_api.obtener_objetos() + forti_api.obtener_grupos_objetos())
+    ampliables = {}
     problemas = {}    # nombre_regla -> motivo
     permitidas = {}   # nombre_regla -> ids de politicas que ya lo permiten
 
@@ -543,8 +560,21 @@ def revisar_politicas(solicitudes):
         elif ya_permitida:
             permitidas[nombre_regla] = ya_permitida
             logger.info(f"{nombre_regla}: ya permitida por política(s) {ya_permitida}")
+        else: 
+            try: 
+                objs_o = [o["name"] for o in nombres_objetos(solicitud["origenes"], mapa, "origen")]
+                objs_d = [d["name"] for d in nombres_objetos(solicitud["destinos"], mapa, "destino")]
+            except ValueError:
+                continue
+            gemelas = politicas_gemelas(politicas, origen_inter, destino_inter, objs_o, objs_d)
 
-    return problemas, permitidas
+            if len(gemelas) == 1:
+                ampliables[nombre_regla] = {"policyid": gemelas[0]["policyid"], "name": gemelas[0]["name"]}
+                logger.info(f"{nombre_regla} -> Policy: {gemelas[0]['name']} se le agregara un servicio")
+            elif len(gemelas) > 1:
+                ids = [g["policyid"] for g in gemelas]
+                problemas[nombre_regla] = f"Hay {len(gemelas)} iguales [{ids}], revisar manualmente]"
+    return problemas, permitidas, ampliables
 
 
 def crear_politicas(reglas):

@@ -1,10 +1,11 @@
 {
-  "CLI-A": {"fortinet": "FW_UTEM", "host": "https://192.168.252.1", "vdom": "CLI-A"},
-  "CLI-B": {"fortinet": "FW_UTEM", "host": "https://192.168.252.1", "vdom": "CLI-B"},
-  "CLI-C": {"fortinet": "FW_UTEM", "host": "https://192.168.252.1", "vdom": "CLI-C"},
-  "CLI-D": {"fortinet": "FW_UTEM", "host": "https://192.168.252.1", "vdom": "CLI-D"},
-  "CLI-F": {"fortinet": "FW_UTEM", "host": "https://192.168.252.1", "vdom": "CLI-F"},
-  "CLI-G": {"fortinet": "FW_UTEM", "host": "https://192.168.252.1", "vdom": "CLI-G"},
-  "CLI-H": {"fortinet": "FW_UTEM", "host": "https://192.168.252.1", "vdom": "CLI-H"}
-  
+  "CMPC-CAMVIG": {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "CMPC-CAMVIG"},
+  "310_4":       {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "310_4"},
+  "COMPARTIDO":  {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "COMPARTIDO"},
+  "KLAP-SONDA":  {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "KLAP-SONDA"},
+  "310_7":       {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "310_7"},
+  "310_2":       {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "310_2"},
+  "CLI_FIN700":  {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "CLI_FIN700"},
+  "310_3":       {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "310_3"},
+  "1000_R":      {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "1000_R"}
 }

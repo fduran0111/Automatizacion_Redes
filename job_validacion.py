@@ -96,13 +96,14 @@ def marcar_politicas(solicitudes, problemas, permitidas, ampliables):
             solicitud["estado"] = "REVISAR"
         elif solicitud not in pendientes:
             solicitud["advertencias"].append(f"Política: {nombre} ya existe en el Forti, no se crea")
-            solicitud["estado"] = "VALIDADA"
         elif nombre in permitidas:
             solicitud["advertencias"].append(f"Política: ya permitida por política(s) {permitidas[nombre]}, no se crea")
-            solicitud["estado"] = "AVISO"
+            if solicitud["estado"] == "VALIDADA":
+                solicitud["estado"] = "AVISO"
         elif nombre in ampliables:
             solicitud["advertencias"].append(f"Politica: Se le agregara {solicitud["servicios"]} a politica: [{ampliables[nombre]["policyid"]}]")
-            solicitud["estado"] = "AVISO"
+            if solicitud["estado"] == "VALIDADA":
+                solicitud["estado"] = "AVISO"
             
 def marcar_fqdns_faltantes(solicitudes, faltantes):
     """Un FQDN que no esta en el Forti se manda a revisar (puede estar mal escrito)."""
@@ -156,6 +157,7 @@ def main():
     #solo se revisan contra el Forti las filas que se pudieron leer bien
     revisables = [s for s in solicitudes if s["estado"] in ("VALIDADA", "WARNING")]
 
+    ampliables = []
     faltantes = []
     if revisables:
         _, faltantes = revision_objetos(direcciones_unicas(revisables))

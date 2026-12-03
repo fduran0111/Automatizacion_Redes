@@ -13,8 +13,8 @@ logger = logging.getLogger(__name__)
 # direcciones que significan "cualquier IP"
 DIRECCIONES_ANY = {"all", "0.0.0.0/0", "0.0.0.0"}
 CELDA_CLIENTE = "B4"
-# rangos de puertos mas grandes que esto se mandan a revisar
-MAX_PUERTOS_RANGO = 100
+
+
 
 
 def celdas_vacias(valor):
@@ -376,9 +376,6 @@ def validar_servicios(valor, catalogo):
                     continue
                 if inicio == fin:
                     numero = str(inicio)        # rango de un solo puerto = ese puerto, sigue abajo
-                elif fin - inicio + 1 > MAX_PUERTOS_RANGO:
-                    errores.append(f"Rango muy amplio ({fin - inicio + 1} puertos): {elemento}, escalar para aprobación")
-                    continue
                 else:
                     nombre, error = catalogo.por_rango(inicio, fin, protocolo)
                     if error:                          # ambiguo
@@ -502,7 +499,7 @@ def servicios_nuevos_unicos(solicitudes):
     nuevos = {}
     for aux in solicitudes:
         # igual que los objetos: las filas en REVISAR o ya permitidas (AVISO) no crean nada
-        if aux["estado"] != "VALIDADA":
+        if aux["estado"] != "VALIDADA" and aux.get("accion") != "agregar_servicio":
             continue
         for servicio in aux.get("servicios_nuevos", []):
             nuevos[servicio["name"]] = servicio

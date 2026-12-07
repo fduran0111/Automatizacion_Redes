@@ -82,8 +82,10 @@ def _validar_config():
 def usar_vdom(nombre):
     """Define el VDOM con el que trabajan todas las llamadas siguientes."""
     global VDOM
+    #solo se avisa cuando cambia de vdom
+    if VDOM != nombre:
+        logger.info(f"Trabajando en el VDOM: {nombre}")
     VDOM = nombre
-    logger.info(f"Trabajando en el VDOM: {nombre}")
 
 def vdom_actual():
     return VDOM
@@ -379,6 +381,18 @@ def obtener_interfaces(ip):
     """Interfaces del VDOM activo"""
     inter = consultar_monitor("router/lookup", {"destination": ip}).get("results", [])
     return inter["interface"], inter["network"]
+
+def obtener_rutas():
+    #tabla de rutas activas del vdom, se pide una sola vez
+    return consultar_monitor("router/ipv4").get("results", [])
+
+def obtener_zonas():
+    #interfaz -> zona a la que pertenece
+    zonas = {}
+    for zona in consultar_cmdb("system/zone").get("results", []):
+        for miembro in zona.get("interface", []):
+            zonas[miembro["interface-name"]] = zona["name"]
+    return zonas
 
 def obtener_fqdns():
     results = consultar_monitor("firewall/address-fqdns").get("results", {})

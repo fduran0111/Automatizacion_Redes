@@ -43,6 +43,42 @@ def ip_de_objeto(nombre):
         return objeto["subnet"].split()[0]     # "10.30.30.10 255.255.255.255" -> "10.30.30.10"
     return None
 
+RUTAS = {}
+
+def tabla_rutas():
+    #se descarga una vez por vdom y despues se usa la copia en memoria
+    vdom = forti_api.vdom_actual()
+    if vdom not in RUTAS:
+        rutas = []
+        for ruta in forti_api.obtener_rutas():
+            rutas.append((ipaddress.ip_network(ruta["ip_mask"], strict=False), ruta["interface"]))
+        #las redes mas especificas primero, igual que el router
+        rutas.sort(key=lambda r: r[0].prefixlen, reverse=True)
+        RUTAS[vdom] = rutas
+        logger.info(f"Tabla de rutas cargada ({vdom}): {len(rutas)} rutas")
+    return RUTAS[vdom]
+
+def buscar_ruta(ip):
+    #devuelve (interfaz, red) igual que obtener_interfaces, pero sin llamar al forti
+    direccion = ipaddress.ip_address(ip)
+    for red, interfaz in tabla_rutas():
+        if direccion in red:
+            return interfaz, str(red)
+    raise ValueError(f"IP: {ip}. No tiene ruta")
+
+ZONAS = {}
+
+def zona_de(interfaz):
+    #si la interfaz esta en una zona se usa la zona, si no la interfaz tal cual
+    vdom = forti_api.vdom_actual()
+    if vdom not in ZONAS:
+        ZONAS[vdom] = forti_api.obtener_zonas()
+        logger.info(f"Zonas cargadas ({vdom}): {len(set(ZONAS[vdom].values()))}")
+    return ZONAS[vdom].get(interfaz, interfaz)
+
+def a_zonas(interfaces):
+    return sorted({zona_de(i) for i in interfaces})
+
 def asignar_interfaz(ips, texto, nombre_regla, fqdn):
     """Devuelve las interfaces por donde el Forti llega a las IPs."""
     interfaces = set()
@@ -61,10 +97,10 @@ def asignar_interfaz(ips, texto, nombre_regla, fqdn):
             else:
                 consulta = "8.8.8.8"
                 logger.debug("Se utilizo default")
-            interfaz, red = forti_api.obtener_interfaces(consulta)
+            interfaz, red = buscar_ruta(consulta)
             interfaces.add(interfaz)
             continue
-        interfaz, red = forti_api.obtener_interfaces(ip)
+        interfaz, red = buscar_ruta(ip)
 
         if red == "0.0.0.0/0" and any(direccion in privada for privada in REDES_PRIVADAS):
             raise ValueError(f"IP: {ip}. No tiene ruta propia, sale por la default")
@@ -487,13 +523,18 @@ def revisar_lookup(solicitud, origen_inter, nombre_regla, contexto):
 
     atrapados = []
     for ip_o in ips_origen:
+        #cada origen se consulta con la interfaz por donde entra realmente
+        try:
+            srcintf, _ = buscar_ruta(ip_o.split("/")[0])
+        except ValueError:
+            srcintf = origen_inter[0]
         for ip_d in ips_destino:
             for servicio in solicitud["servicios"]:
                 par = primer_puerto(servicio, contexto["catalogo"])
                 if par:
                     protocolo, puerto = par
                     atrapados.append(forti_api.politica_que_atrapa(
-                        origen_inter[0], ip_o, ip_d, protocolo, puerto))
+                        srcintf, ip_o, ip_d, protocolo, puerto))
 
     # 1. Si algo de lo verificado cae en un deny, se omite siempre
     denegadas = sorted({pid for pid in atrapados if contexto["acciones"].get(pid) == "deny"})
@@ -538,7 +579,9 @@ def construir_reglas(solicitudes, mapa_objetos, existentes):
             continue
 
         try:
-            reglas.append(comando_reglas(solicitud, mapa_objetos, origen_inter, destino_inter))
+            origen_zona, destino_zona = a_zonas(origen_inter), a_zonas(destino_inter)
+            logger.info(f"{nombre_regla}: Zonas {', '.join(origen_zona)} -> {', '.join(destino_zona)}")
+            reglas.append(comando_reglas(solicitud, mapa_objetos, origen_zona, destino_zona))
         except (ValueError, KeyError, TypeError) as error:
             logger.warning(f"Fila {solicitud.get('fila_excel', '?')}: {error}")
 
@@ -560,6 +603,8 @@ def revisar_politicas(solicitudes):
         if motivo:
             problemas[nombre_regla] = motivo
             continue
+        origen_zona, destino_zona = a_zonas(origen_inter), a_zonas(destino_inter)
+        logger.info(f"{nombre_regla}: Zonas {', '.join(origen_zona)} -> {', '.join(destino_zona)}")
 
         denegadas, ya_permitida = revisar_lookup(solicitud, origen_inter, nombre_regla, contexto)
         if denegadas:
@@ -573,7 +618,7 @@ def revisar_politicas(solicitudes):
                 objs_d = [d["name"] for d in nombres_objetos(solicitud["destinos"], mapa, "destino")]
             except ValueError:
                 continue
-            gemelas = politicas_gemelas(politicas, origen_inter, destino_inter, objs_o, objs_d)
+            gemelas = politicas_gemelas(politicas, origen_zona, destino_zona, objs_o, objs_d)
 
             if len(gemelas) == 1:
                 ampliables[nombre_regla] = {"policyid": gemelas[0]["policyid"], "name": gemelas[0]["name"]}

@@ -1,11 +1,77 @@
 {
-  "CMPC-CAMVIG": {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "CMPC-CAMVIG"},
-  "310_4":       {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "310_4"},
-  "COMPARTIDO":  {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "COMPARTIDO"},
-  "KLAP-SONDA":  {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "KLAP-SONDA"},
-  "310_7":       {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "310_7"},
-  "310_2":       {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "310_2"},
-  "CLI_FIN700":  {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "CLI_FIN700"},
-  "310_3":       {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "310_3"},
-  "1000_R":      {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "1000_R"}
+  "fortis": {
+    "FW300D": {"host": "172.27.97.220"}
+  },
+  "clientes": {
+    "CMPC-CAMVIG": {"forti": "FW300D", "vdom": "CMPC-CAMVIG"},
+
+    "KLAP": {"forti": "FW300D", "ubicaciones": [
+      {"vdom": "KLAP-SONDA"},
+      {"vdom": "root",  "interfaces": ["v1358_KLAP-AD-M", "v_1783_klap-zer"]},
+      {"vdom": "310_3", "interfaces": ["v_961QLIK-KLAP"]}
+    ]},
+
+    "FIN700": {"forti": "FW300D", "ubicaciones": [
+      {"vdom": "CLI_FIN700"},
+      {"vdom": "1000_R", "interfaces": ["v_837_F700-APP", "v_143_F700-BD"]},
+      {"vdom": "310_3",  "interfaces": ["v_2512_migracio"]}
+    ]},
+
+    "FUSAT": {"forti": "FW300D", "ubicaciones": [
+      {"vdom": "310_3", "interfaces": ["v_109_FUSAT_QA", "v_3369_FUSAT_NS", "v_3371_FUSAT_SA", "v_3373_FUSAT_DC", "v_3374_FUSAT_OC", "v_556_FUSAT_APP", "V_608_FUSAT_BD", "v_179_FUSAT"]},
+      {"vdom": "root",  "interfaces": ["v_36_FUSAT"]}
+    ]},
+
+    "CLARO VTR":  {"forti": "FW300D", "vdom": "COMPARTIDO", "interfaces": ["v_61_CLAROVTR_"]},
+    "MAIL_WH":    {"forti": "FW300D", "vdom": "COMPARTIDO", "interfaces": ["v_834_Mail_WH_"]},
+    "ARAMARK":    {"forti": "FW300D", "vdom": "COMPARTIDO", "interfaces": ["v_160_ARAMARK"]},
+    "WIRELESS_IQ":{"forti": "FW300D", "vdom": "COMPARTIDO", "interfaces": ["V_122_WIQ", "V_136_WIQ"]},
+
+    "AACH":    {"forti": "FW300D", "vdom": "310_2", "interfaces": ["v_1698_web_aach", "v_1699_bd_aach", "v_561_WEB_AACH", "v_562_BD_AACH-P", "v_563_WEB_AACH", "v_564_WEB_AACH", "v_600_AACH", "v_690_AACH", "v_853_AACH", "V557_WEBPREAACH", "V558_BDPREAACH", "V559WEBPRODAACH", "V560BDPRODAACH", "v_1397_aachwebq", "v_1398_aach_bdq"]},
+    "BESALCO": {"forti": "FW300D", "vdom": "310_2", "interfaces": ["V_1424_BESAL-AP", "V_1425_BESAL-BD", "v_3347en-besalc"]},
+    "GARDI":   {"forti": "FW300D", "vdom": "310_2", "interfaces": ["V_268_GARDI_DMZ", "V_269_GARDI_LAN", "V_276_GARDI_PAS", "V_277_GARDI_DMZ"]},
+    "II":      {"forti": "FW300D", "vdom": "310_2", "interfaces": ["v_1922_II-LAN", "2020_RD-II"]},
+
+    "CASTA":      {"forti": "FW300D", "vdom": "310_3", "interfaces": ["v_922_casta_app", "v_923_casta_bd", "v_924_casta_lan", "v_1320_Cas-ILO", "V_2821_DMZ_CAST"]},
+    "TATTERSALL": {"forti": "FW300D", "vdom": "310_3", "interfaces": ["v_992_tatt_dmz2", "v_619_tatt_dmz", "v_1635_DMZ-Tatt", "v_125_tatt_lan", "v_297_tatt_adm", "v_3715_Tatt"]},
+    "COMP":       {"forti": "FW300D", "vdom": "310_3", "interfaces": ["v_1372-APP_COMP", "v_1373-BD_COMP", "v_1389_ASP_COMP"]},
+    "LAROSA":     {"forti": "FW300D", "vdom": "310_3", "interfaces": ["v_1402_LaRosa", "v_1403_LaRosa"]},
+    "ARESTI":     {"forti": "FW300D", "vdom": "310_3", "interfaces": ["v_373_VARESTI-A", "v_374_VARESTI", "V_3544_Aresti", "V_3545_Aresti"]},
+    "TRANSA":     {"forti": "FW300D", "vdom": "310_3", "interfaces": ["v_2304_Transa-W", "v_2305_Transa-B"]},
+    "EUS":        {"forti": "FW300D", "vdom": "310_3", "interfaces": ["v_2307_EUS-DMZ", "v_2308_EUS-ADM"]},
+    "HIPOT":      {"forti": "FW300D", "vdom": "310_3", "interfaces": ["v_2815_Hipot_Ap", "v_2816_Hipot_BD"]},
+    "ATLAN":      {"forti": "FW300D", "vdom": "310_3", "interfaces": ["v_2817_Atlan_Ap", "v_2818_Atlan_BD"]},
+    "BNPRO":      {"forti": "FW300D", "vdom": "310_3", "interfaces": ["V1334_BNPRO-DMZ", "V1335_BNPRO-LAN"]},
+    "MATE":       {"forti": "FW300D", "vdom": "310_3", "interfaces": ["v_2886_app_mate", "v_2887_bd_mate"]},
+    "BELFI":      {"forti": "FW300D", "vdom": "310_3", "interfaces": ["V_1575_BELFI-AP", "V_1600_BELFI-BD"]},
+    "ELASTIC":    {"forti": "FW300D", "vdom": "310_3", "interfaces": ["v_3738-ELASTIC", "v_3739-ELAST-PA", "v_3740_ELAST-TR"]},
+    "RIBBON":     {"forti": "FW300D", "vdom": "310_3", "interfaces": ["v_3742_Ribbon", "v_3743_Ribbon-A"]},
+    "TERRA":      {"forti": "FW300D", "vdom": "310_3", "interfaces": ["v_3791_Terra_D1", "v_3792_Terra_D2"]},
+
+    "EPSA":      {"forti": "FW300D", "vdom": "310_4", "interfaces": ["v_3806_EPSA-DC", "v_3807_EPSA-WEB", "v_3808_EPSA-APP", "v_3809_EPSA-BBD"]},
+    "TS":        {"forti": "FW300D", "vdom": "310_4", "interfaces": ["v_3709_DMZ-TS", "v_3710_BKD-TS"]},
+    "COMDERLAB": {"forti": "FW300D", "vdom": "310_4", "interfaces": ["v1603_COMDERLAB"]},
+    "BCS":       {"forti": "FW300D", "vdom": "310_4", "interfaces": ["v_3848_BCS"]},
+
+    "CSAV":  {"forti": "FW300D", "vdom": "310_7", "interfaces": ["CSAV_2440", "v_2442_dmz-web", "v_2443_BD", "v_2444_wan"]},
+    "MARIS": {"forti": "FW300D", "vdom": "310_7", "interfaces": ["v_2510_MARISapp", "v_2511_MARISbd"]},
+
+    "FR":         {"forti": "FW300D", "vdom": "1000_R", "interfaces": ["v_110_FR_LAN", "v_111_FR_DMZ"]},
+    "SUPERAFP":   {"forti": "FW300D", "vdom": "1000_R", "interfaces": ["v_724_SAFP"]},
+    "SSALUD":     {"forti": "FW300D", "vdom": "1000_R", "interfaces": ["v_161_SSalud"]},
+    "SERVIBANC":  {"forti": "FW300D", "vdom": "1000_R", "interfaces": ["v_141_ServiBanc"]},
+    "AVANSALUD":  {"forti": "FW300D", "vdom": "1000_R", "interfaces": ["v_158_Avansalud"]},
+    "PLANVITAL":  {"forti": "FW300D", "vdom": "1000_R", "interfaces": ["v_183_PlanVital"]},
+
+    "TECNOGLOBAL": {"forti": "FW300D", "vdom": "root", "interfaces": ["v_905_TGlo_Prod", "v_906_st-tecno", "v_907_TGlo_DMZ1", "v_908_TGlo_DMZ2", "v_100_TIP-TECNO", "v_595_adm-com", "v_404_tecgbl_VF", "v_116_TecnoGlob", "V117_SDA-TECNOG", "ADM-MERAKI-TECN", "WIFI-LAN-TECNO"]},
+    "HONDA":       {"forti": "FW300D", "vdom": "root", "interfaces": ["v_599_honda_dmz", "v_598_honda_lan", "v_1471_honda2"]},
+    "IST":         {"forti": "FW300D", "vdom": "root", "interfaces": ["v_128_ist_lan", "v_823_ist_dmz", "v_672_ist_cloud", "v3713_ist_DMZ2", "v_2882_ISTCLARO"]},
+    "MICROGEO":    {"forti": "FW300D", "vdom": "root", "interfaces": ["v_114_Microgeo", "v_807_Microgeo"]},
+    "COMBANC":     {"forti": "FW300D", "vdom": "root", "interfaces": ["v_722_COMBANC", "V_723_COMBAN-BD"]},
+    "RIONAPO":     {"forti": "FW300D", "vdom": "root", "interfaces": ["V636App_RioNaPo", "V725_DB_RioNaPo"]},
+    "SSFF":        {"forti": "FW300D", "vdom": "root", "interfaces": ["3811_SSFF", "v_2266_SSFF-ILO", "v_2269_SSFF-WAN"]},
+    "ALTER":       {"forti": "FW300D", "vdom": "root", "interfaces": ["v_1622_alter_DM", "v_151_alter_lan", "v_704_alter_dmz"]},
+    "EMC":         {"forti": "FW300D", "vdom": "root", "interfaces": ["v_1539_EMC-DMZ"]},
+    "I-MED":       {"forti": "FW300D", "vdom": "root", "interfaces": ["port4"]}
+  }
 }

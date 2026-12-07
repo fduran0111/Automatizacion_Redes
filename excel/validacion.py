@@ -99,6 +99,14 @@ def ips_del_excel(ruta_excel):
             ips += texto.split()
     return ips
 
+#solo la columna de origen, para deducir en que vdom esta el cliente
+def ips_origen_del_excel(ruta_excel):
+    ips = []
+    for fila, origen, destino, puerto, fechas in leer_filas(ruta_excel):
+        texto = str(origen or "").replace(",", " ").replace(";", " ")
+        ips += texto.split()
+    return ips
+
 
 # arma las filas con IPs que no son del cliente, en el formato que usa generar_excel
 def filas_ips_fuera(ruta_excel, fuera, vdom):

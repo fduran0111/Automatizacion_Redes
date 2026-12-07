@@ -74,6 +74,10 @@ def asignar_interfaz(ips, texto, nombre_regla, fqdn):
     logger.info(f"Interfaz {texto.capitalize()} ({ip}): {', '.join(interfaces)}. Regla: {nombre_regla}")
     return interfaces
 
+def a_zonas(interfaces, zonas):
+    """["v_91_root", "port1"] -> ["SONDA", "port1"]"""
+    return sorted({zonas.get(interfaz, interfaz) for interfaz in interfaces})
+
 def primer_puerto(servicio, catalogo):
 
     info = catalogo.datos.get(servicio, {})
@@ -507,6 +511,7 @@ def revisar_lookup(solicitud, origen_inter, nombre_regla, contexto):
 def construir_reglas(solicitudes, mapa_objetos, existentes):
 
     contexto = preparar_lookup(solicitudes)
+    zonas = forti_api.obtener_zonas()    
     reglas = []
 
     for solicitud in solicitudes:
@@ -538,7 +543,7 @@ def construir_reglas(solicitudes, mapa_objetos, existentes):
             continue
 
         try:
-            reglas.append(comando_reglas(solicitud, mapa_objetos, origen_inter, destino_inter))
+            reglas.append(comando_reglas(solicitud, mapa_objetos, a_zonas(origen_inter, zonas), a_zonas(destino_inter, zonas)))
         except (ValueError, KeyError, TypeError) as error:
             logger.warning(f"Fila {solicitud.get('fila_excel', '?')}: {error}")
 
@@ -547,6 +552,7 @@ def construir_reglas(solicitudes, mapa_objetos, existentes):
 def revisar_politicas(solicitudes):
     """Sin crear nada: qué filas no se pueden crear y cuáles ya están permitidas."""
     contexto = preparar_lookup(solicitudes)
+    zonas = forti_api.obtener_zonas()
     politicas = forti_api.obtener_politicas()
     mapa = mapear_objetos_por_ip(forti_api.obtener_objetos() + forti_api.obtener_grupos_objetos())
     ampliables = {}
@@ -560,6 +566,7 @@ def revisar_politicas(solicitudes):
         if motivo:
             problemas[nombre_regla] = motivo
             continue
+        solicitud["interfaces"] = f"{', '.join(origen_inter)} -> {', '.join(destino_inter)}"   
 
         denegadas, ya_permitida = revisar_lookup(solicitud, origen_inter, nombre_regla, contexto)
         if denegadas:
@@ -573,7 +580,7 @@ def revisar_politicas(solicitudes):
                 objs_d = [d["name"] for d in nombres_objetos(solicitud["destinos"], mapa, "destino")]
             except ValueError:
                 continue
-            gemelas = politicas_gemelas(politicas, origen_inter, destino_inter, objs_o, objs_d)
+            gemelas = politicas_gemelas(politicas, a_zonas(origen_inter, zonas), a_zonas(destino_inter, zonas), objs_o, objs_d)
 
             if len(gemelas) == 1:
                 ampliables[nombre_regla] = {"policyid": gemelas[0]["policyid"], "name": gemelas[0]["name"]}

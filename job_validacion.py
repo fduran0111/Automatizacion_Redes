@@ -6,82 +6,92 @@ import sys
 from config import EXCEL, CARPETA_SALIDA, RUTA_CLIENTE
 from logs.registro import configurar_logs
 from excel.validacion import (leer_cliente, CELDA_CLIENTE, ips_del_excel, filas_ips_fuera,
-    leer_solicitudes, registrar_resultados, direcciones_unicas, servicios_nuevos_unicos)
+    leer_solicitudes, registrar_resultados, direcciones_unicas, servicios_nuevos_unicos, leer_filas)
 from excel.revision_excel import marcar_cliente, generar_excel
 from forti.forti_api import obtener_vdoms, ips_fuera_del_vdom, usar_vdom, ERRORES, configurar_forti
 from forti.reglas_forti import (revision_objetos, revisar_politicas, nombre_politica,
     obtener_nombres_politicas, quitar_filas_creadas)
 from reglas.servicios import sincronizar_servicios
-
+from forti.ubicacion import ubicacion_del_cliente, mapa_redes, elegir_vdom, ips_de_la_fila
 logger = logging.getLogger(__name__)
 
-def asignar_cliente(ruta_excel):
-    with open(RUTA_CLIENTE, encoding="utf-8") as archivo:
-        clientes = json.load(archivo)
-    
-    cliente = leer_cliente(ruta_excel)
 
-    if cliente in clientes:
-        datos_cliente = clientes[cliente]
-        fw, host, vdom = datos_cliente["fortinet"], datos_cliente["host"], datos_cliente["vdom"]
+def agrupar_filas_por_vdom(excel, mapa):
+    grupos = {}       # (fw, host, vdom) -> [filas del Excel]
+    con_error = []    # filas que no se pudieron ubicar
+    for fila in leer_filas(excel):
+        numero, origen, destino, puertos, fechas = fila
+        ubicacion, error = elegir_vdom(ips_de_la_fila(origen, destino), mapa)
+        if error:
+            con_error.append({"fila_excel": numero, "estado": "REVISAR",
+                              "errores": [f"Origen: {error}"], "advertencias": []})
+            continue
+        if ubicacion not in grupos:
+            grupos[ubicacion] = []
+        grupos[ubicacion].append(fila)
+    return grupos, con_error
 
-        return fw, host, vdom
-    raise ValueError(f"Cliente {cliente} no esta en el inventario")
+def validar_grupo(excel, ticket, ubicacion, filas):
+    """Valida las filas de UN VDOM, conectado a ese VDOM."""
+    fw, host, vdom = ubicacion
+    configurar_forti(fw, host, vdom)
+    sincronizar_servicios()                  # puerto.json de este VDOM
 
-# - Busqueda de las vdom por el nombre del cliente - 
-def elegir_vdom(vdoms, cliente):
-    for vdom in vdoms:
-        if vdom.upper() == cliente.strip().upper():
-            return vdom
-    return None
+    solicitudes = leer_solicitudes(excel, filas)
+    registrar_resultados(solicitudes)
+    for solicitud in solicitudes:
+        solicitud["ticket"] = ticket
+        solicitud["fortinet"] = fw           # cada fila sabe a dónde va,
+        solicitud["host"] = host             # job_creacion lo va a usar
+        solicitud["vdom"] = vdom
+
+    revisables = [s for s in solicitudes if s["estado"] in ("VALIDADA", "WARNING")]
+    faltantes = []
+    if revisables:
+        _, faltantes = revision_objetos(direcciones_unicas(revisables))
+        marcar_fqdns_faltantes(revisables, faltantes)
+        problemas, permitidas, ampliables = revisar_politicas(revisables)
+        marcar_politicas(revisables, problemas, permitidas, ampliables)
+        for solicitud in revisables:
+            nombre = nombre_politica(solicitud)
+            if nombre in ampliables:
+                solicitud["accion"] = "agregar_servicio"
+                solicitud["policyid"] = ampliables[nombre]["policyid"]
+    return solicitudes, faltantes
 
 def validar_cliente(excel):
-    
-    #al no tener el apartado cliente se agrega error al jsonl
     cliente = leer_cliente(excel)
     if not cliente:
         mensaje = "Falta el cliente"
-        salida = marcar_cliente(excel, CELDA_CLIENTE,mensaje)
+        salida = marcar_cliente(excel, CELDA_CLIENTE, mensaje)
         logger.error(f"{mensaje}. Excel: {salida}")
         return None
-    
+
     try:
-        fw, host, vdom = asignar_cliente(excel)
+        ubicaciones = ubicacion_del_cliente(cliente)
     except ValueError as error:
         salida = marcar_cliente(excel, CELDA_CLIENTE, str(error))
         logger.error(f"{error}. Excel: {salida}")
         return None
 
-    configurar_forti(fw, host, vdom)
-    if not elegir_vdom(obtener_vdoms(),vdom):
-        mensaje = f"El VDOM {vdom} del cliente {cliente} no EXISTE en {fw}"
-        salida = marcar_cliente(excel, CELDA_CLIENTE, mensaje)
-        logger.error(f"{mensaje}. Excel: {salida}")
-        return None
-    #al no ser una ip del cliente se envia un error al json
-    ips_ajenas, total_revisadas= ips_fuera_del_vdom(ips_del_excel(excel), vdom)
-    if total_revisadas== 0:
-        mensaje = f"El Excel no trae IPs privadas para confirmar que el cliente sea {vdom}"
-        salida = marcar_cliente(excel, CELDA_CLIENTE,mensaje)
-        logger.error(f"{mensaje}. Excel: {salida}")
-        return None
-    
-    if ips_ajenas:
-        mensaje = f"IPs que no pertenecen al cliente {vdom}: {', '.join(ips_ajenas)}"
-        salida =  generar_excel(excel, filas_ips_fuera(excel,ips_ajenas,vdom))
-        logger.error(f"{mensaje}. Excel: {salida}")
-        return None
-    logger.info(f"Todas las IPs privadas pertenecen a {vdom}")
-    return fw,host,vdom
+    logger.info(f"Cliente {cliente} en {len(ubicaciones)} VDOM: {[u[2] for u in ubicaciones]}")
+    return ubicaciones
 
+def agrupar_filas_por_vdom(excel, mapa):
+    grupos = {}       # (fw, host, vdom) -> [filas del Excel]
+    con_error = []    # filas que no se pudieron ubicar
+    for fila in leer_filas(excel):
+        numero, origen, destino, puertos, fechas = fila
+        ubicacion, error = elegir_vdom(ips_de_la_fila(origen, destino), mapa)
+        if error:
+            con_error.append({"fila_excel": numero, "estado": "REVISAR",
+                              "errores": [f"Origen: {error}"], "advertencias": []})
+            continue
+        if ubicacion not in grupos:
+            grupos[ubicacion] = []
+        grupos[ubicacion].append(fila)
+    return grupos, con_error
 
-
-def validar_filas(excel):
-    sincronizar_servicios()
-
-    solicitudes = leer_solicitudes(excel)
-    registrar_resultados(solicitudes)
-    return solicitudes
 
 def marcar_politicas(solicitudes, problemas, permitidas, ampliables):
     """Pasa al Excel lo que encontro revisar_politicas (deny, interfaz, ya permitida, ya creada)."""
@@ -121,15 +131,12 @@ def marcar_fqdns_faltantes(solicitudes, faltantes):
                     solicitud["errores"].append(f"{columna}: el FQDN {direccion} no existe en el Forti, revisa si está bien escrito")
                     solicitud["estado"] = "REVISAR"
     return malos
-def guardar_resultado(ticket, excel, vdom, solicitudes, faltantes,fw,host):
+def guardar_resultado(ticket, excel, solicitudes, faltantes):
     resultado = {
         "ticket": ticket,
         "excel": str(excel),
-        "fortinet": fw,
-        "host": host,
-        "vdom": vdom,
         "objetos_faltantes": faltantes,
-        "solicitudes": solicitudes,
+        "solicitudes": solicitudes,     # cada fila trae su fortinet/host/vdom
     }
     CARPETA_SALIDA.mkdir(exist_ok=True)
     ruta = CARPETA_SALIDA / f"validacion_{ticket}.json"
@@ -145,32 +152,29 @@ def main():
     parser.add_argument("--ticket", required=True)
     args = parser.parse_args()
 
-    cliente = validar_cliente(args.excel)
-    if not cliente:
+    ubicaciones = validar_cliente(args.excel)
+    if not ubicaciones:
         sys.exit(1)
-    fw,host,vdom = cliente
-    solicitudes = validar_filas(args.excel)
-    if not solicitudes:
+
+    #en que VDOM va cada fila, segun las rutas del Forti
+    mapa = mapa_redes(ubicaciones)
+    grupos, con_error = agrupar_filas_por_vdom(args.excel, mapa)
+    if not grupos and not con_error:
+        logger.warning("El Excel no tiene filas con datos")
         sys.exit(1)
-    for solicitud in solicitudes:
-        solicitud["ticket"] = args.ticket    
-    #solo se revisan contra el Forti las filas que se pudieron leer bien
-    revisables = [s for s in solicitudes if s["estado"] in ("VALIDADA", "WARNING")]
 
-    ampliables = []
-    faltantes = []
-    if revisables:
-        _, faltantes = revision_objetos(direcciones_unicas(revisables))
-        marcar_fqdns_faltantes(revisables, faltantes)
-        problemas, permitidas, ampliables = revisar_politicas(revisables)
-        marcar_politicas(revisables, problemas, permitidas, ampliables)
+    #cada grupo se valida conectado a su VDOM
+    solicitudes = list(con_error)
+    faltantes = {}
+    for ubicacion, filas in grupos.items():
+        del_grupo, faltan = validar_grupo(args.excel, args.ticket, ubicacion, filas)
+        solicitudes += del_grupo
+        fw, host, vdom = ubicacion
+        faltantes[f"{fw}/{vdom}"] = faltan
 
-    for solicitud in solicitudes:
-        nombre = nombre_politica(solicitud)
-        if nombre in ampliables:
-         solicitud["accion"] = "agregar_servicio"
-         solicitud["policyid"] = ampliables[nombre]["policyid"]
-         
+    #generar_excel necesita las filas en orden
+    solicitudes.sort(key=lambda s: s["fila_excel"])
+
     #un solo Excel con TODO lo encontrado
     salida = generar_excel(args.excel, solicitudes)
     logger.info(f"El Excel fue revisado: {salida}")
@@ -179,9 +183,8 @@ def main():
         logger.warning(f"{len(bloqueantes)} filas con REVISAR o WARNING, NO se creara nada")
         sys.exit(1)
 
-    ruta = guardar_resultado(args.ticket, args.excel, vdom, solicitudes, faltantes,fw,host)
+    ruta = guardar_resultado(args.ticket, args.excel, solicitudes, faltantes)
     logger.info(f"Validacion OK, resultado en {ruta}")
-
     sys.exit(0)
 
 

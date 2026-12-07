@@ -126,10 +126,11 @@ def filas_ips_fuera(ruta_excel, fuera, vdom):
     return solicitudes
 
 
-def leer_solicitudes(ruta_excel):
+def leer_solicitudes(ruta_excel, filas_con_datos=None):
 
     logger.info(f"EXCEL: {ruta_excel}")
-    filas_con_datos = leer_filas(ruta_excel)
+    if filas_con_datos is None:
+        filas_con_datos = leer_filas(ruta_excel)
 
     # si el excel esta vacio se corta aqui sin procesar datos
     if not filas_con_datos:

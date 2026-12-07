@@ -1,11 +1,11 @@
 {
-  "CMPC-CAMVIG": {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "CMPC-CAMVIG"},
-  "310_4":       {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "310_4"},
-  "COMPARTIDO":  {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "COMPARTIDO"},
-  "KLAP-SONDA":  {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "KLAP-SONDA"},
-  "310_7":       {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "310_7"},
-  "310_2":       {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "310_2"},
-  "CLI_FIN700":  {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "CLI_FIN700"},
-  "310_3":       {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "310_3"},
-  "1000_R":      {"fortinet": "FW300D", "host": "172.27.97.220", "vdom": "1000_R"}
+  "firewalls": {
+    "FW300D": "192.168.252.1"
+  },
+  "clientes": {
+    "KLAP":  {"FW300D": ["KLAP-SONDA", "root", "310_3"]},
+    "CLARO": {"FW300D": ["COMPARTIDO", "root"]},
+    "FUSAT": {"FW300D": ["root", "310_3"]}
+  }
 }
+

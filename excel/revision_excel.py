@@ -122,7 +122,7 @@ def revision_errores(solicitudes, hoja):
 def generar_excel(ruta_excel, solicitudes, ticket):
     
     libro = load_workbook(ruta_excel)
-    hoja = libro["CONFIGURADO"]
+    hoja = libro.worksheets[0]
     if not solicitudes:
         celda = hoja.cell(4, 5, "EXCEL VACIO")
         celda.fill = ROJO
@@ -165,7 +165,7 @@ def generar_excel(ruta_excel, solicitudes, ticket):
 def marcar_cliente(ruta_excel, celda_cliente, mensaje, ticket):
 
     libro = load_workbook(ruta_excel)
-    hoja = libro["CONFIGURADO"]
+    hoja = libro.worksheets[0]
 
     celda = hoja[celda_cliente]
     celda.fill = ROJO

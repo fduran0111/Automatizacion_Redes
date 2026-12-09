@@ -65,7 +65,7 @@ def cargar_objetos():
 def leer_filas(ruta_excel):
 
     libro = load_workbook(ruta_excel, data_only=True)
-    hoja = libro["CONFIGURADO"]
+    hoja = libro.worksheets[0]
 
     filas_con_datos = []
     for fila in range(4, hoja.max_row + 1):
@@ -83,7 +83,7 @@ def leer_filas(ruta_excel):
 # devuelve el cliente escrito en el Excel, o None si la celda está vacía
 def leer_cliente(ruta_excel):
     libro = load_workbook(ruta_excel, data_only=True)
-    hoja = libro["CONFIGURADO"]
+    hoja = libro.worksheets[0]
     valor = hoja[CELDA_CLIENTE].value
     if celdas_vacias(valor):
         return None

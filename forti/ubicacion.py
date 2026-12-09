@@ -69,17 +69,19 @@ def ubicar_ip(ip,mapa,repetidas):
     for fw,host,vdom,red,interfaz,zona in mejor.values():
         if es_infra(interfaz, red, zona, repetidas):
             continue
-        ubicacion.append((fw,host,vdom,interfaz,zona))
+        ubicacion.append((fw,host,vdom,interfaz,zona, red.prefixlen))
     return ubicacion
 
 def elegir_vdom(ips, mapa):
     repetidas = redes_repetidas(mapa)
     candidato = None
-    vistos = []                                   # <- "ip en vdom" para el mensaje
+    vistos = []
+    puntaje = {}                                   # <- "ip en vdom" para el mensaje
     for ip in ips:
         donde = set()
-        for fw, host, vdom, interfaz, zona in ubicar_ip(ip, mapa, repetidas):
+        for fw, host, vdom, interfaz, zona, prefijo in ubicar_ip(ip, mapa, repetidas):
             donde.add((fw, host, vdom))
+            puntaje[fw,host,vdom] = puntaje.get((fw,host,vdom), 0) + prefijo
         if not donde:
             continue
         vdoms = sorted(u[2] for u in donde)       # <- solo el nombre del VDOM
@@ -95,6 +97,10 @@ def elegir_vdom(ips, mapa):
         return candidato.pop(), None
     if len(candidato) == 0:                       # <- ahora dice cuáles
         return None, "Las IPs de la fila estan en VDOM distintos: " + ", ".join(vistos)
+    mejor = max(puntaje[u] for u in candidato)
+    ganadores = [u for u in candidato if puntaje[u] == mejor]
+    if len(ganadores) == 1:
+        return ganadores[0], None
     return None, "VDOM ambiguo: " + ", ".join(sorted(u[2] for u in candidato))  
 
 def ips_de_la_fila(origen, destino):

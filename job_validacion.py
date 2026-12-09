@@ -48,7 +48,7 @@ def validar_grupo(excel, ticket, ubicacion, filas):
 def validar_cliente(excel, ticket):
     cliente = leer_cliente(excel)
     if not cliente:
-        mensaje = "Falta el cliente"
+        mensaje = "Celda cliente vacia"
         salida = marcar_cliente(excel, CELDA_CLIENTE, mensaje, ticket)
         logger.error(f"{mensaje}. Excel: {salida}")
         return None
@@ -56,7 +56,7 @@ def validar_cliente(excel, ticket):
     try:
         ubicaciones = ubicacion_del_cliente(cliente)
     except ValueError as error:
-        salida = marcar_cliente(excel, CELDA_CLIENTE, str(error))
+        salida = marcar_cliente(excel, CELDA_CLIENTE, str(error), ticket)
         logger.error(f"{error}. Excel: {salida}")
         return None
 

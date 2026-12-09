@@ -83,7 +83,7 @@ def usar_vdom(nombre):
     """Define el VDOM con el que trabajan todas las llamadas siguientes."""
     global VDOM
     VDOM = nombre
-    logger.info(f"Trabajando en el VDOM: {nombre}")
+    logger.debug(f"Trabajando en el VDOM: {nombre}")   
 
 def vdom_actual():
     return VDOM

@@ -16,25 +16,11 @@ from forti.ubicacion import ubicacion_del_cliente, mapa_redes, elegir_vdom, ips_
 logger = logging.getLogger(__name__)
 
 
-def agrupar_filas_por_vdom(excel, mapa):
-    grupos = {}       # (fw, host, vdom) -> [filas del Excel]
-    con_error = []    # filas que no se pudieron ubicar
-    for fila in leer_filas(excel):
-        numero, origen, destino, puertos, fechas = fila
-        ubicacion, error = elegir_vdom(ips_de_la_fila(origen, destino), mapa)
-        if error:
-            con_error.append({"fila_excel": numero, "estado": "REVISAR",
-                              "errores": [f"Origen: {error}"], "advertencias": []})
-            continue
-        if ubicacion not in grupos:
-            grupos[ubicacion] = []
-        grupos[ubicacion].append(fila)
-    return grupos, con_error
-
 def validar_grupo(excel, ticket, ubicacion, filas):
     """Valida las filas de UN VDOM, conectado a ese VDOM."""
     fw, host, vdom = ubicacion
     configurar_forti(fw, host, vdom)
+    logger.info(f"Validando filas {[f[0] for f in filas]} en {fw}/{vdom}")    
     sincronizar_servicios()                  # puerto.json de este VDOM
 
     solicitudes = leer_solicitudes(excel, filas)
@@ -59,11 +45,11 @@ def validar_grupo(excel, ticket, ubicacion, filas):
                 solicitud["policyid"] = ampliables[nombre]["policyid"]
     return solicitudes, faltantes
 
-def validar_cliente(excel):
+def validar_cliente(excel, ticket):
     cliente = leer_cliente(excel)
     if not cliente:
         mensaje = "Falta el cliente"
-        salida = marcar_cliente(excel, CELDA_CLIENTE, mensaje)
+        salida = marcar_cliente(excel, CELDA_CLIENTE, mensaje, ticket)
         logger.error(f"{mensaje}. Excel: {salida}")
         return None
 
@@ -152,7 +138,7 @@ def main():
     parser.add_argument("--ticket", required=True)
     args = parser.parse_args()
 
-    ubicaciones = validar_cliente(args.excel)
+    ubicaciones = validar_cliente(args.excel, args.ticket)
     if not ubicaciones:
         sys.exit(1)
 
@@ -176,7 +162,7 @@ def main():
     solicitudes.sort(key=lambda s: s["fila_excel"])
 
     #un solo Excel con TODO lo encontrado
-    salida = generar_excel(args.excel, solicitudes)
+    salida = generar_excel(args.excel, solicitudes, args.ticket)
     logger.info(f"El Excel fue revisado: {salida}")
     bloqueantes = [s for s in solicitudes if s["estado"] in ("REVISAR", "WARNING")]
     if bloqueantes:

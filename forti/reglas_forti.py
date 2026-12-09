@@ -13,11 +13,12 @@ REDES_PRIVADAS = [
     ipaddress.ip_network("172.16.0.0/12"),
     ipaddress.ip_network("192.168.0.0/16"),
 ]
+_MAPA_OBJETOS = None
+MIN_PREFIJO_SEGMENTO = 24
 # --------------------------------------------------
 # 1. INTERFACES
 # --------------------------------------------------
 
-_MAPA_OBJETOS = None
 
 def mapa_objetos():
     """Carga una sola vez los objetos y grupos del Forti: {nombre: objeto}, {grupo: [miembros]}."""
@@ -154,7 +155,32 @@ def clave_direccion(direccion):
         return str(ipaddress.ip_network(direccion, strict=False))
     except ValueError:
         return direccion.lower()
- 
+
+def buscar_objeto(direccion, mapa):
+    clave = clave_direccion(direccion)
+
+    if clave in mapa:
+        return mapa[clave]
+    try:
+        ip = ipaddress.ip_network(clave)
+    except ValueError:
+        return None
+    
+    if ip.prefixlen != 32:
+        return None    
+    mejor = None
+    mejor_prefijo = -1
+    for llave, nombre in mapa.items():
+        try:
+            red = ipaddress.ip_network(llave)
+        except ValueError:
+            continue
+        if red.prefixlen >= MIN_PREFIJO_SEGMENTO and ip.subnet_of(red):
+            if red.prefixlen > mejor_prefijo:
+                mejor = nombre
+                mejor_prefijo = red.prefixlen
+    return mejor
+
  
 #funcion para devolver "IP" : "Nombre" --> de cada objeto
 def mapear_objetos_por_ip(objetos):
@@ -188,8 +214,8 @@ def comparar_direcciones(dir_unicas,objetos):
     for direccion in dir_unicas:
         #si ya esta en el mapa (por ip, dominio o nombre) no hay que crear nada
         clave = clave_direccion(direccion)
-        if clave in mapa:
-            logger.info(f"{direccion} YA EXISTE EN EL DISPOSITIVO (objeto: {mapa[clave]})")
+        nombre = buscar_objeto(direccion, mapa)
+        if nombre:
             continue
  
         try:
@@ -350,7 +376,7 @@ def nombres_objetos(direcciones, mapa_objetos, tipo):
     for direccion in direcciones:
  
         #se busca con la misma clave que el mapa (ip con /32, dominio u objeto en minusculas)
-        nombre = mapa_objetos.get(clave_direccion(direccion))
+        nombre = buscar_objeto(direccion, mapa_objetos)
  
         #validacion del objeto si no hay avisa error
         if nombre is None:
@@ -474,6 +500,9 @@ def interfaces_de(solicitud, nombre_regla, fqdns):
         return None, None, "no se pudo deducir la interfaz"
     if origen_inter == destino_inter:
         return None, None, "interfaz origen y destino iguales"
+    for interfaz in origen_inter + destino_inter:
+        if interfaz.lower().startswith("mgmt"):
+            return None, None, f"Sale por {interfaz} (administracion). revisar la ruta"
     return origen_inter, destino_inter, None
 
 def revisar_lookup(solicitud, origen_inter, nombre_regla, contexto):

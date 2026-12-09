@@ -3,7 +3,7 @@ import ipaddress
 from forti import forti_api
 from config import RUTA_CLIENTE
 
-PALABRAS_INFRA = ("sonda", "cgti", "internet", "mgmt")
+ZONAS_INFRA = ("SONDA", "CGTI", "INTERNET")
 
 def ubicacion_del_cliente(cliente):
 
@@ -12,7 +12,7 @@ def ubicacion_del_cliente(cliente):
 
     informacion = []
     if cliente not in inventario["clientes"]:
-        ValueError("Cliente no se encontro en el inventario")
+        raise ValueError("Cliente no se encontro en el inventario")
     for fw, vdoms in inventario["clientes"][cliente].items():
         host = inventario["firewalls"][fw]
         for vdom in vdoms:
@@ -20,6 +20,14 @@ def ubicacion_del_cliente(cliente):
             informacion.append(clave)
     return informacion
 
+def redes_repetidas(mapa):
+    """Redes que aparecen en 2 o más VDOM del cliente."""
+    vdoms_por_red = {}
+    for fw, host, vdom, red, interfaz, zona in mapa:
+        if red not in vdoms_por_red:
+            vdoms_por_red[red] = set()
+        vdoms_por_red[red].add((fw, vdom)) 
+    return {red for red, vdoms in vdoms_por_red.items() if len(vdoms) >= 2}
 
 def mapa_redes(ubicaciones):
     mapa = []
@@ -42,11 +50,11 @@ def mapa_redes(ubicaciones):
 
     return mapa
 
-def es_infra(interfaz, zona):
-    texto = (interfaz + " " + zona).lower()
-    return any(palabra in texto for palabra in PALABRAS_INFRA)
-
-def ubicar_ip(ip,mapa):
+def es_infra(interfaz, red, zona, repetidas):
+    if interfaz.lower().startswith("mgmt"):   # administracion del Forti
+        return True
+    return zona.upper() in ZONAS_INFRA or str(red) in repetidas
+def ubicar_ip(ip,mapa,repetidas):
 
     ip = ipaddress.ip_network(ip, strict=False)
     ubicacion = []
@@ -55,21 +63,22 @@ def ubicar_ip(ip,mapa):
         red = ipaddress.ip_network(red)
         if not ip.subnet_of(red):
             continue
-        if vdom not in mejor or red.prefixlen > ip.prefixlen:
+        if vdom not in mejor or red.prefixlen > mejor[vdom][3].prefixlen:
             mejor[vdom] = (fw,host,vdom,red,interfaz,zona)
 
     for fw,host,vdom,red,interfaz,zona in mejor.values():
-        if es_infra(interfaz, zona):
+        if es_infra(interfaz, red, zona, repetidas):
             continue
         ubicacion.append((fw,host,vdom,interfaz,zona))
     return ubicacion
 
 def elegir_vdom(ips, mapa):
+    repetidas = redes_repetidas(mapa)
     candidato = None
     vistos = []                                   # <- "ip en vdom" para el mensaje
     for ip in ips:
         donde = set()
-        for fw, host, vdom, interfaz, zona in ubicar_ip(ip, mapa):
+        for fw, host, vdom, interfaz, zona in ubicar_ip(ip, mapa, repetidas):
             donde.add((fw, host, vdom))
         if not donde:
             continue

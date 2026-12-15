@@ -14,7 +14,7 @@ REDES_PRIVADAS = [
     ipaddress.ip_network("192.168.0.0/16"),
 ]
 _MAPA_OBJETOS = None
-MIN_PREFIJO_SEGMENTO = 24
+
 # --------------------------------------------------
 # 1. INTERFACES
 # --------------------------------------------------
@@ -156,32 +156,6 @@ def clave_direccion(direccion):
     except ValueError:
         return direccion.lower()
 
-def buscar_objeto(direccion, mapa):
-    clave = clave_direccion(direccion)
-
-    if clave in mapa:
-        return mapa[clave]
-    try:
-        ip = ipaddress.ip_network(clave)
-    except ValueError:
-        return None
-    
-    if ip.prefixlen != 32:
-        return None    
-    mejor = None
-    mejor_prefijo = -1
-    for llave, nombre in mapa.items():
-        try:
-            red = ipaddress.ip_network(llave)
-        except ValueError:
-            continue
-        if red.prefixlen >= MIN_PREFIJO_SEGMENTO and ip.subnet_of(red):
-            if red.prefixlen > mejor_prefijo:
-                mejor = nombre
-                mejor_prefijo = red.prefixlen
-    return mejor
-
- 
 #funcion para devolver "IP" : "Nombre" --> de cada objeto
 def mapear_objetos_por_ip(objetos):
  
@@ -214,8 +188,7 @@ def comparar_direcciones(dir_unicas,objetos):
     for direccion in dir_unicas:
         #si ya esta en el mapa (por ip, dominio o nombre) no hay que crear nada
         clave = clave_direccion(direccion)
-        nombre = buscar_objeto(direccion, mapa)
-        if nombre:
+        if clave in mapa:
             continue
  
         try:
@@ -376,7 +349,7 @@ def nombres_objetos(direcciones, mapa_objetos, tipo):
     for direccion in direcciones:
  
         #se busca con la misma clave que el mapa (ip con /32, dominio u objeto en minusculas)
-        nombre = buscar_objeto(direccion, mapa_objetos)
+        nombre = mapa_objetos.get(clave_direccion(direccion))
  
         #validacion del objeto si no hay avisa error
         if nombre is None:

@@ -13,11 +13,12 @@ REDES_PRIVADAS = [
     ipaddress.ip_network("172.16.0.0/12"),
     ipaddress.ip_network("192.168.0.0/16"),
 ]
+_MAPA_OBJETOS = None
+
 # --------------------------------------------------
 # 1. INTERFACES
 # --------------------------------------------------
 
-_MAPA_OBJETOS = None
 
 def mapa_objetos():
     """Carga una sola vez los objetos y grupos del Forti: {nombre: objeto}, {grupo: [miembros]}."""
@@ -73,6 +74,10 @@ def asignar_interfaz(ips, texto, nombre_regla, fqdn):
 
     logger.info(f"Interfaz {texto.capitalize()} ({ip}): {', '.join(interfaces)}. Regla: {nombre_regla}")
     return interfaces
+
+def a_zonas(interfaces, zonas):
+    """["v_91_root", "port1"] -> ["SONDA", "port1"]"""
+    return sorted({zonas.get(interfaz, interfaz) for interfaz in interfaces})
 
 def primer_puerto(servicio, catalogo):
 
@@ -150,8 +155,7 @@ def clave_direccion(direccion):
         return str(ipaddress.ip_network(direccion, strict=False))
     except ValueError:
         return direccion.lower()
- 
- 
+
 #funcion para devolver "IP" : "Nombre" --> de cada objeto
 def mapear_objetos_por_ip(objetos):
  
@@ -185,7 +189,6 @@ def comparar_direcciones(dir_unicas,objetos):
         #si ya esta en el mapa (por ip, dominio o nombre) no hay que crear nada
         clave = clave_direccion(direccion)
         if clave in mapa:
-            logger.info(f"{direccion} YA EXISTE EN EL DISPOSITIVO (objeto: {mapa[clave]})")
             continue
  
         try:
@@ -470,6 +473,9 @@ def interfaces_de(solicitud, nombre_regla, fqdns):
         return None, None, "no se pudo deducir la interfaz"
     if origen_inter == destino_inter:
         return None, None, "interfaz origen y destino iguales"
+    for interfaz in origen_inter + destino_inter:
+        if interfaz.lower().startswith("mgmt"):
+            return None, None, f"Sale por {interfaz} (administracion). revisar la ruta"
     return origen_inter, destino_inter, None
 
 def revisar_lookup(solicitud, origen_inter, nombre_regla, contexto):
@@ -507,6 +513,7 @@ def revisar_lookup(solicitud, origen_inter, nombre_regla, contexto):
 def construir_reglas(solicitudes, mapa_objetos, existentes):
 
     contexto = preparar_lookup(solicitudes)
+    zonas = forti_api.obtener_zonas()    
     reglas = []
 
     for solicitud in solicitudes:
@@ -538,7 +545,7 @@ def construir_reglas(solicitudes, mapa_objetos, existentes):
             continue
 
         try:
-            reglas.append(comando_reglas(solicitud, mapa_objetos, origen_inter, destino_inter))
+            reglas.append(comando_reglas(solicitud, mapa_objetos, a_zonas(origen_inter, zonas), a_zonas(destino_inter, zonas)))
         except (ValueError, KeyError, TypeError) as error:
             logger.warning(f"Fila {solicitud.get('fila_excel', '?')}: {error}")
 
@@ -547,6 +554,7 @@ def construir_reglas(solicitudes, mapa_objetos, existentes):
 def revisar_politicas(solicitudes):
     """Sin crear nada: qué filas no se pueden crear y cuáles ya están permitidas."""
     contexto = preparar_lookup(solicitudes)
+    zonas = forti_api.obtener_zonas()
     politicas = forti_api.obtener_politicas()
     mapa = mapear_objetos_por_ip(forti_api.obtener_objetos() + forti_api.obtener_grupos_objetos())
     ampliables = {}
@@ -560,6 +568,7 @@ def revisar_politicas(solicitudes):
         if motivo:
             problemas[nombre_regla] = motivo
             continue
+        solicitud["interfaces"] = f"{', '.join(origen_inter)} -> {', '.join(destino_inter)}"   
 
         denegadas, ya_permitida = revisar_lookup(solicitud, origen_inter, nombre_regla, contexto)
         if denegadas:
@@ -573,7 +582,7 @@ def revisar_politicas(solicitudes):
                 objs_d = [d["name"] for d in nombres_objetos(solicitud["destinos"], mapa, "destino")]
             except ValueError:
                 continue
-            gemelas = politicas_gemelas(politicas, origen_inter, destino_inter, objs_o, objs_d)
+            gemelas = politicas_gemelas(politicas, a_zonas(origen_inter, zonas), a_zonas(destino_inter, zonas), objs_o, objs_d)
 
             if len(gemelas) == 1:
                 ampliables[nombre_regla] = {"policyid": gemelas[0]["policyid"], "name": gemelas[0]["name"]}

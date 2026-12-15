@@ -2,8 +2,7 @@ services:
   forti:
     build: .
     image: forti-auto
-    environment:
-      FORTI_KEY_FW_UTEM: ${FORTI_KEY_FW_UTEM}
+    env_file: .env 
     volumes:
       - ${CARPETA_DATOS:-.}/entrada:/app/entrada:ro
       - ${CARPETA_DATOS:-.}/salida:/app/salida

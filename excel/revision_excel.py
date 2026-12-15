@@ -103,6 +103,8 @@ def revision_errores(solicitudes, hoja):
     for aux in solicitudes:
         fila = aux["fila_excel"]
         mensajes = []
+        if aux["estado"] == "VALIDADA" and aux.get("interfaces"):        
+            mensajes.append(f"Regla en {aux.get('vdom')}: {aux['interfaces']}")
         for error in aux["errores"]:
             mensajes.append("ERROR: "+ error)
 
@@ -117,10 +119,10 @@ def revision_errores(solicitudes, hoja):
         celda.alignment = Alignment(wrap_text=True, horizontal="left")
 
              
-def generar_excel(ruta_excel, solicitudes):
+def generar_excel(ruta_excel, solicitudes, ticket):
     
     libro = load_workbook(ruta_excel)
-    hoja = libro["CONFIGURADO"]
+    hoja = libro.worksheets[0]
     if not solicitudes:
         celda = hoja.cell(4, 5, "EXCEL VACIO")
         celda.fill = ROJO
@@ -131,7 +133,7 @@ def generar_excel(ruta_excel, solicitudes):
         CARPETA_SALIDA.mkdir(exist_ok=True)
         ruta = Path(ruta_excel)
         fecha = datetime.now().strftime("%d_%m")
-        salida = CARPETA_SALIDA / f"{ruta.stem}_sin_informacion_{fecha}{ruta.suffix}"
+        salida = CARPETA_SALIDA / f"{ruta.stem}_sin_informacion_{ticket}{ruta.suffix}"
         libro.save(salida)
         return salida
     
@@ -153,17 +155,17 @@ def generar_excel(ruta_excel, solicitudes):
     fecha = datetime.now().strftime("%d_%m") 
     #se guarda en la carpeta salida (si no existe la crea)
     CARPETA_SALIDA.mkdir(exist_ok=True)
-    salida = CARPETA_SALIDA / f"{ruta.stem}_revisado_{fecha}{ruta.suffix}"
+    salida = CARPETA_SALIDA / f"{ruta.stem}_revisado_{ticket}{ruta.suffix}"
     libro.save(salida)
 
     return salida
 
 
 # marca la celda del cliente en rojo con el error y guarda el Excel de revisión
-def marcar_cliente(ruta_excel, celda_cliente, mensaje):
+def marcar_cliente(ruta_excel, celda_cliente, mensaje, ticket):
 
     libro = load_workbook(ruta_excel)
-    hoja = libro["CONFIGURADO"]
+    hoja = libro.worksheets[0]
 
     celda = hoja[celda_cliente]
     celda.fill = ROJO
@@ -172,6 +174,6 @@ def marcar_cliente(ruta_excel, celda_cliente, mensaje):
     ruta = Path(ruta_excel)
     fecha = datetime.now().strftime("%d_%m")
     CARPETA_SALIDA.mkdir(exist_ok=True)
-    salida = CARPETA_SALIDA / f"{ruta.stem}_revisado_{fecha}{ruta.suffix}"
+    salida = CARPETA_SALIDA / f"{ruta.stem}_revisado_{ticket}{ruta.suffix}"
     libro.save(salida)
     return salida

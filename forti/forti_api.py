@@ -83,7 +83,7 @@ def usar_vdom(nombre):
     """Define el VDOM con el que trabajan todas las llamadas siguientes."""
     global VDOM
     VDOM = nombre
-    logger.info(f"Trabajando en el VDOM: {nombre}")
+    logger.debug(f"Trabajando en el VDOM: {nombre}")   
 
 def vdom_actual():
     return VDOM
@@ -401,6 +401,14 @@ def obtener_politicaid(policyid):
 
 def actualizar_politica(policyid, dato):
     return actualizar_en_cmdb(f"firewall/policy",policyid, dato)
+
+def obtener_zonas():
+    """Diccionario interfaz -> zona del VDOM activo."""
+    zonas = {}
+    for zona in consultar_cmdb("system/zone").get("results", []):
+        for miembro in zona.get("interface", []):
+            zonas[miembro["interface-name"]] = zona["name"]
+    return zonas
 # --------------------------------------------------
 # Creación
 # --------------------------------------------------

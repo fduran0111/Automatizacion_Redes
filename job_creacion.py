@@ -141,6 +141,37 @@ def leer_resultado(ticket):
             solicitud["expiracion"] = date.fromisoformat(solicitud["expiracion"][:10])
     return resultado
 
+def agrupar_por_vdom(solicitudes):
+    """(fortinet, host, vdom) -> filas que van a ese VDOM."""
+    grupos = {}
+    for solicitud in solicitudes:
+        ubicacion = (solicitud["fortinet"], solicitud["host"], solicitud["vdom"])
+        if ubicacion not in grupos:
+            grupos[ubicacion] = []
+        grupos[ubicacion].append(solicitud)
+    return grupos
+
+
+def crear_en_vdom(ubicacion, solicitudes):
+    """Crea todo lo de UN VDOM. Devuelve True si salio bien."""
+    fw, host, vdom = ubicacion
+    configurar_forti(fw, host, vdom)
+    sincronizar_servicios()     # puerto.json de ESTE VDOM, lo usan las politicas
+
+    objetos = crear_objetos(solicitudes)
+    if not objetos:
+        return False
+    if not crear_servicios(solicitudes):
+        return False
+    if not crear_horarios(solicitudes):
+        return False
+    if not crear_politicas_ciclo(solicitudes, objetos):
+        return False
+    if agregar_servicios(solicitudes) > 0:
+        return False
+    return True
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--ticket", required=True)
@@ -150,30 +181,19 @@ def main():
     if not resultado:
         sys.exit(1)
 
-    configurar_forti(resultado["fortinet"], resultado["host"],resultado["vdom"])
-    solicitudes = resultado["solicitudes"]
+    grupos = agrupar_por_vdom(resultado["solicitudes"])
+    vdoms_con_error = []
+    for ubicacion, solicitudes in grupos.items():
+        if not crear_en_vdom(ubicacion, solicitudes):
+            logger.error(f"Creacion con errores en el VDOM {ubicacion[2]}, se sigue con los demas")
+            vdoms_con_error.append(ubicacion[2])
 
-    objetos = crear_objetos(solicitudes)
-    if not objetos:
-        sys.exit(2)
-
-    if not crear_servicios(solicitudes):
-        sys.exit(2)
-
-    if not crear_horarios(solicitudes):
-        sys.exit(2)
-
-    if not crear_politicas_ciclo(solicitudes, objetos):
-        logger.error(f"Creacion con errores para el ticket {args.ticket}")
-        sys.exit(2)
-    fallidas_servicio = agregar_servicios(resultado["solicitudes"])
-    if fallidas_servicio > 0:
-        logger.error(f"Actualizacion de servicios con error para el ticket {args.ticket}")
+    if vdoms_con_error:
+        logger.error(f"Ticket {args.ticket} con errores en: {', '.join(vdoms_con_error)}")
         sys.exit(2)
     logger.info(f"Creacion terminada para el ticket {args.ticket}")
     sys.exit(0)
-
-
+    
 if __name__ == "__main__":
     configurar_logs()
     try:

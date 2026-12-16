@@ -3,7 +3,7 @@ import json
 import logging
 import sys
 
-from config import EXCEL, CARPETA_SALIDA, RUTA_CLIENTE
+from config import EXCEL, CARPETA_VALIDACION
 from logs.registro import configurar_logs
 from excel.validacion import (leer_cliente, CELDA_CLIENTE, ips_del_excel, filas_ips_fuera,
     leer_solicitudes, registrar_resultados, direcciones_unicas, servicios_nuevos_unicos, leer_filas)
@@ -70,6 +70,7 @@ def agrupar_filas_por_vdom(excel, mapa):
         numero, origen, destino, puertos, fechas = fila
         ubicacion, error = elegir_vdom(ips_de_la_fila(origen, destino), mapa)
         if error:
+            logger.warning(f"Fila: {numero}, Error: {error}")
             con_error.append({"fila_excel": numero, "estado": "REVISAR",
                               "errores": [f"Origen: {error}"], "advertencias": []})
             continue
@@ -124,8 +125,8 @@ def guardar_resultado(ticket, excel, solicitudes, faltantes):
         "objetos_faltantes": faltantes,
         "solicitudes": solicitudes,     # cada fila trae su fortinet/host/vdom
     }
-    CARPETA_SALIDA.mkdir(exist_ok=True)
-    ruta = CARPETA_SALIDA / f"validacion_{ticket}.json"
+    CARPETA_VALIDACION.mkdir(exist_ok=True)
+    ruta = CARPETA_VALIDACION / f"validacion_{ticket}.json"
     with open(ruta, "w", encoding="utf-8") as archivo:
         #default=str convierte las fechas de expiracion a texto
         json.dump(resultado, archivo, indent=2, ensure_ascii=False, default=str)

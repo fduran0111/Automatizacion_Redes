@@ -7,4 +7,5 @@ logs/automatizacion.jsonl
 entrada/
 datos/
 prueba.py
-
+config/validacion_*.jsonl
+README.md

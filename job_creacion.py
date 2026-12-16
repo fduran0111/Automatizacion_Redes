@@ -4,7 +4,7 @@ import logging
 import sys
 from datetime import date
 
-from config import CARPETA_SALIDA
+from config import CARPETA_VALIDACION
 from logs.registro import configurar_logs
 from excel.validacion import direcciones_unicas, servicios_nuevos_unicos
 from forti.forti_api import usar_vdom, obtener_horarios, enviar_horario, ERRORES, obtener_servicios, enviar_servicio,configurar_forti
@@ -128,7 +128,7 @@ def crear_politicas_ciclo(solicitudes, objetos):
     return True
 
 def leer_resultado(ticket):
-    ruta = CARPETA_SALIDA / f"validacion_{ticket}.json"
+    ruta = CARPETA_VALIDACION / f"validacion_{ticket}.json"
     if not ruta.exists():
         logger.error(f"No existe {ruta}, primero hay que correr job_validacion")
         return None

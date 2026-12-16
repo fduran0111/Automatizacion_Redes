@@ -10,16 +10,23 @@ def ubicacion_del_cliente(cliente):
     with open(RUTA_CLIENTE, encoding="utf-8") as archivo:
         inventario = json.load(archivo)
 
-    informacion = []
-    if cliente not in inventario["clientes"]:
+    buscado = cliente.strip().lower()
+    clave_cliente= None
+
+    for nombre in inventario["clientes"]:
+        if nombre.strip().lower() == buscado:
+            clave_cliente = nombre
+            break
+    if clave_cliente is None:
         raise ValueError("Cliente no se encontro en el inventario")
-    for fw, vdoms in inventario["clientes"][cliente].items():
+
+    informacion = []
+    for fw, vdoms in inventario["clientes"][clave_cliente].items():
         host = inventario["firewalls"][fw]
         for vdom in vdoms:
             clave = (fw, host, vdom)
             informacion.append(clave)
     return informacion
-
 def redes_repetidas(mapa):
     """Redes que aparecen en 2 o más VDOM del cliente."""
     vdoms_por_red = {}

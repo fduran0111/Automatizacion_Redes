@@ -88,6 +88,7 @@ def leer_cliente(ruta_excel):
     if celdas_vacias(valor):
         return None
     return str(valor).strip()
+    
 
 
 # saca el texto de origen y destino de cada fila, sin validar ni ir al Forti
@@ -163,14 +164,18 @@ def validar_direcciones(valor, tipo, objetos):
     ipv6 = [] #guarda ipsv6 para despues cortarlas
     sin_mascara = []
     broadcast = []
+    direccion_0 = []
     i = 0
     while i < len(candidatos):
         candidato = candidatos[i]
         try:
+            if str(candidato).startswith("0."):
+                direccion_0.append(candidato)
             if "/" in candidato:
                 direccion = ipaddress.ip_network(candidato, strict=False)
             else:
                 direccion = ipaddress.ip_address(candidato)
+ 
                 if direccion.version == 4 and str(direccion).endswith(".0"):
                     sin_mascara.append(candidato)
                 if direccion.version == 4 and str(direccion).endswith(".255"):
@@ -212,7 +217,8 @@ def validar_direcciones(valor, tipo, objetos):
 
     if broadcast:
         errores.append(f"{tipo}: IP Broadcast: " + "".join(broadcast))
-
+    if direccion_0:
+        errores.append(f"{tipo}: IP empieza con 0. No permitida")
     #Si ninguna IP es valida (ni IPv4 ni IPv6)
     if not direcciones and not ipv6:
         return [], [f"{tipo}: no es una IP/red reconocida, revisar si es un objeto: {original}"]
@@ -269,7 +275,7 @@ def validar_solicitud(fila, origen, destino, puertos, fechas, catalogo, puerto_s
 
     servicios, sin_servicio, errores_servicios = validar_servicios(puertos, catalogo)
     expiracion, errores_fecha = validar_expiracion(fechas)
-    # <-- CAMBIO: los grupos/objetos se pasan como IPs para saber si son LAN o INTERNET
+   
     errores_seguridad, advertencias = evaluar(
         ips_para_zona(origenes, objetos), ips_para_zona(destinos, objetos),
         servicios, catalogo.datos, puerto_seguridad)

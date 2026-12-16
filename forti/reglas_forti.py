@@ -1,7 +1,6 @@
 import ipaddress
 from forti import forti_api
 from reglas import servicios
-from config import ESTADO_POLICY
 import logging
 
 logger = logging.getLogger(__name__)
@@ -72,7 +71,7 @@ def asignar_interfaz(ips, texto, nombre_regla, fqdn):
         interfaces.add(interfaz)
     interfaces = sorted(interfaces)
 
-    logger.info(f"Interfaz {texto.capitalize()} ({ip}): {', '.join(interfaces)}. Regla: {nombre_regla}")
+    logger.info(f"Interfaz {texto.capitalize()} ({', '.join(str(i) for i in ips)}): {', '.join(interfaces)}. Regla: {nombre_regla}")
     return interfaces
 
 def a_zonas(interfaces, zonas):
@@ -381,7 +380,8 @@ def comando_reglas(solicitud, mapa_objetos, origen, destino):
         "action": "accept",
         "schedule": nombre_horario(solicitud.get("expiracion")),
         "nat": "disable",
-        "status": ESTADO_POLICY,
+        "logtraffic": "all",
+        "status": "enable",
         "comments": f"Ticket: {solicitud.get('ticket', 'SIN_TICKET')} | Filas Excel: {solicitud['fila_excel']} | Creado mediante automatizacion"[:1023] 
     }
  

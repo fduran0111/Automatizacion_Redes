@@ -5,7 +5,7 @@ salida/
 ~$*.xlsx
 logs/automatizacion.jsonl
 entrada/
-datos/
+
 prueba.py
-config/validacion_*.jsonl
+estructura_regla/
 README.md

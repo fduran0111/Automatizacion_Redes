@@ -193,11 +193,12 @@ def main():
     if vdoms_con_error:
         logger.error(f"Ticket {args.ticket} con errores en: {', '.join(vdoms_con_error)}")
         sys.exit(2)
-    ruta_json = os.path.join(CARPETA_VALIDACION, f"Validacion_{args.ticket}.json")
-    if os.path.exists(ruta_json):
-        os.remove(ruta_json)
+
+    ruta_json = CARPETA_VALIDACION / f"validacion_{args.ticket}.json"
+    if ruta_json.exists():
+        ruta_json.unlink()
         logger.info(f"JSON de validacion eliminado: {ruta_json}")
-        logger.info(f"Creacion terminada para el ticket {args.ticket}")
+    logger.info(f"Creacion terminada para el ticket {args.ticket}")
 
     sys.exit(0)
     

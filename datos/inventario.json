@@ -1,6 +1,6 @@
 {
   "firewalls": {
-    "FG500E-COMP-S1": "192.168.252.1",
+    "FG500E-COMP-S1": "172.27.97.220",
     "Sonda_WebHosting": "172.25.107.17",
     "FG100E-SSALUD-S1-SL": "175.20.11.14",
     "FG100E-SSALUD-S1-MA": "175.20.11.14",

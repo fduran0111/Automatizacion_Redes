@@ -2,6 +2,7 @@ import argparse
 import json
 import logging
 import sys
+import os
 from datetime import date
 
 from config import CARPETA_VALIDACION
@@ -172,6 +173,7 @@ def crear_en_vdom(ubicacion, solicitudes):
     return True
 
 
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--ticket", required=True)
@@ -191,7 +193,12 @@ def main():
     if vdoms_con_error:
         logger.error(f"Ticket {args.ticket} con errores en: {', '.join(vdoms_con_error)}")
         sys.exit(2)
-    logger.info(f"Creacion terminada para el ticket {args.ticket}")
+    ruta_json = os.path.join(CARPETA_VALIDACION, f"Validacion_{args.ticket}.json")
+    if os.path.exists(ruta_json):
+        os.remove(ruta_json)
+        logger.info(f"JSON de validacion eliminado: {ruta_json}")
+        logger.info(f"Creacion terminada para el ticket {args.ticket}")
+
     sys.exit(0)
     
 if __name__ == "__main__":

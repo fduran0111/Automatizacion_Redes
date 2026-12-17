@@ -173,6 +173,8 @@ def validar_direcciones(valor, tipo, objetos):
                 direccion_0.append(candidato)
             if "/" in candidato:
                 direccion = ipaddress.ip_network(candidato, strict=False)
+                if direccion.prefixlen == 32:
+                    direccion = direccion.network_address
             else:
                 direccion = ipaddress.ip_address(candidato)
  

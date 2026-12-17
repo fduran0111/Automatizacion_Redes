@@ -24,7 +24,6 @@ def validar_grupo(excel, ticket, ubicacion, filas):
     sincronizar_servicios()                  # puerto.json de este VDOM
 
     solicitudes = leer_solicitudes(excel, filas)
-    registrar_resultados(solicitudes)
     for solicitud in solicitudes:
         solicitud["ticket"] = ticket
         solicitud["fortinet"] = fw           # cada fila sabe a dónde va,
@@ -43,6 +42,7 @@ def validar_grupo(excel, ticket, ubicacion, filas):
             if nombre in ampliables:
                 solicitud["accion"] = "agregar_servicio"
                 solicitud["policyid"] = ampliables[nombre]["policyid"]
+    registrar_resultados(solicitudes)
     return solicitudes, faltantes
 
 def validar_cliente(excel, ticket):

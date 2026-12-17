@@ -566,6 +566,7 @@ def revisar_politicas(solicitudes):
 
         origen_inter, destino_inter, motivo = interfaces_de(solicitud, nombre_regla, contexto["fqdns"])
         if motivo:
+            logger.warning(f"{motivo}")
             problemas[nombre_regla] = motivo
             continue
         solicitud["interfaces"] = f"{', '.join(origen_inter)} -> {', '.join(destino_inter)}"   

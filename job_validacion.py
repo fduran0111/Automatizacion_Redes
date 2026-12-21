@@ -3,7 +3,7 @@ import json
 import logging
 import sys
 
-from config import EXCEL, CARPETA_VALIDACION
+from config import EXCEL, CARPETA_VALIDACION, CARPETA_SALIDA
 from logs.registro import configurar_logs
 from excel.validacion import (leer_cliente, CELDA_CLIENTE, ips_del_excel, filas_ips_fuera,
     leer_solicitudes, registrar_resultados, direcciones_unicas, servicios_nuevos_unicos, leer_filas, ErrorExcel, revisar_excel)
@@ -133,12 +133,26 @@ def guardar_resultado(ticket, excel, solicitudes, faltantes):
     return ruta
 
 
+#vacia la carpeta salida antes de empezar (la carpeta se mantiene)
+def borrar_excel():
+    if not CARPETA_SALIDA.exists():
+        return
+    for archivo in CARPETA_SALIDA.iterdir():
+        if archivo.is_file():
+            try:
+                archivo.unlink()
+                logger.info(f"Se borro el Excel revisado antiguo: {archivo.name}")
+            except PermissionError:
+                logger.warning(f"No se pudo borrar {archivo.name}, esta abierto")
+
+
 def main():
     parser = argparse.ArgumentParser()
 
     parser.add_argument("--excel")
     parser.add_argument("--ticket", required=True)
     args = parser.parse_args()
+    borrar_excel()
 
     revisar_excel(args.excel)
 

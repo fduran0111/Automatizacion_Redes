@@ -35,7 +35,7 @@ reglas/                 Servicios y reglas de seguridad
 entrada/                Excel de solicitud
 salida/                 Excel revisado y JSON del paso 1
 datos/                  puerto.json (servicios descargados del Forti)
-logs/                   automatizacion.jsonl
+logs/                   log.jsonl
 ```
 
 ## Configuración

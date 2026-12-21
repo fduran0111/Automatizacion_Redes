@@ -3,7 +3,7 @@ __pycache__/
 .env
 salida/
 ~$*.xlsx
-logs/automatizacion.jsonl
+logs/log*.jsonl
 entrada
 prueba.py
 estructura_regla/

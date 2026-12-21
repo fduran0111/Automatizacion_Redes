@@ -3,6 +3,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.comments import Comment
 from datetime import datetime
 from pathlib import Path
+from excel.validacion import buscar_columnas, ErrorExcel
 from config import CARPETA_SALIDA
 
 # costantes de estilos para trabajar el excel
@@ -28,38 +29,38 @@ def comentario_revision(celda,mensaje):
     celda.comment = comentario
 
 
-def columna_del_error(mensaje):
-    #Identificamos el mensaje segun como empieza con esa frace para retornar cual es su columna
+def columna_del_error(mensaje, columnas):
+    #segun como empieza el mensaje se sabe en que columna pintar
     if mensaje.startswith("Origen:"):
-        return 5
+        return columnas["origen"]
     elif mensaje.startswith("Destino:") or "destinos" in mensaje:
-        return 6
+        return columnas["destino"]
     elif mensaje.startswith("Expiración:"):
-        return 8
+        return columnas.get("expiracion", columnas["puertos"])
     else:
-        return 7
-    
-def marcar_celdas_error(solicitudes,hoja):
+        return columnas["puertos"]
+
+def marcar_celdas_error(solicitudes, hoja):
+    columnas = buscar_columnas(hoja)
     for aux in solicitudes:
         fila = aux["fila_excel"]
 
-        for warning in aux["advertencias"]:
-            columna = columna_del_error(warning)
-            celda = hoja.cell(fila, columna)
-            if aux["estado"] == "AVISO":
-                celda.fill = CELESTE
-                comentario_revision(celda, "AVISO: " + warning)
-            else:
+        #AVISO (agregar puerto o ya permitida): se pinta toda la fila de datos
+        if aux["estado"] == "AVISO" and aux["advertencias"]:
+            for columna in columnas.values():
+                hoja.cell(fila, columna).fill = CELESTE
+            celda = hoja.cell(fila, columnas["puertos"])
+            comentario_revision(celda, "AVISO: " + "\n".join(aux["advertencias"]))
+        else:
+            for warning in aux["advertencias"]:
+                celda = hoja.cell(fila, columna_del_error(warning, columnas))
                 celda.fill = AMARILLO
                 comentario_revision(celda, "WARNING: " + warning)
 
         for error in aux["errores"]:
-            columna = columna_del_error(error)
-            celda = hoja.cell(fila, columna)
+            celda = hoja.cell(fila, columna_del_error(error, columnas))
             celda.fill = ROJO
             comentario_revision(celda, "ERROR: " + error)
-
-
 def aplicar_bordes(hoja, fila_inicio, fila_fin):
     for fila in range(fila_inicio, fila_fin + 1):  
         for columna in (14, 15):                        
@@ -132,9 +133,11 @@ def generar_excel(ruta_excel, solicitudes, ticket):
 
         CARPETA_SALIDA.mkdir(exist_ok=True)
         ruta = Path(ruta_excel)
-        fecha = datetime.now().strftime("%d_%m")
         salida = CARPETA_SALIDA / f"{ruta.stem}_sin_informacion_{ticket}{ruta.suffix}"
-        libro.save(salida)
+        try:
+            libro.save(salida)
+        except PermissionError:
+            raise ErrorExcel(f"No se pudo guardar {salida.name}: está abierto, ciérralo y vuelve a correr") from None
         return salida
     
     #SE CREA TODA LA COLUMNA DE ESTADOS CON SUS COLORES CORRESPONDIENTES
@@ -152,11 +155,13 @@ def generar_excel(ruta_excel, solicitudes, ticket):
 
     # salida del nuevo excel revisado
     ruta = Path(ruta_excel)
-    fecha = datetime.now().strftime("%d_%m") 
     #se guarda en la carpeta salida (si no existe la crea)
     CARPETA_SALIDA.mkdir(exist_ok=True)
     salida = CARPETA_SALIDA / f"{ruta.stem}_revisado_{ticket}{ruta.suffix}"
-    libro.save(salida)
+    try:
+        libro.save(salida)
+    except PermissionError:
+        raise ErrorExcel(f"No se pudo guardar {salida.name}: está abierto, ciérralo y vuelve a correr") from None
 
     return salida
 

@@ -2,13 +2,14 @@ import argparse
 import json
 import logging
 import sys
+import re
 
 from config import CARPETA_VALIDACION, CARPETA_SALIDA
 from logs.registro import configurar_logs
 from excel.validacion import (leer_cliente, CELDA_CLIENTE,
     leer_solicitudes, registrar_resultados, direcciones_unicas,leer_filas, ErrorExcel, revisar_excel, mostrar_servicios_faltantes)
 from excel.revision_excel import marcar_cliente, generar_excel
-from forti.forti_api import ERRORES, configurar_forti
+from forti.forti_api import ERRORES, configurar_forti 
 from forti.reglas_forti import (revision_objetos, revisar_politicas, nombre_politica,
     obtener_nombres_politicas, quitar_filas_creadas)
 from reglas.servicios import sincronizar_servicios
@@ -197,6 +198,10 @@ def main():
     parser.add_argument("--excel", required=True)
     parser.add_argument("--ticket", required=True)
     args = parser.parse_args()
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", args.ticket):
+        logger.error(f"Ticket '{args.ticket}' no valido: solo letras, numeros, - y _")
+        sys.exit(1)    
+
     borrar_excel()
 
     revisar_excel(args.excel)
@@ -238,8 +243,8 @@ def main():
 
 
 if __name__ == "__main__":
-    configurar_logs()
     try:
+        configurar_logs()
         main()
     except ErrorExcel as error:
         logger.error(error)
@@ -247,8 +252,12 @@ if __name__ == "__main__":
     except ErrorInventario as error:
         logger.error(error)
         sys.exit(1)
+    except (ErrorExcel, ErrorInventario) as error:
+        logger.error(error)
+        sys.exit(1)
     except ERRORES as error:
-        logger.error(f"El Forti no respondio o devolvio error, se detuvo la validacion: {error}")
+        logger.error(f"El Forti no respondio o devolvio error ({type(error).__name__}), se detuvo la validacion")
+        logger.debug("Detalle del error", exc_info=True)
         sys.exit(2)
     except KeyboardInterrupt:
         logger.error("Validacion interrumpida")

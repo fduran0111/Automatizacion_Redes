@@ -15,7 +15,10 @@ logger = logging.getLogger(__name__)
 # direcciones que significan "cualquier IP"
 DIRECCIONES_ANY = {"all", "0.0.0.0/0", "0.0.0.0"}
 CELDA_CLIENTE = "B4"
-
+FILA_TITULOS = 3
+#palabra que tiene que aparecer en el titulo de cada columna
+TITULOS = {"origen": "origen", "destino": "destino", "puertos": "puerto", "expiracion": "expira"}
+OBLIGATORIAS = ("origen", "destino", "puertos")
 
 class ErrorExcel(Exception):
     """El Excel no se puede abrir: no existe, no es .xlsx, esta afectado o sin permisos."""
@@ -23,7 +26,7 @@ class ErrorExcel(Exception):
 
 def revisar_excel(ruta_excel):
     try:
-        load_workbook(ruta_excel, read_only=True).close()
+        libro = load_workbook(ruta_excel, read_only=True)
     except FileNotFoundError:
         raise ErrorExcel(f"No se encontro el Excel '{ruta_excel}'") from None
     except IsADirectoryError:
@@ -33,7 +36,30 @@ def revisar_excel(ruta_excel):
     except InvalidFileException:
         raise ErrorExcel(f"'{ruta_excel}' no es un Excel valido, tiene que ser .xlsx") from None
     except (zipfile.BadZipFile, KeyError):
-        raise ErrorExcel(f"'{ruta_excel}' esta afectado o no es un .xlsx real") from None
+        raise ErrorExcel(f"'{ruta_excel}' esta dañado, protegido con contraseña o no es un .xlsx real") from None
+
+    try:
+        buscar_columnas(libro.worksheets[0])
+    finally:
+        libro.close()
+
+
+def buscar_columnas(hoja):
+    """Busca en la fila de titulos en que columna esta cada dato: {"origen": 5, ...}"""
+    columnas = {}
+    for numero, celda in enumerate(hoja[FILA_TITULOS], start=1):
+        titulo = str(celda.value or "").lower()
+        for clave, palabra in TITULOS.items():
+            if palabra in titulo:
+                if clave in columnas:
+                    raise ErrorExcel(f"Hay dos columnas con '{palabra}' en la fila {FILA_TITULOS}, dejar solo una")
+                columnas[clave] = numero
+
+    faltan = [clave for clave in OBLIGATORIAS if clave not in columnas]
+    if faltan:
+        raise ErrorExcel(f"No se encontro la columna de {', '.join(faltan)} en la fila {FILA_TITULOS} "
+                         f"de la hoja '{hoja.title}'")
+    return columnas
     
 def celdas_vacias(valor):
     if valor is None:
@@ -84,20 +110,21 @@ def leer_filas(ruta_excel):
 
     libro = load_workbook(ruta_excel, data_only=True)
     hoja = libro.worksheets[0]
+    col = buscar_columnas(hoja)
 
     filas_con_datos = []
-    for fila in range(4, hoja.max_row + 1):
-        origen = hoja.cell(fila, 5).value    # columna E
-        destino = hoja.cell(fila, 6).value   # columna F
-        puertos = hoja.cell(fila, 7).value   # columna G
-        fechas = hoja.cell(fila, 8).value    # columna H
+    for fila in range(FILA_TITULOS + 1, hoja.max_row + 1):
+        origen = hoja.cell(fila, col["origen"]).value
+        destino = hoja.cell(fila, col["destino"]).value
+        puertos = hoja.cell(fila, col["puertos"]).value
+        #la fecha es opcional: sin columna, la regla queda sin expiracion (always)
+        fechas = hoja.cell(fila, col["expiracion"]).value if "expiracion" in col else None
 
         if celdas_vacias(origen) and celdas_vacias(destino) and celdas_vacias(puertos):
             continue
-        filas_con_datos.append((fila, origen, destino, puertos,fechas))
+        filas_con_datos.append((fila, origen, destino, puertos, fechas))
 
     return filas_con_datos
-
 # devuelve el cliente escrito en el Excel, o None si la celda está vacía
 def leer_cliente(ruta_excel):
     libro = load_workbook(ruta_excel, data_only=True)

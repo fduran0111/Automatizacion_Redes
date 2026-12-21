@@ -3,7 +3,7 @@ import json
 import logging
 from pathlib import Path
 from forti import forti_api
-from config import RUTA_SERVICIOS
+from config import RUTA_SERVICIOS, CREAR_SERVICIOS
 PROTOCOLOS = ("tcp", "udp", "sctp")
 logger = logging.getLogger(__name__)
 
@@ -182,11 +182,13 @@ class Catalogo:
  
     def por_puerto(self, puerto, protocolo=None):
         """Devuelve (nombre, error). nombre=None y error=None => no existe.
- 
+
         Puerto suelto (443): servicios que abren SOLO ese número (en tcp, udp o ambos).
         Con protocolo (514/udp): servicios que abren SOLO ese protocolo/puerto.
+        Si hay varios, se prefiere uno que sea solo TCP y solo ese puerto
+        (el primero por orden alfabético). Si no hay, se crea TCP_<puerto>.
         """
- 
+
         if protocolo:
             candidatos = [
                 n for n, p in self.exactos.items() if p == {(protocolo, puerto)}
@@ -195,13 +197,29 @@ class Catalogo:
             candidatos = [
                 n for n, p in self.exactos.items() if {x[1] for x in p} == {puerto}
             ]
- 
+
         if len(candidatos) == 1:
             return candidatos[0], None
- 
+
         if not candidatos:
             return None, None
- 
+
+        # varios: el que abre solo tcp/<puerto> (HTTPS, tcp_443...)
+        solo_tcp = sorted(
+            (n for n in candidatos if self.exactos[n] == {("tcp", puerto)}),
+            key=str.upper,
+        )
+        if solo_tcp:
+            return solo_tcp[0], None
+
+        # con protocolo todos abren lo mismo: se toma el primero
+        if protocolo:
+            return sorted(candidatos, key=str.upper)[0], None
+
+        # ninguno es solo tcp (ej. UDP-443 y un tcp+udp 443): se crea TCP_<puerto>
+        if CREAR_SERVICIOS:
+            return self.proponer("tcp", puerto, puerto)
+
         return None, (
             f"Puerto {puerto} ambiguo: {', '.join(sorted(candidatos))}. "
             "Escribe el nombre del servicio en el Excel."

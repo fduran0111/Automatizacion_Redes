@@ -4,7 +4,8 @@ services:
     image: forti-auto
     env_file: .env 
     volumes:
-      - ${CARPETA_DATOS:-.}/entrada:/app/entrada:ro
+      - ${PWD}/entrada:/app/entrada:ro
       - ${CARPETA_DATOS:-.}/salida:/app/salida
       - ${CARPETA_DATOS:-.}/logs:/app/logs
       - ${CARPETA_DATOS:-.}/datos:/app/datos
+      - ${PWD}/estructura_regla:/app/estructura_regla

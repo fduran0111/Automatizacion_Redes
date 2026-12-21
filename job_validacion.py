@@ -6,7 +6,7 @@ import sys
 from config import EXCEL, CARPETA_VALIDACION
 from logs.registro import configurar_logs
 from excel.validacion import (leer_cliente, CELDA_CLIENTE, ips_del_excel, filas_ips_fuera,
-    leer_solicitudes, registrar_resultados, direcciones_unicas, servicios_nuevos_unicos, leer_filas)
+    leer_solicitudes, registrar_resultados, direcciones_unicas, servicios_nuevos_unicos, leer_filas, ErrorExcel, revisar_excel)
 from excel.revision_excel import marcar_cliente, generar_excel
 from forti.forti_api import obtener_vdoms, ips_fuera_del_vdom, usar_vdom, ERRORES, configurar_forti
 from forti.reglas_forti import (revision_objetos, revisar_politicas, nombre_politica,
@@ -135,9 +135,12 @@ def guardar_resultado(ticket, excel, solicitudes, faltantes):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--excel", default=EXCEL)
+
+    parser.add_argument("--excel")
     parser.add_argument("--ticket", required=True)
     args = parser.parse_args()
+
+    revisar_excel(args.excel)
 
     ubicaciones = validar_cliente(args.excel, args.ticket)
     if not ubicaciones:
@@ -179,9 +182,16 @@ if __name__ == "__main__":
     configurar_logs()
     try:
         main()
+    except ErrorExcel as error:
+        logger.error(error)
+        sys.exit(1)
     except ERRORES as error:
-        logger.error(f"El Forti no respondió o devolvió error, se detuvo la validación: {error}")
+        logger.error(f"El Forti no respondio o devolvio error, se detuvo la validacion: {error}")
         sys.exit(2)
     except KeyboardInterrupt:
-        logger.error("Validación interrumpida")
+        logger.error("Validacion interrumpida")
         sys.exit(3)
+    except Exception as error:
+        logger.error(f"Error inesperado ({type(error).__name__}): {error}")
+        logger.debug("Detalle del error", exc_info=True)
+        sys.exit(4)

@@ -3,6 +3,8 @@ from forti import forti_api
 import ipaddress
 import re
 import logging
+import zipfile
+from openpyxl.utils.exceptions import InvalidFileException
 from datetime import date, datetime
 from reglas.servicios import cargar_catalogo
 from config import CREAR_SERVICIOS
@@ -15,8 +17,24 @@ DIRECCIONES_ANY = {"all", "0.0.0.0/0", "0.0.0.0"}
 CELDA_CLIENTE = "B4"
 
 
+class ErrorExcel(Exception):
+    """El Excel no se puede abrir: no existe, no es .xlsx, esta afectado o sin permisos."""
 
 
+def revisar_excel(ruta_excel):
+    try:
+        load_workbook(ruta_excel, read_only=True).close()
+    except FileNotFoundError:
+        raise ErrorExcel(f"No se encontro el Excel '{ruta_excel}'") from None
+    except IsADirectoryError:
+        raise ErrorExcel(f"'{ruta_excel}' es una carpeta, no un Excel") from None
+    except PermissionError:
+        raise ErrorExcel(f"No hay permiso para leer '{ruta_excel}' o esta abierto en otro programa") from None
+    except InvalidFileException:
+        raise ErrorExcel(f"'{ruta_excel}' no es un Excel valido, tiene que ser .xlsx") from None
+    except (zipfile.BadZipFile, KeyError):
+        raise ErrorExcel(f"'{ruta_excel}' esta afectado o no es un .xlsx real") from None
+    
 def celdas_vacias(valor):
     if valor is None:
         return True

@@ -222,20 +222,20 @@ def crear_objetos_faltantes(faltantes):
     if not faltantes:
         logger.info("No hay objetos por crear")
         return
-    print("\n---OBJETOS PENDIENTES POR CREAR ---")
+
  
     objetos = []
  
     for direccion in faltantes:
         objeto, error = construir_objeto(direccion)
         if error:
-            print(f"[ERROR]: {error}")
+            logger.error(f"[ERROR]: {error}")
             continue
  
         objetos.append(objeto)
         #los de ip muestran su subnet, los fqdn su dominio
         valor = objeto.get("subnet") or objeto.get("fqdn")
-        print(f"{objeto['name']} -> {valor}")
+        logger.info(f"{objeto['name']} -> {valor}")
  
     if not objetos:
         logger.info("No hay objetos validos para crear")
@@ -566,7 +566,6 @@ def revisar_politicas(solicitudes):
 
         origen_inter, destino_inter, motivo = interfaces_de(solicitud, nombre_regla, contexto["fqdns"])
         if motivo:
-            logger.warning(f"{motivo}")
             problemas[nombre_regla] = motivo
             continue
         solicitud["interfaces"] = f"{', '.join(origen_inter)} -> {', '.join(destino_inter)}"   
@@ -576,7 +575,6 @@ def revisar_politicas(solicitudes):
             problemas[nombre_regla] = f"bloqueada por política(s) deny {denegadas}"
         elif ya_permitida:
             permitidas[nombre_regla] = ya_permitida
-            logger.info(f"{nombre_regla}: ya permitida por política(s) {ya_permitida}")
         else: 
             try: 
                 objs_o = [o["name"] for o in nombres_objetos(solicitud["origenes"], mapa, "origen")]
@@ -587,7 +585,6 @@ def revisar_politicas(solicitudes):
 
             if len(gemelas) == 1:
                 ampliables[nombre_regla] = {"policyid": gemelas[0]["policyid"], "name": gemelas[0]["name"]}
-                logger.info(f"{nombre_regla} -> Policy: {gemelas[0]['name']} se le agregara un servicio")
             elif len(gemelas) > 1:
                 ids = [g["policyid"] for g in gemelas]
                 problemas[nombre_regla] = f"Hay {len(gemelas)} iguales [{ids}], revisar manualmente]"
@@ -608,7 +605,7 @@ def crear_politicas(reglas):
         try:
             forti_api.enviar_politica(regla)
         except ERRORES_API as error:
-            logger.error(f"[ERROR] No se pudo crear {regla['name']}: {error}")
+            logger.error(f"No se pudo crear {regla['name']}: {error}")
             fallidas += 1
 
     return fallidas
@@ -628,7 +625,7 @@ def agregar_servicios(solicitudes):
 
             nuevos = [ s for s in solicitud["servicios"] if s not in actuales]
             if not nuevos:
-                logger.info("Este servicio ya esta")
+                logger.info(f"La politica {pid} ya tiene {solicitud['servicios']}")
                 continue
             lista_completa = politica["service"] + [{"name": s} for s in nuevos]
             comentario = (politica.get("comments", "") + f" | +{','.join(nuevos)} Ticket: {solicitud.get('ticket')} F{solicitud['fila_excel']}")[:1023]

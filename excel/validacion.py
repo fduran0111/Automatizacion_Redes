@@ -147,7 +147,6 @@ def filas_ips_fuera(ruta_excel, fuera, vdom):
 
 def leer_solicitudes(ruta_excel, filas_con_datos=None):
 
-    logger.info(f"EXCEL: {ruta_excel}")
     if filas_con_datos is None:
         filas_con_datos = leer_filas(ruta_excel)
 
@@ -468,7 +467,7 @@ def registrar_resultados(solicitudes):
             logger.warning(f"Fila {s['fila_excel']}: {error}")
 
         for advertencia in s["advertencias"]:
-            logger.warning(f"Fila {s['fila_excel']} (no se crea): {advertencia}")
+            logger.warning(f"Fila {s['fila_excel']}: {advertencia}")
 
         # Contadores
         if s["estado"] == "VALIDADA":

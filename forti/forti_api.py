@@ -46,7 +46,8 @@ ERRORES = (requests.exceptions.RequestException, FortiError)
 def configurar_forti(fw, host, vdom):
     
     global HOST, TOKEN
-    TOKEN = _env(f"FORTI_KEY_{fw}")
+    variable = "FORTI_KEY_" + fw.replace("-", "_")
+    TOKEN = _env(variable)
     if not TOKEN:
         raise FortiError(f"No se encontro API KEY para FORTI_KEY_{fw}")
     HOST = host.strip().rstrip("/")

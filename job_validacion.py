@@ -3,12 +3,12 @@ import json
 import logging
 import sys
 
-from config import EXCEL, CARPETA_VALIDACION
+from config import CARPETA_VALIDACION
 from logs.registro import configurar_logs
-from excel.validacion import (leer_cliente, CELDA_CLIENTE, ips_del_excel, filas_ips_fuera,
-    leer_solicitudes, registrar_resultados, direcciones_unicas, servicios_nuevos_unicos, leer_filas, ErrorExcel, revisar_excel)
+from excel.validacion import (leer_cliente, CELDA_CLIENTE,
+    leer_solicitudes, registrar_resultados, direcciones_unicas,leer_filas, ErrorExcel, revisar_excel, mostrar_servicios_faltantes)
 from excel.revision_excel import marcar_cliente, generar_excel
-from forti.forti_api import obtener_vdoms, ips_fuera_del_vdom, usar_vdom, ERRORES, configurar_forti
+from forti.forti_api import ERRORES, configurar_forti
 from forti.reglas_forti import (revision_objetos, revisar_politicas, nombre_politica,
     obtener_nombres_politicas, quitar_filas_creadas)
 from reglas.servicios import sincronizar_servicios
@@ -118,6 +118,52 @@ def marcar_fqdns_faltantes(solicitudes, faltantes):
                     solicitud["errores"].append(f"{columna}: el FQDN {direccion} no existe en el Forti, revisa si está bien escrito")
                     solicitud["estado"] = "REVISAR"
     return malos
+
+def registrar_resultados(solicitudes):
+
+    validadas = 0
+    avisos = 0
+    con_warnings = 0
+    por_revisar = 0
+
+    # Detalle de cada fila (queda en el log, una línea por fila)
+    for s in solicitudes:
+
+        logger.info(
+            f"Fila {s['fila_excel']} -> {s['estado']} | Origen: {s['origenes']} "
+            f"| Destino: {s['destinos']} | Servicios: {s['servicios']}"
+        )
+
+        # errores y advertencias van al log, con la fila para saber de dónde vienen
+        for error in s["errores"]:
+            logger.warning(f"Fila {s['fila_excel']}: {error}")
+
+        for advertencia in s["advertencias"]:
+            if s["estado"] == "AVISO":
+                logger.info(f"Fila {s['fila_excel']} (aviso): {advertencia}")
+            else:
+                logger.warning(f"Fila {s['fila_excel']} (no se crea): {advertencia}")
+
+        # Contadores
+        if s["estado"] == "VALIDADA":
+            validadas += 1
+        elif s["estado"] == "AVISO":
+            avisos += 1
+        elif s["estado"] == "WARNING":
+            con_warnings += 1
+        else:
+            por_revisar += 1
+
+    # Resumen final en una sola línea
+    total = len(solicitudes)
+    logger.info(
+        f"Solicitudes: {total} | Validadas: {validadas} | Avisos: {avisos} | Por revisar: {por_revisar} "
+        f"| Con warnings (no se crean): {con_warnings}"
+    )
+
+    # Resumen de puertos que faltan en el Forti
+    mostrar_servicios_faltantes(solicitudes)
+
 def guardar_resultado(ticket, excel, solicitudes, faltantes):
     resultado = {
         "ticket": ticket,
@@ -136,7 +182,7 @@ def guardar_resultado(ticket, excel, solicitudes, faltantes):
 def main():
     parser = argparse.ArgumentParser()
 
-    parser.add_argument("--excel")
+    parser.add_argument("--excel", required=True)
     parser.add_argument("--ticket", required=True)
     args = parser.parse_args()
 

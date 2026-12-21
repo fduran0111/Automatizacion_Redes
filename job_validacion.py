@@ -7,7 +7,7 @@ import re
 from config import CARPETA_VALIDACION, CARPETA_SALIDA
 from logs.registro import configurar_logs
 from excel.validacion import (leer_cliente, CELDA_CLIENTE,
-    leer_solicitudes, registrar_resultados, direcciones_unicas,leer_filas, ErrorExcel, revisar_excel, mostrar_servicios_faltantes)
+    leer_solicitudes,direcciones_unicas,leer_filas, ErrorExcel, revisar_excel, mostrar_servicios_faltantes)
 from excel.revision_excel import marcar_cliente, generar_excel
 from forti.forti_api import ERRORES, configurar_forti 
 from forti.reglas_forti import (revision_objetos, revisar_politicas, nombre_politica,
@@ -250,9 +250,6 @@ if __name__ == "__main__":
         logger.error(error)
         sys.exit(1)
     except ErrorInventario as error:
-        logger.error(error)
-        sys.exit(1)
-    except (ErrorExcel, ErrorInventario) as error:
         logger.error(error)
         sys.exit(1)
     except ERRORES as error:

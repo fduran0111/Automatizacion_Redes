@@ -474,46 +474,6 @@ def validar_servicios(valor, catalogo):
     errores = list(dict.fromkeys(errores))
     return servicios, sin_servicio, errores
 
-
-def registrar_resultados(solicitudes):
-
-    validadas = 0
-    con_warnings = 0
-    por_revisar = 0
-
-    # Detalle de cada fila (queda en el log, una línea por fila)
-    for s in solicitudes:
-
-        logger.info(
-            f"Fila {s['fila_excel']} -> {s['estado']} | Origen: {s['origenes']} "
-            f"| Destino: {s['destinos']} | Servicios: {s['servicios']}"
-        )
-
-        # errores y advertencias van al log, con la fila para saber de dónde vienen
-        for error in s["errores"]:
-            logger.warning(f"Fila {s['fila_excel']}: {error}")
-
-        for advertencia in s["advertencias"]:
-            logger.warning(f"Fila {s['fila_excel']}: {advertencia}")
-
-        # Contadores
-        if s["estado"] == "VALIDADA":
-            validadas += 1
-        elif s["estado"] == "WARNING":
-            con_warnings += 1
-        else:
-            por_revisar += 1
-
-    # Resumen final en una sola línea
-    total = len(solicitudes)
-    logger.info(
-        f"Solicitudes: {total} | Validadas: {validadas} | Por revisar: {por_revisar} "
-        f"| Con warnings (no se crean): {con_warnings}"
-    )
-
-    # Resumen de puertos que faltan en el Forti
-    mostrar_servicios_faltantes(solicitudes)
-
 def mostrar_servicios_faltantes(solicitudes):
 
     # Juntar las filas de cada puerto: {"1433": ["4", "5", ...], "587": ["9"]}

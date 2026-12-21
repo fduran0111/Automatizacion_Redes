@@ -9,6 +9,6 @@ __pycache__/
 
 # datos de cada ejecución: van en volúmenes, no en la imagen
 salida/
-logs/automatizacion.jsonl
+logs/log*.jsonl
 entrada/*.xlsx
 ~$*.xlsx

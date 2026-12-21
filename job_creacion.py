@@ -130,13 +130,45 @@ def leer_resultado(ticket):
     if not ruta.exists():
         logger.error(f"No existe {ruta}, primero hay que correr job_validacion")
         return None
-    with open(ruta, encoding="utf-8") as archivo:
-        resultado = json.load(archivo)
 
-    #la expiracion se guardo como texto ("2026-12-31"), se vuelve a fecha
-    for solicitud in resultado["solicitudes"]:
+    #si el json esta vacio, mal escrito o no es texto se avisa claro
+    try:
+        with open(ruta, encoding="utf-8") as archivo:
+            resultado = json.load(archivo)
+    except (json.JSONDecodeError, UnicodeDecodeError):
+        logger.error(f"{ruta.name} esta vacio o dañado, hay que volver a correr job_validacion")
+        return None
+
+    #tiene que tener la forma que deja job_validacion
+    if not isinstance(resultado, dict) or not isinstance(resultado.get("solicitudes"), list):
+        logger.error(f"{ruta.name} no trae la lista de solicitudes, hay que volver a correr job_validacion")
+        return None
+
+    problemas = []
+    for numero, solicitud in enumerate(resultado["solicitudes"], start=1):
+        #cada fila tiene que decir en que forti y vdom se crea
+        if not isinstance(solicitud, dict):
+            problemas.append(f"la solicitud {numero} esta mal escrita")
+            continue
+        #se usa la fila del excel para que el mensaje se pueda buscar ahi
+        fila = solicitud.get("fila_excel", f"#{numero}")
+        faltan = [campo for campo in ("fortinet", "host", "vdom") if not solicitud.get(campo)]
+        faltan += [campo for campo in ("origenes", "destinos", "servicios") if campo not in solicitud]
+        if faltan:
+            problemas.append(f"a la fila {fila} le falta {', '.join(faltan)}")
+
+        #la expiracion se guardo como texto ("2026-12-31"), se vuelve a fecha
         if solicitud.get("expiracion"):
-            solicitud["expiracion"] = date.fromisoformat(solicitud["expiracion"][:10])
+            try:
+                solicitud["expiracion"] = date.fromisoformat(str(solicitud["expiracion"])[:10])
+            except ValueError:
+                problemas.append(f"la fila {fila} tiene expiracion invalida ({solicitud['expiracion']})")
+
+    #se muestran todos los problemas juntos para arreglarlos de una vez
+    if problemas:
+        for problema in problemas:
+            logger.error(f"{ruta.name}: {problema}")
+        return None
     return resultado
 
 def agrupar_por_vdom(solicitudes):
@@ -209,3 +241,7 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         logger.error("Creación interrumpida. Se puede volver a correr, lo ya creado se salta")
         sys.exit(3)
+    except Exception as error:
+        logger.error(f"Error inesperado ({type(error).__name__}): {error}")
+        logger.debug("Detalle del error", exc_info=True)
+        sys.exit(4)

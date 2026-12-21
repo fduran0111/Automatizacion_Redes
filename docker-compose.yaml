@@ -8,4 +8,4 @@ services:
       - ./entrada:/app/entrada
       - ./salida:/app/salida
       - ./logs:/app/logs
-      - .estructura_regla:/app/estructura_regla
+      - ./estructura_regla:/app/estructura_regla

@@ -83,7 +83,7 @@ def sincronizar_servicios(ruta=RUTA_SERVICIOS):
     with open(ruta, "w", encoding="utf-8") as archivo:
         archivo.write("{\n" + ",\n".join(lineas) + "\n}\n")
  
-    logger.info(f"[OK] {len(datos)} servicios guardados en {Path(ruta).name}")
+    logger.info(f"{len(datos)} servicios guardados del VDOM")
  
     return datos
  

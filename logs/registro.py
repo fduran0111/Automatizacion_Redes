@@ -11,7 +11,7 @@ CARPETA_LOGS = BASE / "logs"
 CARPETA_LOGS.mkdir(exist_ok=True)
 ARCHIVO_LOG = CARPETA_LOGS / "log.jsonl"
 #tamaño maximo de cada archivo de log, al llegar se guarda y se empieza uno nuevo
-MAX_BYTES_LOG = 5 * 1024 * 1024
+MAX_BYTES_LOG = 20 * 1024 * 1024
 #cuantos archivos guardados se mantienen, los mas viejos se borran
 RESPALDOS_LOG = 5
 FORMATO_NOMBRE = "%d-%m-%Y"

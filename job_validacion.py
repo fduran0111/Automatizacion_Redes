@@ -12,7 +12,7 @@ from forti.forti_api import ERRORES, configurar_forti
 from forti.reglas_forti import (revision_objetos, revisar_politicas, nombre_politica,
     obtener_nombres_politicas, quitar_filas_creadas)
 from reglas.servicios import sincronizar_servicios
-from forti.ubicacion import ubicacion_del_cliente, mapa_redes, elegir_vdom, ips_de_la_fila
+from forti.ubicacion import ubicacion_del_cliente, mapa_redes, elegir_vdom, ips_de_la_fila, ErrorInventario
 logger = logging.getLogger(__name__)
 
 
@@ -242,6 +242,9 @@ if __name__ == "__main__":
     try:
         main()
     except ErrorExcel as error:
+        logger.error(error)
+        sys.exit(1)
+    except ErrorInventario as error:
         logger.error(error)
         sys.exit(1)
     except ERRORES as error:

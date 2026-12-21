@@ -8,7 +8,7 @@ from datetime import date
 from config import CARPETA_VALIDACION
 from logs.registro import configurar_logs
 from excel.validacion import direcciones_unicas, servicios_nuevos_unicos
-from forti.forti_api import usar_vdom, obtener_horarios, enviar_horario, ERRORES, obtener_servicios, enviar_servicio,configurar_forti
+from forti.forti_api import obtener_horarios, enviar_horario, ERRORES, obtener_servicios, enviar_servicio,configurar_forti
 from forti.reglas_forti import (revision_objetos, crear_objetos_faltantes,
     obtener_nombres_politicas, quitar_filas_creadas, agrupar_solicitudes,
     mapear_objetos_por_ip, construir_reglas, crear_politicas, nombre_horario, agregar_servicios)
@@ -119,9 +119,6 @@ def crear_politicas_ciclo(solicitudes, objetos):
     #arma cada politica (calcula interfaces y omite las que no puede armar)
     reglas = construir_reglas(grupos, mapa, existentes)
     omitidas = len(grupos) - len(reglas)
-    if omitidas:
-        logger.warning(f"Se omitieron {omitidas} políticas, revisar el log")
-
     fallidas = crear_politicas(reglas)
     if fallidas or omitidas:
         logger.error(f"Políticas con problema: {fallidas} fallaron, {omitidas} omitidas")

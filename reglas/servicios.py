@@ -78,7 +78,8 @@ def sincronizar_servicios(ruta=RUTA_SERVICIOS):
         f"{json.dumps(entrada, ensure_ascii=False)}"
         for nombre, entrada in datos.items()
     ]
- 
+
+    Path(ruta).parent.mkdir(parents=True, exist_ok=True)
     with open(ruta, "w", encoding="utf-8") as archivo:
         archivo.write("{\n" + ",\n".join(lineas) + "\n}\n")
  

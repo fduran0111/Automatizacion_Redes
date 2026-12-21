@@ -5,10 +5,20 @@ from config import RUTA_CLIENTE
 
 ZONAS_INFRA = ("SONDA", "CGTI", "INTERNET")
 
+#errores del inventario (configuracion), no del excel del solicitante
+class ErrorInventario(Exception):
+    pass
+
 def ubicacion_del_cliente(cliente):
 
-    with open(RUTA_CLIENTE, encoding="utf-8") as archivo:
-        inventario = json.load(archivo)
+    #si el inventario no esta o esta vacio se avisa claro
+    try:
+        with open(RUTA_CLIENTE, encoding="utf-8") as archivo:
+            inventario = json.load(archivo)
+    except FileNotFoundError:
+        raise ErrorInventario(f"No existe {RUTA_CLIENTE.name}, hay que copiarlo en la carpeta datos") from None
+    except json.JSONDecodeError as error:
+        raise ErrorInventario(f"{RUTA_CLIENTE.name} esta vacio o mal escrito (linea {error.lineno})") from None
 
     buscado = cliente.strip().lower()
     clave_cliente= None
@@ -22,6 +32,8 @@ def ubicacion_del_cliente(cliente):
 
     informacion = []
     for fw, vdoms in inventario["clientes"][clave_cliente].items():
+        if fw not in inventario["firewalls"]:
+            raise ErrorInventario(f"El Forti {fw} del cliente {clave_cliente} no esta en firewalls del inventario")
         host = inventario["firewalls"][fw]
         for vdom in vdoms:
             clave = (fw, host, vdom)

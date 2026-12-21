@@ -206,9 +206,6 @@ if __name__ == "__main__":
     try:    
         configurar_logs()
         main()
-    except ErrorExcel as error:
-        logger.error(error)
-        sys.exit(1)
     except ErrorInventario as error:
         logger.error(error)
         sys.exit(1)

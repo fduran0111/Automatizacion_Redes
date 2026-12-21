@@ -1,11 +1,11 @@
+name: forti
 services:
   forti:
     build: .
     image: forti-auto
     env_file: .env 
     volumes:
-      - ${PWD}/entrada:/app/entrada:ro
-      - ${CARPETA_DATOS:-.}/salida:/app/salida
-      - ${CARPETA_DATOS:-.}/logs:/app/logs
-      - ${CARPETA_DATOS:-.}/datos:/app/datos
-      - ${PWD}/estructura_regla:/app/estructura_regla
+      - ./entrada:/app/entrada
+      - ./salida:/app/salida
+      - ./logs:/app/logs
+      - .estructura_regla:/app/estructura_regla

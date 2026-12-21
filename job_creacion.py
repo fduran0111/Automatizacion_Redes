@@ -2,17 +2,18 @@ import argparse
 import json
 import logging
 import sys
-import os
+import re
 from datetime import date
 
 from config import CARPETA_VALIDACION
 from logs.registro import configurar_logs
-from excel.validacion import direcciones_unicas, servicios_nuevos_unicos
+from excel.validacion import direcciones_unicas, servicios_nuevos_unicos, ErrorExcel
 from forti.forti_api import obtener_horarios, enviar_horario, ERRORES, obtener_servicios, enviar_servicio,configurar_forti
 from forti.reglas_forti import (revision_objetos, crear_objetos_faltantes,
     obtener_nombres_politicas, quitar_filas_creadas, agrupar_solicitudes,
     mapear_objetos_por_ip, construir_reglas, crear_politicas, nombre_horario, agregar_servicios)
 from reglas.servicios import sincronizar_servicios
+from forti.ubicacion import ErrorInventario
 logger = logging.getLogger(__name__)
 
 
@@ -175,7 +176,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--ticket", required=True)
     args = parser.parse_args()
-
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", args.ticket):
+        logger.error(f"Ticket '{args.ticket}' no valido: solo letras, numeros, - y _")
+        sys.exit(1)    
     resultado = leer_resultado(args.ticket)
     if not resultado:
         sys.exit(1)
@@ -200,12 +203,25 @@ def main():
     sys.exit(0)
     
 if __name__ == "__main__":
-    configurar_logs()
-    try:
+    try:    
+        configurar_logs()
         main()
+    except ErrorExcel as error:
+        logger.error(error)
+        sys.exit(1)
+    except ErrorInventario as error:
+        logger.error(error)
+        sys.exit(1)
     except ERRORES as error:
-        logger.error(f"El Forti no respondió o devolvió error, se detuvo la creación: {error}")
+        logger.error(f"El Forti no respondio o devolvio error, se detuvo la validacion: {error}")
         sys.exit(2)
     except KeyboardInterrupt:
-        logger.error("Creación interrumpida. Se puede volver a correr, lo ya creado se salta")
+        logger.error("Validacion interrumpida")
         sys.exit(3)
+    except (KeyError, json.JSONDecodeError) as error:
+        logger.error(f"El JSON de validacion esta incompleto o es de una version antigua ({error}), vuelve a correr la validacion del ticket")
+        sys.exit(1)
+    except Exception as error:
+        logger.error(f"Error inesperado ({type(error).__name__}): {error}")
+        logger.debug("Detalle del error", exc_info=True)
+        sys.exit(4)

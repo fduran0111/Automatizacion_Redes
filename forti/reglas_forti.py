@@ -628,7 +628,8 @@ def agregar_servicios(solicitudes):
                 logger.info(f"La politica {pid} ya tiene {solicitud['servicios']}")
                 continue
             lista_completa = politica["service"] + [{"name": s} for s in nuevos]
-            comentario = (politica.get("comments", "") + f" | +{','.join(nuevos)} Ticket: {solicitud.get('ticket')} F{solicitud['fila_excel']}")[:1023]
+            base = politica.get("comments", "").split(" | +")[0]
+            comentario = (base + f" | +{','.join(nuevos)} Ticket: {solicitud.get('ticket')} F{solicitud['fila_excel']}")[:1023]
             forti_api.actualizar_politica(pid, {"service": lista_completa, "comments": comentario})
             logger.info(f"El ticket: {solicitud["ticket"]}. añadio en la politica: {pid}. Antes: {actuales}. Nuevo: {nuevos}")
 

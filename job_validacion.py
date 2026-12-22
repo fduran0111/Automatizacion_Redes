@@ -4,8 +4,8 @@ import logging
 import sys
 import re
 
-from config import CARPETA_VALIDACION, CARPETA_SALIDA
-from logs.registro import configurar_logs
+from config import CARPETA_VALIDACION
+from logs.registro import configurar_logs, ID_EJECUCION
 from excel.validacion import (leer_cliente, CELDA_CLIENTE,
     leer_solicitudes,direcciones_unicas,leer_filas, ErrorExcel, revisar_excel, mostrar_servicios_faltantes)
 from excel.revision_excel import marcar_cliente, generar_excel
@@ -148,6 +148,7 @@ def registrar_resultados(solicitudes):
 
         # Resumen final en una sola línea
         logger.info(f"Fila {s['fila_excel']}: {s['estado']}")
+        logger.info(f"Solicitudes: {len(solicitudes)} | Validadas: {validadas} | Avisos: {avisos} | Por revisar: {por_revisar} | Con warnings: {con_warnings}")
         logger.debug(f"Fila {s['fila_excel']} | Origen: {s['origenes']} | Destino: {s['destinos']} | Servicios: {s['servicios']}")
 
     # Resumen de puertos que faltan en el Forti
@@ -156,6 +157,7 @@ def registrar_resultados(solicitudes):
 def guardar_resultado(ticket, excel, solicitudes, faltantes):
     resultado = {
         "ticket": ticket,
+        "ejecucion": ID_EJECUCION,      # la creacion sigue con este mismo id
         "excel": str(excel),
         "objetos_faltantes": faltantes,
         "solicitudes": solicitudes,     # cada fila trae su fortinet/host/vdom
@@ -166,6 +168,7 @@ def guardar_resultado(ticket, excel, solicitudes, faltantes):
         #default=str convierte las fechas de expiracion a texto
         json.dump(resultado, archivo, indent=2, ensure_ascii=False, default=str)
     return ruta
+
 
 def main():
     parser = argparse.ArgumentParser()

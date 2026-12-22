@@ -35,6 +35,9 @@ def ubicacion_del_cliente(cliente):
         if fw not in inventario["firewalls"]:
             raise ErrorInventario(f"El Forti {fw} del cliente {clave_cliente} no esta en firewalls del inventario")
         host = inventario["firewalls"][fw]
+        if not vdoms:      #no se conocen los VDOM, se le preguntan al Forti
+            forti_api.configurar_forti(fw, host, "root")
+            vdoms = forti_api.obtener_vdoms()
         for vdom in vdoms:
             clave = (fw, host, vdom)
             informacion.append(clave)
@@ -50,8 +53,8 @@ def redes_repetidas(mapa):
 
 def mapa_redes(ubicaciones):
     mapa = []
-    interfaz_a_zona = {}
     for fw,host,vdom in ubicaciones:
+        interfaz_a_zona = {}
         forti_api.configurar_forti(fw,host,vdom)
         resultado = forti_api.consultar_monitor("router/ipv4", {"vdom": vdom}).get("results", [])
         zonas = forti_api.consultar_cmdb("system/zone", {"vdom": vdom}).get("results", []) 
@@ -82,8 +85,9 @@ def ubicar_ip(ip,mapa,repetidas):
         red = ipaddress.ip_network(red)
         if not ip.subnet_of(red):
             continue
-        if vdom not in mejor or red.prefixlen > mejor[vdom][3].prefixlen:
-            mejor[vdom] = (fw,host,vdom,red,interfaz,zona)
+        clave = (fw, vdom)
+        if clave not in mejor or red.prefixlen > mejor[clave][3].prefixlen:
+            mejor[clave] = (fw,host,vdom,red,interfaz,zona)
 
     for fw,host,vdom,red,interfaz,zona in mejor.values():
         if es_infra(interfaz, red, zona, repetidas):

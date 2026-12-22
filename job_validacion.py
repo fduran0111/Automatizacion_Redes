@@ -129,20 +129,12 @@ def registrar_resultados(solicitudes):
     # Detalle de cada fila (queda en el log, una línea por fila)
     for s in solicitudes:
 
-        logger.info(
-            f"Fila {s['fila_excel']} -> {s['estado']} | Origen: {s['origenes']} "
-            f"| Destino: {s['destinos']} | Servicios: {s['servicios']}"
-        )
-
-        # errores y advertencias van al log, con la fila para saber de dónde vienen
+        # el detalle queda en el Excel revisado, en el log solo en debug
         for error in s["errores"]:
-            logger.warning(f"Fila {s['fila_excel']}: {error}")
+            logger.debug(f"Fila {s['fila_excel']}: {error}")
 
         for advertencia in s["advertencias"]:
-            if s["estado"] == "AVISO":
-                logger.info(f"Fila {s['fila_excel']} (aviso): {advertencia}")
-            else:
-                logger.warning(f"Fila {s['fila_excel']} (no se crea): {advertencia}")
+            logger.debug(f"Fila {s['fila_excel']} ({s['estado']}): {advertencia}")
 
         # Contadores
         if s["estado"] == "VALIDADA":
@@ -154,12 +146,9 @@ def registrar_resultados(solicitudes):
         else:
             por_revisar += 1
 
-    # Resumen final en una sola línea
-    total = len(solicitudes)
-    logger.info(
-        f"Solicitudes: {total} | Validadas: {validadas} | Avisos: {avisos} | Por revisar: {por_revisar} "
-        f"| Con warnings (no se crean): {con_warnings}"
-    )
+        # Resumen final en una sola línea
+        logger.info(f"Fila {s['fila_excel']}: {s['estado']}")
+        logger.debug(f"Fila {s['fila_excel']} | Origen: {s['origenes']} | Destino: {s['destinos']} | Servicios: {s['servicios']}")
 
     # Resumen de puertos que faltan en el Forti
     mostrar_servicios_faltantes(solicitudes)
@@ -178,20 +167,6 @@ def guardar_resultado(ticket, excel, solicitudes, faltantes):
         json.dump(resultado, archivo, indent=2, ensure_ascii=False, default=str)
     return ruta
 
-
-#vacia la carpeta salida antes de empezar (la carpeta se mantiene)
-def borrar_excel():
-    if not CARPETA_SALIDA.exists():
-        return
-    for archivo in CARPETA_SALIDA.iterdir():
-        if archivo.is_file():
-            try:
-                archivo.unlink()
-                logger.info(f"Se borro el Excel revisado antiguo: {archivo.name}")
-            except PermissionError:
-                logger.warning(f"No se pudo borrar {archivo.name}, esta abierto")
-
-
 def main():
     parser = argparse.ArgumentParser()
 
@@ -202,7 +177,6 @@ def main():
         logger.error(f"Ticket '{args.ticket}' no valido: solo letras, numeros, - y _")
         sys.exit(1)    
 
-    borrar_excel()
 
     revisar_excel(args.excel)
     logger.info(f"EXCEL: {args.excel}")

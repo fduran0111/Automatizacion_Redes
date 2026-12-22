@@ -352,7 +352,8 @@ def politica_que_atrapa(srcintf, ip_o, ip_d, protocolo, puerto):
     results = consultar_monitor("firewall/policy-lookup", _params(parametros)).get("results", {})
 
     if not results.get("success"):
-        logger.warning(f"el fortinet no pudo revisar la combinacion {ip_o} -> {ip_d}: {results}")
+        logger.warning("El Forti no pudo revisar una combinacion en el policy-lookup")
+        logger.debug(f"policy-lookup {ip_o} -> {ip_d}: {results}")
         return 0
     return results["policy_id"]
 

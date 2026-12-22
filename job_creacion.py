@@ -247,9 +247,6 @@ if __name__ == "__main__":
     except KeyboardInterrupt:
         logger.error("Validacion interrumpida")
         sys.exit(3)
-    except (KeyError, json.JSONDecodeError) as error:
-        logger.error(f"El JSON de validacion esta incompleto o es de una version antigua ({error}), vuelve a correr la validacion del ticket")
-        sys.exit(1)
     except Exception as error:
         logger.error(f"Error inesperado ({type(error).__name__}): {error}")
         logger.debug("Detalle del error", exc_info=True)

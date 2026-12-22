@@ -71,7 +71,7 @@ def asignar_interfaz(ips, texto, nombre_regla, fqdn):
         interfaces.add(interfaz)
     interfaces = sorted(interfaces)
 
-    logger.info(f"Interfaz {texto.capitalize()} ({', '.join(str(i) for i in ips)}): {', '.join(interfaces)}. Regla: {nombre_regla}")
+    logger.debug(f"Interfaz {texto.capitalize()} ({', '.join(str(i) for i in ips)}): {', '.join(interfaces)}. Regla: {nombre_regla}")
     return interfaces
 
 def a_zonas(interfaces, zonas):
@@ -195,10 +195,10 @@ def comparar_direcciones(dir_unicas,objetos):
         except ValueError:
             #sin punto es un nombre de objeto que ya no existe en el forti
             if "." not in direccion:
-                logger.warning(f"{direccion} -> NO EXISTE EN EL FORTI, revisar")
+                logger.debug(f"{direccion} -> NO EXISTE EN EL FORTI, revisar")
                 continue
             #con punto es un dominio que hay que crear
-            logger.info(f"{direccion} -> OBJETO FQDN FALTANTE")
+            logger.debug(f"{direccion} -> OBJETO FQDN FALTANTE")
             faltantes.append(clave)
             continue
  
@@ -206,7 +206,7 @@ def comparar_direcciones(dir_unicas,objetos):
             logger.warning(f"{direccion} -> Programa no soporta IPV6 por el momento")
             continue
  
-        logger.info(f"{direccion} -> OBJETO FALTANTE")
+        logger.debug(f"{direccion} -> OBJETO FALTANTE")
         faltantes.append(str(red))
    
  
@@ -235,7 +235,7 @@ def crear_objetos_faltantes(faltantes):
         objetos.append(objeto)
         #los de ip muestran su subnet, los fqdn su dominio
         valor = objeto.get("subnet") or objeto.get("fqdn")
-        logger.info(f"{objeto['name']} -> {valor}")
+        logger.debug(f"{objeto['name']} -> {valor}")
  
     if not objetos:
         logger.info("No hay objetos validos para crear")

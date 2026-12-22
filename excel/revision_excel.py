@@ -104,7 +104,7 @@ def revision_errores(solicitudes, hoja):
     for aux in solicitudes:
         fila = aux["fila_excel"]
         mensajes = []
-        if aux["estado"] == "VALIDADA" and aux.get("interfaces"):        
+        if aux["estado"] in ("VALIDADA", "AVISO") and aux.get("interfaces"):     
             mensajes.append(f"Regla en {aux.get('vdom')}: {aux['interfaces']}")
         for error in aux["errores"]:
             mensajes.append("ERROR: "+ error)

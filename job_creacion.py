@@ -6,7 +6,7 @@ import re
 from datetime import date
 
 from config import CARPETA_VALIDACION
-from logs.registro import configurar_logs
+from logs.registro import configurar_logs, usar_id_ejecucion
 from excel.validacion import direcciones_unicas, servicios_nuevos_unicos, ErrorExcel
 from forti.forti_api import obtener_horarios, enviar_horario, ERRORES, obtener_servicios, enviar_servicio,configurar_forti
 from forti.reglas_forti import (revision_objetos, crear_objetos_faltantes,
@@ -210,10 +210,12 @@ def main():
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9_-]+", args.ticket):
         logger.error(f"Ticket '{args.ticket}' no valido: solo letras, numeros, - y _")
-        sys.exit(1)    
+        sys.exit(1)
     resultado = leer_resultado(args.ticket)
     if not resultado:
         sys.exit(1)
+    #desde aqui los logs llevan el mismo id que la validacion
+    usar_id_ejecucion(resultado.get("ejecucion"))
 
     grupos = agrupar_por_vdom(resultado["solicitudes"])
     vdoms_con_error = []

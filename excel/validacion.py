@@ -8,7 +8,8 @@ from openpyxl.utils.exceptions import InvalidFileException
 from datetime import date, datetime
 from reglas.servicios import cargar_catalogo
 from config import CREAR_SERVICIOS
-from reglas.seguridad import cargar_puerto_seguridad, evaluar, ips_para_zona
+from reglas.seguridad import cargar_puerto_seguridad, evaluar, ips_para_zona, sentido_de
+
 
 logger = logging.getLogger(__name__)
 
@@ -339,7 +340,9 @@ def validar_solicitud(fila, origen, destino, puertos, fechas, catalogo, puerto_s
         servicios, catalogo.datos, puerto_seguridad)
     advertencias = advertencias + revisar_any(origenes, destinos)
     errores = errores_origen + errores_destino + errores_servicios + errores_seguridad + errores_iguales + errores_fecha
-
+        #seguridad dice si la fila va hacia Internet (para activar NAT al crear)
+    _, _, sentido = sentido_de(ips_para_zona(origenes, objetos), ips_para_zona(destinos, objetos))
+    hacia_internet = "hacia_internet" in sentido
 
     if errores:
         estado = "REVISAR"
@@ -360,6 +363,7 @@ def validar_solicitud(fila, origen, destino, puertos, fechas, catalogo, puerto_s
         "estado": estado,
         "errores": errores,
         "advertencias": advertencias,
+        "hacia_internet": hacia_internet,        
     }
 
 def servicio_faltante(protocolo, inicio, fin, catalogo, servicios, sin_servicio, errores):

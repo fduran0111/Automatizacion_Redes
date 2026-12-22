@@ -92,11 +92,11 @@ def ip_para_lookup(entrada, fqdns, nombre_a_fqdn, nombre_regla):
     valor = nombre_a_fqdn.get(entrada.strip(), entrada.strip())  # nombre de objeto -> IP o fqdn
     if es_ip(valor):
         return valor
-    ips = fqdns.get(valor, [])
-    if ips:
-        return ips[0]
-    logger.warning(f"{nombre_regla}: {entrada} no tiene IP (wildcard o sin resolver), no se pudo verificar")
-    return None
+    try:
+        red = ipaddress.ip_network(valor, strict=False)
+        return str(red[2]) if red.num_addresses > 2 else str(red[0])
+    except ValueError:
+        pass      #no es una red, sigue como fqdn
  
 # --------------------------------------------------
 # 2. OBJETOS
@@ -276,7 +276,8 @@ def agrupar_solicitudes(solicitudes):
                 "destinos": solicitud["destinos"],
                 "servicios": solicitud["servicios"],
                 "expiracion": solicitud.get("expiracion"),
-                "advertencias" : []
+                "advertencias" : [],
+                "hacia_internet": solicitud.get("hacia_internet", False),
             }
         #aqui si ya existe destinos y servicios en el grupo se salta el if ya que ya existe este grupo y toma el grupo de la solicitud anterior.
         grupo_actual = grupos[clave]
@@ -301,6 +302,7 @@ def agrupar_solicitudes(solicitudes):
             "estado": "VALIDADA",
             "errores": [],
             "advertencias": grupo["advertencias"],
+            "hacia_internet": grupo["hacia_internet"],
         }
         agrup_soli.append(soli)
     return agrup_soli
@@ -337,6 +339,8 @@ def politicas_gemelas(politicas, intf_origen, intf_destino, objs_origen, objs_de
     politic_gem = []
 
     for politica in politicas:
+        if politica["status"] == "disable":
+            continue
         if politica["action"] == "accept" and nombres(politica["srcintf"]) == set(intf_origen) and nombres(politica["dstintf"]) == set(intf_destino) and nombres(politica["srcaddr"]) == set(objs_origen) and nombres(politica["dstaddr"]) == set(objs_destino):
             id_policy = politica["policyid"]
             politic_gem.append(politica)
@@ -364,7 +368,7 @@ def nombre_horario(fecha):
         return "always"
     return "EXP_" + fecha.strftime("%Y%m%d")
  
-def comando_reglas(solicitud, mapa_objetos, origen, destino):
+def comando_reglas(solicitud, mapa_objetos, origen, destino, nat=False):
  
     return {
         "name": nombre_politica(solicitud),
@@ -379,7 +383,7 @@ def comando_reglas(solicitud, mapa_objetos, origen, destino):
         "service": [{"name": nombre} for nombre in solicitud["servicios"]],
         "action": "accept",
         "schedule": nombre_horario(solicitud.get("expiracion")),
-        "nat": "disable",
+        "nat": "enable" if nat else "disable",
         "logtraffic": "all",
         "status": "enable",
         "comments": f"Ticket: {solicitud.get('ticket', 'SIN_TICKET')} | Filas Excel: {solicitud['fila_excel']} | Creado mediante automatizacion"[:1023] 
@@ -461,6 +465,18 @@ def preparar_lookup(solicitudes):
         "acciones": {p["policyid"]: p["action"] for p in forti_api.obtener_politicas()},
     }
 
+def interfaz_internet():
+    """Interfaz por donde el VDOM sale a Internet, o None."""
+    try:
+        interfaz, _ = forti_api.obtener_interfaces("8.8.8.8")
+    except (KeyError, TypeError):
+        return None      #el VDOM no tiene ruta default
+    return interfaz
+
+def necesita_nat(destino_inter):
+    salida = interfaz_internet()
+    return salida is not None and destino_inter == [salida]
+
 def interfaces_de(solicitud, nombre_regla, fqdns):
     """Devuelve (origen_inter, destino_inter, motivo). Si motivo no es None, la fila no sirve."""
     try:
@@ -493,13 +509,15 @@ def revisar_lookup(solicitud, origen_inter, nombre_regla, contexto):
 
     atrapados = []
     for ip_o in ips_origen:
+        #cada ip se revisa entrando por su propia interfaz
+        interfaz_o, _ = forti_api.obtener_interfaces(ip_o)
         for ip_d in ips_destino:
             for servicio in solicitud["servicios"]:
                 par = primer_puerto(servicio, contexto["catalogo"])
                 if par:
                     protocolo, puerto = par
                     atrapados.append(forti_api.politica_que_atrapa(
-                        origen_inter[0], ip_o, ip_d, protocolo, puerto))
+                        interfaz_o, ip_o, ip_d, protocolo, puerto))
 
     # 1. Si algo de lo verificado cae en un deny, se omite siempre
     denegadas = sorted({pid for pid in atrapados if contexto["acciones"].get(pid) == "deny"})
@@ -544,8 +562,13 @@ def construir_reglas(solicitudes, mapa_objetos, existentes):
             logger.info(f"{nombre_regla}: ya permitida por política(s) {ya_permitida}, se omite")
             continue
 
+        #NAT solo si seguridad dice Internet y el Forti confirma que sale por la default
+        nat = solicitud.get("hacia_internet", False) and necesita_nat(destino_inter)
+        if nat:
+            logger.info(f"{nombre_regla}: sale a Internet por {destino_inter[0]}, NAT activado")
+
         try:
-            reglas.append(comando_reglas(solicitud, mapa_objetos, a_zonas(origen_inter, zonas), a_zonas(destino_inter, zonas)))
+            reglas.append(comando_reglas(solicitud, mapa_objetos, a_zonas(origen_inter, zonas), a_zonas(destino_inter, zonas), nat))
         except (ValueError, KeyError, TypeError) as error:
             logger.warning(f"Fila {solicitud.get('fila_excel', '?')}: {error}")
 

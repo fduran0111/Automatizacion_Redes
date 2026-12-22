@@ -92,6 +92,15 @@ def validar_dominio(texto):
     #la ultima (com, cl, net) solo letras: asi "10.1.1" no pasa como dominio
     return partes[-1].isalpha()
 
+#quita http://, la ruta, el puerto y la / final: el forti solo usa el dominio
+def limpiar_url(candidato):
+    texto = re.sub(r"^[a-z]+://", "", candidato, flags=re.IGNORECASE).rstrip("/")
+    dominio = re.split(r"[/:?#]", texto)[0]
+    #solo se corta si lo que queda es un dominio, asi una red 10.0.0.0/24 no se toca
+    if validar_dominio(dominio):
+        return dominio
+    return texto
+
 #pide al forti los objetos y grupos de direccion, una sola vez
 def cargar_objetos():
     objetos = {}
@@ -211,7 +220,10 @@ def validar_direcciones(valor, tipo, objetos):
     direccion_0 = []
     i = 0
     while i < len(candidatos):
-        candidato = candidatos[i]
+        candidato = limpiar_url(candidatos[i])
+        #si se corto una url queda registro de lo que pidieron y lo que se uso
+        if candidato != candidatos[i].rstrip("/"):
+            logger.info(f"{tipo}: {candidatos[i]} se uso como {candidato}")
         try:
             if str(candidato).startswith("0."):
                 direccion_0.append(candidato)

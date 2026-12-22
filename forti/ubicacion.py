@@ -1,13 +1,21 @@
 import json
 import ipaddress
+import difflib
+import unicodedata
 from forti import forti_api
 from config import RUTA_CLIENTE
 
 ZONAS_INFRA = ("SONDA", "CGTI", "INTERNET")
+PARECIDO_MINIMO = 0.75
 
 #errores del inventario (configuracion), no del excel del solicitante
 class ErrorInventario(Exception):
     pass
+
+#deja el nombre comparable: sin tildes, mayusculas, espacios ni signos
+def normalizar_nombre(texto):
+    sin_tildes = unicodedata.normalize("NFKD", str(texto)).encode("ascii", "ignore").decode()
+    return "".join(letra for letra in sin_tildes.lower() if letra.isalnum())
 
 def ubicacion_del_cliente(cliente):
 
@@ -20,14 +28,17 @@ def ubicacion_del_cliente(cliente):
     except json.JSONDecodeError as error:
         raise ErrorInventario(f"{RUTA_CLIENTE.name} esta vacio o mal escrito (linea {error.lineno})") from None
 
-    buscado = cliente.strip().lower()
-    clave_cliente= None
+    buscado = normalizar_nombre(cliente)
+    #nombre normalizado -> nombre como esta en el inventario
+    por_nombre = {normalizar_nombre(nombre): nombre for nombre in inventario["clientes"]}
+    clave_cliente = por_nombre.get(buscado)
 
-    for nombre in inventario["clientes"]:
-        if nombre.strip().lower() == buscado:
-            clave_cliente = nombre
-            break
     if clave_cliente is None:
+        #si se parece a alguno se sugiere, pero no se elige solo
+        parecidos = difflib.get_close_matches(buscado, por_nombre, n=3, cutoff=PARECIDO_MINIMO)
+        if parecidos:
+            sugerencias = ", ".join(por_nombre[p] for p in parecidos)
+            raise ValueError(f"Cliente no se encontro en el inventario, ¿quisiste decir {sugerencias}?")
         raise ValueError("Cliente no se encontro en el inventario")
 
     informacion = []

@@ -515,7 +515,7 @@ def direcciones_unicas(solicitudes):
     for aux in solicitudes:
 
         # Solo las validadas: no tiene sentido crear objetos para filas en REVISAR
-        if aux["estado"] != "VALIDADA":
+        if aux["estado"] != "VALIDADA" and aux.get("accion") != "ampliar_politica":
             continue
 
         direcciones.update(aux["origenes"])
@@ -523,7 +523,7 @@ def direcciones_unicas(solicitudes):
 
     return sorted(direcciones)
 
-def servicios_nuevos_unicos(solicitudes):
+def ampliar_politica(solicitudes):
     """Servicios que hay que crear en el Forti (solo de filas validadas), sin repetir."""
     nuevos = {}
     for aux in solicitudes:

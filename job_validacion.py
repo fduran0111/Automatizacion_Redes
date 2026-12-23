@@ -7,11 +7,11 @@ import re
 from config import CARPETA_VALIDACION
 from logs.registro import configurar_logs, ID_EJECUCION
 from excel.validacion import (leer_cliente, CELDA_CLIENTE,
-    leer_solicitudes,direcciones_unicas,leer_filas, ErrorExcel, revisar_excel, mostrar_servicios_faltantes)
+    leer_solicitudes,direcciones_unicas,leer_filas, ErrorExcel, revisar_excel, mostrar_servicios_faltantes,)
 from excel.revision_excel import marcar_cliente, generar_excel
 from forti.forti_api import ERRORES, configurar_forti 
 from forti.reglas_forti import (revision_objetos, revisar_politicas, nombre_politica,
-    obtener_nombres_politicas, quitar_filas_creadas)
+    obtener_nombres_politicas, quitar_filas_creadas, CAMPO_A_FILA)
 from reglas.servicios import sincronizar_servicios
 from forti.ubicacion import ubicacion_del_cliente, mapa_redes, elegir_vdom, ips_de_la_fila, ErrorInventario
 logger = logging.getLogger(__name__)
@@ -41,8 +41,10 @@ def validar_grupo(excel, ticket, ubicacion, filas):
         for solicitud in revisables:
             nombre = nombre_politica(solicitud)
             if nombre in ampliables:
-                solicitud["accion"] = "agregar_servicio"
+                solicitud["accion"] = "ampliar_politica"
                 solicitud["policyid"] = ampliables[nombre]["policyid"]
+                solicitud["campo_ampliar"] = ampliables[nombre]["campo"]
+                solicitud["intf_ampliar"] = ampliables[nombre]["interfaces"]                
     registrar_resultados(solicitudes)
     return solicitudes, faltantes
 
@@ -99,7 +101,10 @@ def marcar_politicas(solicitudes, problemas, permitidas, ampliables):
             if solicitud["estado"] == "VALIDADA":
                 solicitud["estado"] = "AVISO"
         elif nombre in ampliables:
-            solicitud["advertencias"].append(f"Politica: Se le agregara {solicitud["servicios"]} a politica: [{ampliables[nombre]["policyid"]}]")
+            campo = ampliables[nombre]["campo"]
+            texto = {"srcaddr": "el origen", "dstaddr": "el destino", "service": "el servicio"}[campo]
+            valores = solicitud[CAMPO_A_FILA[campo]]
+            solicitud["advertencias"].append(f"Política: se agregará {texto} {valores} a la política [{ampliables[nombre]['policyid']}]")
             if solicitud["estado"] == "VALIDADA":
                 solicitud["estado"] = "AVISO"
             

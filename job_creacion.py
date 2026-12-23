@@ -7,11 +7,11 @@ from datetime import date
 
 from config import CARPETA_VALIDACION
 from logs.registro import configurar_logs, usar_id_ejecucion
-from excel.validacion import direcciones_unicas, servicios_nuevos_unicos, ErrorExcel
+from excel.validacion import direcciones_unicas, ampliar_politica
 from forti.forti_api import obtener_horarios, enviar_horario, ERRORES, obtener_servicios, enviar_servicio,configurar_forti
 from forti.reglas_forti import (revision_objetos, crear_objetos_faltantes,
     obtener_nombres_politicas, quitar_filas_creadas, agrupar_solicitudes,
-    mapear_objetos_por_ip, construir_reglas, crear_politicas, nombre_horario, agregar_servicios)
+    mapear_objetos_por_ip, construir_reglas, crear_politicas, nombre_horario, ampliar_politicas)
 from reglas.servicios import sincronizar_servicios
 from forti.ubicacion import ErrorInventario
 logger = logging.getLogger(__name__)
@@ -39,7 +39,7 @@ def crear_objetos(solicitudes):
 
 def crear_servicios(solicitudes):
     """Crea los servicios custom que pidio el Excel y no existian (TCP_5000, TCP_5000_5080...)."""
-    nuevos = servicios_nuevos_unicos(solicitudes)
+    nuevos = ampliar_politica(solicitudes)
     if not nuevos:
         logger.info("No hay servicios nuevos para crear")
         return True
@@ -198,7 +198,7 @@ def crear_en_vdom(ubicacion, solicitudes):
         return False
     if not crear_politicas_ciclo(solicitudes, objetos):
         return False
-    if agregar_servicios(solicitudes) > 0:
+    if ampliar_politicas(solicitudes, objetos) > 0:
         return False
     return True
 

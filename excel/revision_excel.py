@@ -57,10 +57,16 @@ def marcar_celdas_error(solicitudes, hoja):
                 celda.fill = AMARILLO
                 comentario_revision(celda, "WARNING: " + warning)
 
+        #ticket en uso: el problema es de toda la fila, se pintan origen, destino, puertos y fecha
+        if aux.get("ticket_en_uso"):
+            for columna in columnas.values():
+                hoja.cell(fila, columna).fill = ROJO
+
         for error in aux["errores"]:
             celda = hoja.cell(fila, columna_del_error(error, columnas))
             celda.fill = ROJO
             comentario_revision(celda, "ERROR: " + error)
+            
 def aplicar_bordes(hoja, fila_inicio, fila_fin):
     for fila in range(fila_inicio, fila_fin + 1):  
         for columna in (14, 15):                        

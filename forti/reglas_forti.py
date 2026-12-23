@@ -627,6 +627,8 @@ def revisar_politicas(solicitudes):
     ampliables = {}
     problemas = {}    # nombre_regla -> motivo
     permitidas = {}   # nombre_regla -> ids de politicas que ya lo permiten
+    #politica -> campo que ya le amplia otra fila de este mismo ticket
+    ampliando = {}
 
     for solicitud in solicitudes:
         nombre_regla = nombre_politica(solicitud)
@@ -649,8 +651,22 @@ def revisar_politicas(solicitudes):
             nat = solicitud.get("hacia_internet", False) and necesita_nat(destino_inter)
             candidatas = politicas_ampliables(politicas, a_zonas(origen_inter, zonas), a_zonas(destino_inter, zonas),
                                               objs_o, objs_d, solicitud["servicios"], horario, nat)
+            #si otra fila ya amplia esa politica en OTRO campo no se usa:
+            #crecer en dos campos abre combinaciones que nadie pidio
+            libres = []
+            for politica, campo in candidatas:
+                campo_tomado = ampliando.get(politica["policyid"])
+                if campo_tomado and campo_tomado != campo:
+                    logger.info(f"{nombre_regla}: la politica {politica['policyid']} ya se amplia en "
+                                f"{campo_tomado} por otra fila, se crea una politica nueva")
+                    continue
+                libres.append((politica, campo))
+            candidatas = libres
+
             if len(candidatas) == 1:
                 politica, campo = candidatas[0]
+                #queda anotado para las filas que vienen
+                ampliando[politica["policyid"]] = campo
                 intf = a_zonas(origen_inter, zonas) if campo == "srcaddr" else a_zonas(destino_inter, zonas)
                 ampliables[nombre_regla] = {"policyid": politica["policyid"], "name": politica["name"],
                                             "campo": campo, "interfaces": intf}

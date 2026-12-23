@@ -528,7 +528,7 @@ def ampliar_politica(solicitudes):
     nuevos = {}
     for aux in solicitudes:
         # igual que los objetos: las filas en REVISAR o ya permitidas (AVISO) no crean nada
-        if aux["estado"] != "VALIDADA" and aux.get("accion") != "agregar_servicio":
+        if aux["estado"] != "VALIDADA" and aux.get("accion") != "ampliar_politica":
             continue
         for servicio in aux.get("servicios_nuevos", []):
             nuevos[servicio["name"]] = servicio

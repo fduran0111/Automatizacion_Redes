@@ -83,12 +83,18 @@ def agrupar_filas_por_vdom(excel, mapa):
     return grupos, con_error
 
 
+#ticket que lleva el nombre de una politica: "INC123-F4-5" -> "INC123", "RF-6809045" -> "RF-6809045"
+def ticket_del_nombre(nombre):
+    return re.sub(r"-F\d+(-\d+)*$", "", str(nombre).strip()).upper()
+
+
 def marcar_politicas(solicitudes, problemas, permitidas, ampliables):
     """Pasa al Excel lo que encontro revisar_politicas (deny, interfaz, ya permitida, ya creada)."""
-    #politicas del forti creadas con este mismo ticket (cualquier fila, aunque esten deshabilitadas)
+    #politicas del forti con este mismo ticket, tengan o no la fila (aunque esten deshabilitadas)
     existentes = obtener_nombres_politicas()
     ticket = solicitudes[0]["ticket"]
-    en_uso = sorted(n for n in (existentes or {}).get("nombres", []) if n and n.startswith(f"{ticket}-F"))
+    en_uso = sorted(n for n in (existentes or {}).get("nombres", [])
+                    if n and ticket_del_nombre(n) == ticket.strip().upper())
 
     for solicitud in solicitudes:
         nombre = nombre_politica(solicitud)

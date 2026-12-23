@@ -12,6 +12,8 @@ REDES_PRIVADAS = [
     ipaddress.ip_network("172.16.0.0/12"),
     ipaddress.ip_network("192.168.0.0/16"),
 ]
+CAMPO_A_FILA = {"srcaddr": "origenes", "dstaddr": "destinos", "service": "servicios"}
+INTF_DEL_CAMPO = {"srcaddr": "srcintf", "dstaddr": "dstintf"}
 _MAPA_OBJETOS = None
 
 # --------------------------------------------------
@@ -88,7 +90,7 @@ def primer_puerto(servicio, catalogo):
     return None
 
 def ip_para_lookup(entrada, fqdns, nombre_a_fqdn, nombre_regla):
-    """La IP tal cual, o la primera IP que resolvió el Forti. None si no se puede."""
+    """La IP tal cual, una IP de la red, o la primera que resolvió el Forti. None si no se puede."""
     valor = nombre_a_fqdn.get(entrada.strip(), entrada.strip())  # nombre de objeto -> IP o fqdn
     if es_ip(valor):
         return valor
@@ -97,6 +99,11 @@ def ip_para_lookup(entrada, fqdns, nombre_a_fqdn, nombre_regla):
         return str(red[2]) if red.num_addresses > 2 else str(red[0])
     except ValueError:
         pass      #no es una red, sigue como fqdn
+    ips = fqdns.get(valor, [])
+    if ips:
+        return ips[0]
+    logger.warning(f"{nombre_regla}: {entrada} no tiene IP (wildcard o sin resolver), no se pudo verificar")
+    return None
  
 # --------------------------------------------------
 # 2. OBJETOS
@@ -335,16 +342,49 @@ def nombres(lista_forti):
 
     return (list_name)
 
-def politicas_gemelas(politicas, intf_origen, intf_destino, objs_origen, objs_destino):
-    politic_gem = []
+def campo_distinto(politica, objs_origen, objs_destino, servicios):
+    """Si la politica se diferencia de la fila en UN solo campo, devuelve ese campo. Si no, None."""
+    fila = {"srcaddr": set(objs_origen), "dstaddr": set(objs_destino), "service": set(servicios)}
+    distintos = [campo for campo in fila if nombres(politica[campo]) != fila[campo]]
+    if len(distintos) == 1:
+        return distintos[0]
+    return None
 
+def politicas_ampliables(politicas, intf_origen, intf_destino, objs_origen, objs_destino, servicios, horario, nat):
+    """Politicas accept y activas, mismo horario y NAT, que difieren en un solo campo -> [(politica, campo)]"""
+    encontradas = []
+    fila_intf = {"srcintf": set(intf_origen), "dstintf": set(intf_destino)}
     for politica in politicas:
-        if politica["status"] == "disable":
+        if politica["status"] == "disable" or politica["action"] != "accept":
             continue
-        if politica["action"] == "accept" and nombres(politica["srcintf"]) == set(intf_origen) and nombres(politica["dstintf"]) == set(intf_destino) and nombres(politica["srcaddr"]) == set(objs_origen) and nombres(politica["dstaddr"]) == set(objs_destino):
-            id_policy = politica["policyid"]
-            politic_gem.append(politica)
-    return politic_gem
+        if politica.get("schedule") != horario or (politica.get("nat") == "enable") != nat:
+            continue
+        campo = campo_distinto(politica, objs_origen, objs_destino, servicios)
+        if campo is None:
+            continue
+        #la interfaz del lado que crece puede ser nueva (se agrega), la del otro lado tiene que estar
+        lado_que_crece = INTF_DEL_CAMPO.get(campo)
+        calza = True
+        for lado in ("srcintf", "dstintf"):
+            if lado != lado_que_crece and not fila_intf[lado] <= nombres(politica[lado]):
+                calza = False
+        if calza:
+            encontradas.append((politica, campo))
+    return encontradas
+
+def nombres_o_futuros(direcciones, mapa):
+    """Nombre del objeto en el Forti, o el que va a tener cuando se cree (HOST_x / NET_x)."""
+    lista = []
+    for direccion in direcciones:
+        nombre = mapa.get(clave_direccion(direccion))
+        if nombre is None:
+            try:
+                objeto, _ = construir_objeto(direccion)
+                nombre = objeto["name"] if objeto else direccion
+            except ValueError:      # fqdn que no existe (igual queda en REVISAR)
+                nombre = direccion
+        lista.append(nombre)
+    return lista
 def nombres_objetos(direcciones, mapa_objetos, tipo):
  
     nombres = []
@@ -508,6 +548,7 @@ def revisar_lookup(solicitud, origen_inter, nombre_regla, contexto):
                      or len(ips_destino) < len(solicitud["destinos"]))
 
     atrapados = []
+    cubre = {} 
     for ip_o in ips_origen:
         #cada ip se revisa entrando por su propia interfaz
         interfaz_o, _ = forti_api.obtener_interfaces(ip_o)
@@ -516,8 +557,10 @@ def revisar_lookup(solicitud, origen_inter, nombre_regla, contexto):
                 par = primer_puerto(servicio, contexto["catalogo"])
                 if par:
                     protocolo, puerto = par
-                    atrapados.append(forti_api.politica_que_atrapa(
-                        interfaz_o, ip_o, ip_d, protocolo, puerto))
+                    pid = forti_api.politica_que_atrapa(
+                        interfaz_o, ip_o, ip_d, protocolo, puerto)
+                    atrapados.append(pid)
+                    cubre.setdefault(pid, set()).add(ip_d)
 
     # 1. Si algo de lo verificado cae en un deny, se omite siempre
     denegadas = sorted({pid for pid in atrapados if contexto["acciones"].get(pid) == "deny"})
@@ -525,7 +568,8 @@ def revisar_lookup(solicitud, origen_inter, nombre_regla, contexto):
     # 2. Si todo está verificado y ya permitido, no hace falta crearla
     ya_permitida = None
     if not sin_verificar and atrapados and all(pid != 0 for pid in atrapados):
-        ya_permitida = sorted(set(atrapados))
+        ya_permitida = " | ".join(
+            f"{pid} ({', '.join(sorted(cubre[pid]))})" for pid in sorted(cubre))
     return denegadas, ya_permitida
 
 def construir_reglas(solicitudes, mapa_objetos, existentes):
@@ -598,19 +642,21 @@ def revisar_politicas(solicitudes):
             problemas[nombre_regla] = f"bloqueada por política(s) deny {denegadas}"
         elif ya_permitida:
             permitidas[nombre_regla] = ya_permitida
-        else: 
-            try: 
-                objs_o = [o["name"] for o in nombres_objetos(solicitud["origenes"], mapa, "origen")]
-                objs_d = [d["name"] for d in nombres_objetos(solicitud["destinos"], mapa, "destino")]
-            except ValueError:
-                continue
-            gemelas = politicas_gemelas(politicas, a_zonas(origen_inter, zonas), a_zonas(destino_inter, zonas), objs_o, objs_d)
-
-            if len(gemelas) == 1:
-                ampliables[nombre_regla] = {"policyid": gemelas[0]["policyid"], "name": gemelas[0]["name"]}
-            elif len(gemelas) > 1:
-                ids = [g["policyid"] for g in gemelas]
-                problemas[nombre_regla] = f"Hay {len(gemelas)} iguales [{ids}], revisar manualmente]"
+        else:
+            objs_o = nombres_o_futuros(solicitud["origenes"], mapa)
+            objs_d = nombres_o_futuros(solicitud["destinos"], mapa)
+            horario = nombre_horario(solicitud.get("expiracion"))
+            nat = solicitud.get("hacia_internet", False) and necesita_nat(destino_inter)
+            candidatas = politicas_ampliables(politicas, a_zonas(origen_inter, zonas), a_zonas(destino_inter, zonas),
+                                              objs_o, objs_d, solicitud["servicios"], horario, nat)
+            if len(candidatas) == 1:
+                politica, campo = candidatas[0]
+                intf = a_zonas(origen_inter, zonas) if campo == "srcaddr" else a_zonas(destino_inter, zonas)
+                ampliables[nombre_regla] = {"policyid": politica["policyid"], "name": politica["name"],
+                                            "campo": campo, "interfaces": intf}
+            elif len(candidatas) > 1:
+                ids = [p["policyid"] for p, _ in candidatas]
+                problemas[nombre_regla] = f"Hay {len(candidatas)} políticas que se podrían ampliar {ids}, revisar manualmente"
     return problemas, permitidas, ampliables
 
 
@@ -633,31 +679,40 @@ def crear_politicas(reglas):
 
     return fallidas
 
-def agregar_servicios(solicitudes):
-
+def ampliar_politicas(solicitudes, objetos):
+    #Agrega a una politica existente el origen, destino o servicio que le falta. Devuelve cuantas fallaron.
+    mapa = mapear_objetos_por_ip(objetos)
     fallidas = 0
-    
     for solicitud in solicitudes:
-        
-        if solicitud.get("accion") != "agregar_servicio":
+        if solicitud.get("accion") != "ampliar_politica":
             continue
         pid = solicitud["policyid"]
+        campo = solicitud["campo_ampliar"]
         try:
+            if campo == "service":
+                pedidos = solicitud["servicios"]
+            else:
+                pedidos = [o["name"] for o in nombres_objetos(solicitud[CAMPO_A_FILA[campo]], mapa, campo)]
             politica = forti_api.obtener_politicaid(pid)
-            actuales = nombres(politica["service"])
-
-            nuevos = [ s for s in solicitud["servicios"] if s not in actuales]
+            actuales = nombres(politica[campo])
+            nuevos = [n for n in pedidos if n not in actuales]
             if not nuevos:
-                logger.info(f"La politica {pid} ya tiene {solicitud['servicios']}")
+                logger.info(f"La politica {pid} ya tiene {pedidos} en {campo}")
                 continue
-            lista_completa = politica["service"] + [{"name": s} for s in nuevos]
+            lista_completa = politica[campo] + [{"name": n} for n in nuevos]
             base = politica.get("comments", "").split(" | +")[0]
             comentario = (base + f" | +{','.join(nuevos)} Ticket: {solicitud.get('ticket')} F{solicitud['fila_excel']}")[:1023]
-            forti_api.actualizar_politica(pid, {"service": lista_completa, "comments": comentario})
-            logger.info(f"El ticket: {solicitud["ticket"]}. añadio en la politica: {pid}. Antes: {actuales}. Nuevo: {nuevos}")
-
-        except ERRORES_API as error:
-            logger.error(f"No se pudo agregar servicio a la politica {pid}: {error}")
+            cambios = {campo: lista_completa, "comments": comentario}
+            lado = INTF_DEL_CAMPO.get(campo)
+            if lado:
+                faltan = [i for i in solicitud.get("intf_ampliar", []) if i not in nombres(politica[lado])]
+                if faltan:
+                    cambios[lado] = politica[lado] + [{"name": i} for i in faltan]
+                    logger.info(f"Politica {pid}: se agrega la interfaz {faltan}")
+            forti_api.actualizar_politica(pid, cambios)
+            logger.info(f"Ticket {solicitud['ticket']}: politica {pid} {campo}. Antes: {sorted(actuales)}. Nuevo: {nuevos}")
+        except (*ERRORES_API, ValueError) as error:
+            logger.error(f"No se pudo ampliar la politica {pid}: {error}")
             fallidas += 1
     return fallidas
 # --------------------------------------------------

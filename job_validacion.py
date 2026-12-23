@@ -11,7 +11,7 @@ from excel.validacion import (leer_cliente, CELDA_CLIENTE,
 from excel.revision_excel import marcar_cliente, generar_excel
 from forti.forti_api import ERRORES, configurar_forti 
 from forti.reglas_forti import (revision_objetos, revisar_politicas, nombre_politica,
-    obtener_nombres_politicas, quitar_filas_creadas, CAMPO_A_FILA)
+    obtener_nombres_politicas, CAMPO_A_FILA)
 from reglas.servicios import sincronizar_servicios
 from forti.ubicacion import ubicacion_del_cliente, mapa_redes, elegir_vdom, ips_de_la_fila, ErrorInventario
 logger = logging.getLogger(__name__)
@@ -85,17 +85,23 @@ def agrupar_filas_por_vdom(excel, mapa):
 
 def marcar_politicas(solicitudes, problemas, permitidas, ampliables):
     """Pasa al Excel lo que encontro revisar_politicas (deny, interfaz, ya permitida, ya creada)."""
-    #filas que ya tienen su politica FILA-x en el forti (aunque este deshabilitada)
+    #politicas del forti creadas con este mismo ticket (cualquier fila, aunque esten deshabilitadas)
     existentes = obtener_nombres_politicas()
-    pendientes = quitar_filas_creadas(solicitudes, existentes) if existentes else solicitudes
+    ticket = solicitudes[0]["ticket"]
+    en_uso = sorted(n for n in (existentes or {}).get("nombres", []) if n and n.startswith(f"{ticket}-F"))
 
     for solicitud in solicitudes:
         nombre = nombre_politica(solicitud)
-        if nombre in problemas:
+        if en_uso:
+            #el ticket ya se uso antes: no se crea nada y se pide otro ticket
+            solicitud["errores"].append(f"Política: el ticket {ticket} ya está en uso "
+                                        f"({', '.join(en_uso)} ya existe en el Forti), usar otro ticket")
+            solicitud["estado"] = "REVISAR"
+            #el excel revisado pinta toda la fila, no es un error de una sola celda
+            solicitud["ticket_en_uso"] = True
+        elif nombre in problemas:
             solicitud["errores"].append(f"Política: {problemas[nombre]}")
             solicitud["estado"] = "REVISAR"
-        elif solicitud not in pendientes:
-            solicitud["advertencias"].append(f"Política: {nombre} ya existe en el Forti, no se crea")
         elif nombre in permitidas:
             solicitud["advertencias"].append(f"Política: ya permitida por política(s) {permitidas[nombre]}, no se crea")
             if solicitud["estado"] == "VALIDADA":

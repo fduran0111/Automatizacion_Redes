@@ -609,7 +609,7 @@ def construir_reglas(solicitudes, mapa_objetos, existentes):
         #NAT solo si seguridad dice Internet y el Forti confirma que sale por la default
         nat = solicitud.get("hacia_internet", False) and necesita_nat(destino_inter)
         if nat:
-            logger.info(f"{nombre_regla}: sale a Internet por {destino_inter[0]}, NAT activado")
+            logger.debug(f"{nombre_regla}: sale a Internet por {destino_inter[0]}, NAT activado")
 
         try:
             reglas.append(comando_reglas(solicitud, mapa_objetos, a_zonas(origen_inter, zonas), a_zonas(destino_inter, zonas), nat))
@@ -619,7 +619,7 @@ def construir_reglas(solicitudes, mapa_objetos, existentes):
     return reglas
 
 def revisar_politicas(solicitudes):
-    """Sin crear nada: qué filas no se pueden crear y cuáles ya están permitidas."""
+  
     contexto = preparar_lookup(solicitudes)
     zonas = forti_api.obtener_zonas()
     politicas = forti_api.obtener_politicas()

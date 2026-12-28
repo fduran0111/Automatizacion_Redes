@@ -18,10 +18,10 @@ logger = logging.getLogger(__name__)
 
 
 def validar_grupo(excel, ticket, ubicacion, filas):
-    """Valida las filas de UN VDOM, conectado a ese VDOM."""
+   
     fw, host, vdom = ubicacion
     configurar_forti(fw, host, vdom)
-    logger.info(f"Validando filas {[f[0] for f in filas]} en {fw}/{vdom}")    
+    logger.info(f"Filas {[f[0] for f in filas]} se trabajaran en el VDOM {vdom} ({fw})") 
     sincronizar_servicios()                  # puerto.json de este VDOM
 
     solicitudes = leer_solicitudes(excel, filas)
@@ -63,7 +63,7 @@ def validar_cliente(excel, ticket):
         logger.error(f"{error}. Excel: {salida}")
         return None
 
-    logger.info(f"Cliente {cliente} en {len(ubicaciones)} VDOM: {[u[2] for u in ubicaciones]}")
+    logger.info(f"Cliente {cliente}: se busca en {len(ubicaciones)} VDOM")
     return ubicaciones
 
 def agrupar_filas_por_vdom(excel, mapa):
@@ -89,7 +89,7 @@ def ticket_del_nombre(nombre):
 
 
 def marcar_politicas(solicitudes, problemas, permitidas, ampliables):
-    """Pasa al Excel lo que encontro revisar_politicas (deny, interfaz, ya permitida, ya creada)."""
+ 
     #politicas del forti con este mismo ticket, tengan o no la fila (aunque esten deshabilitadas)
     existentes = obtener_nombres_politicas()
     ticket = solicitudes[0]["ticket"]
@@ -121,7 +121,7 @@ def marcar_politicas(solicitudes, problemas, permitidas, ampliables):
                 solicitud["estado"] = "AVISO"
             
 def marcar_fqdns_faltantes(solicitudes, faltantes):
-    """Un FQDN que no esta en el Forti se manda a revisar (puede estar mal escrito)."""
+  
     malos = []
     for direccion in faltantes:
         if "/" in direccion:      # las ip vienen como 10.1.1.1/32, esas si se crean

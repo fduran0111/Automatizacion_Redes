@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 # --------------------------------------------------
  
 def _leer_rangos(texto):
-    """'443 8000-8080:1024-65535' -> ([443, '8000-8080'], restringido)."""
+ 
  
     puertos, restringido = [], False
  
@@ -34,7 +34,7 @@ def _leer_rangos(texto):
  
  
 def convertir_servicio(servicio):
-    """Servicio custom del Forti -> entrada de puerto.json."""
+   
  
     protocolo = servicio.get("protocol", "TCP/UDP/SCTP")
  
@@ -59,7 +59,6 @@ def convertir_servicio(servicio):
  
  
 def sincronizar_servicios(ruta=RUTA_SERVICIOS):
-    """Descarga servicios y grupos del Forti y los guarda en puerto.json."""
  
     datos = {
         s["name"]: convertir_servicio(s) for s in forti_api.obtener_servicios()
@@ -111,7 +110,7 @@ def cargar_servicios(ruta=RUTA_SERVICIOS):
  
  
 def _puertos_exactos(entrada):
-    """{(proto, puerto)} si el servicio abre solo puertos sueltos; si no, None."""
+   
  
     if "grupo" in entrada or "protocolo" in entrada or entrada.get("restringido"):
         return None
@@ -128,7 +127,7 @@ def _puertos_exactos(entrada):
  
  
 class Catalogo:
-    """Traduce nombres y puertos del Excel a servicios que existen en el Forti."""
+
  
     def __init__(self, datos):
  
@@ -144,9 +143,7 @@ class Catalogo:
                 self.exactos[nombre] = pares
 
     def proponer(self, protocolo, inicio, fin):
-        """Arma un servicio nuevo para protocolo/inicio-fin, que se creara en el Forti.
-        Devuelve (nombre, error). Ej: tcp 5000 5000 -> TCP_5000 | tcp 5000 5080 -> TCP_5000_5080
-        """
+
         if inicio == fin:
             nombre, puertos = f"{protocolo.upper()}_{inicio}", str(inicio)
         else:
@@ -181,13 +178,7 @@ class Catalogo:
         return self.nombres.get(texto.strip().upper())
  
     def por_puerto(self, puerto, protocolo=None):
-        """Devuelve (nombre, error). nombre=None y error=None => no existe.
 
-        Puerto suelto (443): servicios que abren SOLO ese número (en tcp, udp o ambos).
-        Con protocolo (514/udp): servicios que abren SOLO ese protocolo/puerto.
-        Si hay varios, se prefiere uno que sea solo TCP y solo ese puerto
-        (el primero por orden alfabético). Si no hay, se crea TCP_<puerto>.
-        """
 
         if protocolo:
             candidatos = [
@@ -225,7 +216,7 @@ class Catalogo:
             "Escribe el nombre del servicio en el Excel."
         )
     def por_rango(self,inicio,fin, protocolo=None):
-        """Servicio que abre SOLO el rango inicio-fin. Devuelve (nombre, error)."""
+  
         rango = f"{inicio}-{fin}"
         candidatos = []
         for nombre, entrada in self.datos.items():

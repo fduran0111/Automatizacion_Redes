@@ -21,7 +21,7 @@ if not VERIFY_SSL:
 
 
 def _env(*nombres):
-    """Devuelve la primera variable del .env que exista (acepta nombres alternativos)."""
+   
     for nombre in nombres:
         valor = os.getenv(nombre)
         if valor and valor.strip():
@@ -81,7 +81,7 @@ def _validar_config():
 # --------------------------------------------------
 
 def usar_vdom(nombre):
-    """Define el VDOM con el que trabajan todas las llamadas siguientes."""
+   
     global VDOM
     VDOM = nombre
     logger.debug(f"Trabajando en el VDOM: {nombre}")   
@@ -91,7 +91,7 @@ def vdom_actual():
 
 
 def obtener_vdoms():
-    """Devuelve los VDOMs a los que la API key tiene acceso."""
+    
 
     _validar_config()
 
@@ -125,7 +125,7 @@ def obtener_vdoms():
 
 
 def consultar_cmdb(recurso, params=None):
-    """GET sobre /api/v2/cmdb/<recurso> (solo lectura)."""
+   
 
     _validar_config()
     logger.debug(f"GET cmdb/{recurso} params={_params(params)}")
@@ -146,7 +146,7 @@ def consultar_cmdb(recurso, params=None):
     return resultado
 #CMDB - MONITOR
 def consultar_monitor(recurso, params=None):
-    """GET sobre /api/v2/monitor/<recurso>."""
+  
     _validar_config()
     logger.debug(f"GET monitor/{recurso} params={_params(params)}")
     respuesta = requests.get(
@@ -160,7 +160,7 @@ def consultar_monitor(recurso, params=None):
     return respuesta.json()
 
 def crear_en_cmdb(recurso, datos):
-    """POST sobre /api/v2/cmdb/<recurso>. Lanza FortiError si falla."""
+   
 
     _validar_config()
 
@@ -188,7 +188,7 @@ def crear_en_cmdb(recurso, datos):
     )
 
 def actualizar_en_cmdb(recurso, mkey, datos):
-    """PUT sobre /api/v2/cmdb/<recurso>. Lanza FortiError si falla."""
+    
 
     _validar_config()
 
@@ -328,7 +328,7 @@ def ips_fuera_del_vdom(ips, vdom):
 
 
 def esperar_fqdns(nombres, intentos=6, espera=5):
-    """Espera a que el Forti resuelva los FQDN indicados. Devuelve {fqdn: [ips]}."""
+    
     fqdns = {}
     for intento in range(intentos):
         fqdns = obtener_fqdns()

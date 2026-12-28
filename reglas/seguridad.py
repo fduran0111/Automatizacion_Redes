@@ -30,7 +30,7 @@ def cargar_puerto_seguridad(ruta = RUTA_PUERTO_SEGURIDAD):
  
 #funcion para clasificar si una ip es internet o lan
 def ips_para_zona(direcciones, objetos):
-    """Cambia nombres de objetos/grupos por sus IPs, solo para saber si son LAN o INTERNET."""
+   
     resultado = []
     for direccion in direcciones:
         objeto = objetos.get(str(direccion).lower())

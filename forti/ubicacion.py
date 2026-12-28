@@ -4,6 +4,9 @@ import difflib
 import unicodedata
 from forti import forti_api
 from config import RUTA_CLIENTE
+import logging
+
+logger = logging.getLogger(__name__)
 
 ZONAS_INFRA = ("SONDA", "CGTI", "INTERNET")
 PARECIDO_MINIMO = 0.75
@@ -47,6 +50,7 @@ def ubicacion_del_cliente(cliente):
             raise ErrorInventario(f"El Forti {fw} del cliente {clave_cliente} no esta en firewalls del inventario")
         host = inventario["firewalls"][fw]
         if not vdoms:      #no se conocen los VDOM, se le preguntan al Forti
+            logger.warning(f"{clave_cliente} no tiene VDOM en el inventario para {fw}, se elige segun las IPs de cada fila")
             forti_api.configurar_forti(fw, host, "root")
             vdoms = forti_api.obtener_vdoms()
         for vdom in vdoms:
@@ -129,7 +133,7 @@ def elegir_vdom(ips, mapa):
         return None, "Ninguna IP de la fila permite saber el VDOM"
     if len(candidato) == 1:
         return candidato.pop(), None
-    if len(candidato) == 0:                       # <- ahora dice cuáles
+    if len(candidato) == 0:                      
         return None, "Las IPs de la fila estan en VDOM distintos: " + ", ".join(vistos)
     mejor = max(puntaje[u] for u in candidato)
     ganadores = [u for u in candidato if puntaje[u] == mejor]

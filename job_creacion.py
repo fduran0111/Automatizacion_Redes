@@ -38,7 +38,7 @@ def crear_objetos(solicitudes):
     return objetos
 
 def crear_servicios(solicitudes):
-    """Crea los servicios custom que pidio el Excel y no existian (TCP_5000, TCP_5000_5080...)."""
+  
     nuevos = ampliar_politica(solicitudes)
     if not nuevos:
         logger.info("No hay servicios nuevos para crear")
@@ -100,7 +100,7 @@ def crear_horarios(solicitudes):
 
 
 def crear_politicas_ciclo(solicitudes, objetos):
-    """Devuelve True si todo salio bien, False si algo fallo o se omitio."""
+  
     #politicas que ya existen en el forti (por nombre y por contenido)
     existentes = obtener_nombres_politicas()
     if existentes is None:
@@ -173,7 +173,7 @@ def leer_resultado(ticket):
     return resultado
 
 def agrupar_por_vdom(solicitudes):
-    """(fortinet, host, vdom) -> filas que van a ese VDOM."""
+
     grupos = {}
     for solicitud in solicitudes:
         ubicacion = (solicitud["fortinet"], solicitud["host"], solicitud["vdom"])
@@ -184,7 +184,7 @@ def agrupar_por_vdom(solicitudes):
 
 
 def crear_en_vdom(ubicacion, solicitudes):
-    """Crea todo lo de UN VDOM. Devuelve True si salio bien."""
+ 
     fw, host, vdom = ubicacion
     configurar_forti(fw, host, vdom)
     sincronizar_servicios()     # puerto.json de ESTE VDOM, lo usan las politicas
